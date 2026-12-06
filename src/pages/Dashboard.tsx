@@ -50,7 +50,7 @@ import { getSamples, importSampleDataset, importSampleModel } from "@/lib/api/sa
 import { apiRequest } from "@/lib/api/config";
 import { RoleBadge } from "@/components/RoleBadge";
 import { usePlanAccess, PLAN_REQUIRED_MESSAGE, BILLING_ROUTE } from "@/contexts/plan-access-context";
-import { useWorkspaceKind } from "@/lib/workspaceKind";
+import { useWorkspaceKind, isPlaygroundPlan } from "@/lib/workspaceKind";
 import { getSignupPlan, markBillingOpenedForSignup, rememberSignupPlan, shouldOpenBillingForSignup } from "@/lib/signupPlan";
 import { OrganisationNameDialog } from "@/components/dashboard/OrganisationNameDialog";
 
@@ -65,7 +65,7 @@ const Dashboard = () => {
   const planAccess = usePlanAccess();
   // Playground workspaces (never GSN itself) get the learning-path overview
   const isPlaygroundWorkspace =
-    planAccess.data?.access?.plan === "playground" && (company?.name ?? "").trim().toLowerCase() !== "gsn";
+    isPlaygroundPlan(planAccess.data?.access?.plan) && (company?.name ?? "").trim().toLowerCase() !== "gsn";
   const workspaceKind = useWorkspaceKind();
 
   // Came through the sign-up link (/start): once the organisation exists and still has no plan,

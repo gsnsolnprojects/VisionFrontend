@@ -27,7 +27,10 @@ export const AllowanceMeters: React.FC<{
   storedImages: number | null;
   trainingRunsThisMonth: number | null;
   predictionsThisMonth: number | null;
-}> = ({ limits, projectsUsed, storedImages, trainingRunsThisMonth, predictionsThisMonth }) => {
+  /** On the 1-day free trial: runs and predictions count for the whole trial, not a month */
+  onTrial?: boolean;
+}> = ({ limits, projectsUsed, storedImages, trainingRunsThisMonth, predictionsThisMonth, onTrial = false }) => {
+  const period = onTrial ? "For your free trial" : "Monthly allowance";
   const projectLimit = limits?.projects ?? null;
   const imageLimit =
     typeof limits?.imagesPerDataset === "number" ? limits.imagesPerDataset * (limits.ownDatasets ?? 1) : null;
@@ -52,14 +55,14 @@ export const AllowanceMeters: React.FC<{
       label: "Training runs",
       used: trainingRunsThisMonth,
       limit: limits?.trainingRunsPerMonth ?? null,
-      note: "Monthly allowance",
+      note: period,
       to: "/dashboard?view=simulation",
     },
     {
       label: "Image predictions",
       used: predictionsThisMonth,
       limit: limits?.predictionsPerMonth ?? null,
-      note: "Monthly allowance",
+      note: period,
       to: "/project/prediction",
     },
   ];
@@ -68,9 +71,9 @@ export const AllowanceMeters: React.FC<{
     <motion.section variants={fadeInUpVariants} aria-labelledby="allowance-heading">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <h3 id="allowance-heading" className="text-lg font-semibold text-foreground">
-          Your playground allowance
+          {onTrial ? "Your free trial allowance" : "Your playground allowance"}
         </h3>
-        <p className="text-xs text-muted-foreground">Playground Edition · ₹999/month</p>
+        <p className="text-xs text-muted-foreground">{onTrial ? "Free trial · 1 day" : "Playground Edition · ₹999/month"}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

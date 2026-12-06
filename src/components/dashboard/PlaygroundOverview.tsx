@@ -115,6 +115,7 @@ export const PlaygroundOverview: React.FC<PlaygroundOverviewProps> = ({ projects
           storedImages={progress?.storedImages ?? null}
           trainingRunsThisMonth={progress?.trainingRunsThisMonth ?? null}
           predictionsThisMonth={progress?.predictionsThisMonth ?? null}
+          onTrial={planAccess.data?.access?.plan === "trial"}
         />
       )}
     </motion.div>

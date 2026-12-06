@@ -12,6 +12,7 @@ import { ErrorState } from "@/components/pages/ErrorState";
 import { useToast } from "@/hooks/use-toast";
 import {
   deleteAdminCompany,
+  extendAdminCompanyTrial,
   getAdminCompanies,
   resetAdminCompany,
   setAdminCompanyPlayground,
@@ -26,6 +27,7 @@ const STATUS_STYLE: Record<string, string> = {
   past_due: "border-amber-500/40 text-amber-700 dark:text-amber-400",
   cancelled: "border-destructive/40 text-destructive",
   expired: "border-destructive/40 text-destructive",
+  trialing: "border-[#9ab51f]/50 text-[#4d6314] dark:text-[#e9ff65]",
   none: "text-muted-foreground",
 };
 
@@ -34,12 +36,23 @@ const STATUS_LABEL: Record<string, string> = {
   past_due: "Payment due",
   cancelled: "Cancelled",
   expired: "Expired",
+  trialing: "Free trial",
   none: "No plan",
 };
 
-const PlanCell: React.FC<{ company: AdminCompany }> = ({ company }) => {
+const formatDateTime = (iso: string | null | undefined) =>
+  iso
+    ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })
+    : "—";
+
+const PlanCell: React.FC<{ company: AdminCompany; busy?: boolean; onExtendTrial?: () => void }> = ({
+  company,
+  busy,
+  onExtendTrial,
+}) => {
   const sub = company.subscription;
-  const status = sub?.status ?? "none";
+  const trialEnded = !!sub?.onTrial && (sub.status !== "trialing" || !sub.trialEndsAt || new Date(sub.trialEndsAt) <= new Date());
+  const status = trialEnded ? "expired" : sub?.status ?? "none";
   return (
     <div className="space-y-1">
       <div className="text-sm font-medium">{sub?.planName ?? "No plan"}</div>
@@ -48,6 +61,16 @@ const PlanCell: React.FC<{ company: AdminCompany }> = ({ company }) => {
           {STATUS_LABEL[status] ?? status}
         </Badge>
         {sub?.freePlayground && <span className="text-xs text-muted-foreground">free, given by superadmin</span>}
+        {sub?.onTrial && (
+          <span className="text-xs text-muted-foreground">
+            {trialEnded ? "trial ended" : "ends"} {formatDateTime(sub.trialEndsAt)}
+          </span>
+        )}
+        {sub?.onTrial && onExtendTrial && (
+          <Button variant="outline" size="sm" className="h-6 px-2 text-xs" disabled={busy} onClick={onExtendTrial}>
+            +1 day
+          </Button>
+        )}
         {sub?.cancelAtPeriodEnd && <span className="text-xs text-muted-foreground">cancels {formatDate(sub.currentPeriodEnd)}</span>}
         {sub?.status === "active" && !sub.cancelAtPeriodEnd && sub.currentPeriodEnd && (
           <span className="text-xs text-muted-foreground">renews {formatDate(sub.currentPeriodEnd)}</span>
@@ -123,6 +146,28 @@ export const AdminCompaniesTab: React.FC = () => {
       });
     } catch (err) {
       toast({ title: "Couldn't change unlimited access", description: errorMessage(err), variant: "destructive" });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const extendTrial = async (company: AdminCompany) => {
+    setBusyId(company.id);
+    try {
+      const { trialEndsAt } = await extendAdminCompanyTrial(company.id);
+      setCompanies((prev) =>
+        prev.map((c) =>
+          c.id === company.id && c.subscription
+            ? { ...c, subscription: { ...c.subscription, status: "trialing", currentPeriodEnd: trialEndsAt, trialEndsAt } }
+            : c
+        )
+      );
+      toast({
+        title: "Trial extended",
+        description: `${company.name}'s free trial now ends ${formatDateTime(trialEndsAt)}. Its members may need to refresh the page.`,
+      });
+    } catch (err) {
+      toast({ title: "Couldn't extend the trial", description: errorMessage(err), variant: "destructive" });
     } finally {
       setBusyId(null);
     }
@@ -265,7 +310,7 @@ export const AdminCompaniesTab: React.FC = () => {
                         <TableCell className="text-right tabular-nums">{c.datasets}</TableCell>
                         <TableCell className="text-right tabular-nums">{c.models}</TableCell>
                         <TableCell>
-                          <PlanCell company={c} />
+                          <PlanCell company={c} busy={busyId === c.id} onExtendTrial={() => extendTrial(c)} />
                         </TableCell>
                         <TableCell>
                           {c.isGsn ? (

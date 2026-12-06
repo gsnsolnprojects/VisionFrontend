@@ -26,7 +26,7 @@ import { isSuperadmin } from "@/lib/utils/superadmin";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { usePlanAccess } from "@/contexts/plan-access-context";
-import { useWorkspaceKind } from "@/lib/workspaceKind";
+import { useWorkspaceKind, isPlaygroundPlan } from "@/lib/workspaceKind";
 import { PlaygroundSidebar } from "./PlaygroundSidebar";
 import {
   Tooltip,
@@ -49,7 +49,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ onNavigate }) => {
   const isMobile = useIsMobile();
   const planAccess = usePlanAccess();
   const isPlaygroundWorkspace =
-    planAccess.data?.access?.plan === "playground" && (company?.name ?? "").trim().toLowerCase() !== "gsn";
+    isPlaygroundPlan(planAccess.data?.access?.plan) && (company?.name ?? "").trim().toLowerCase() !== "gsn";
   const workspaceKind = useWorkspaceKind();
   
   // Debug admin status in development (only when profile loading is complete)

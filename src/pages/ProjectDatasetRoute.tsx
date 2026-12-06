@@ -4,6 +4,7 @@ import { usePlanAccess } from "@/contexts/plan-access-context";
 import { LoadingState } from "@/components/pages/LoadingState";
 import DatasetManager from "@/pages/DatasetManager";
 import PlaygroundProjectPage from "@/pages/PlaygroundProjectPage";
+import { isPlaygroundPlan } from "@/lib/workspaceKind";
 
 /** How long to wait for the plan before falling back to the full dataset manager */
 const PLAN_WAIT_MS = 8000;
@@ -26,7 +27,7 @@ const ProjectDatasetRoute: React.FC = () => {
   if (waiting) return <LoadingState message="Loading your project..." />;
 
   const isPlayground =
-    planAccess.data?.access?.plan === "playground" && (company?.name ?? "").trim().toLowerCase() !== "gsn";
+    isPlaygroundPlan(planAccess.data?.access?.plan) && (company?.name ?? "").trim().toLowerCase() !== "gsn";
   return isPlayground ? <PlaygroundProjectPage /> : <DatasetManager />;
 };
 

@@ -57,6 +57,10 @@ export interface AdminCompany {
     hasPaidSubscription: boolean;
     /** Playground given by the superadmin, without paying (missing on older backends) */
     freePlayground?: boolean;
+    /** 1-day free trial (running, or ended without subscribing) */
+    onTrial?: boolean;
+    trialStartedAt?: string | null;
+    trialEndsAt?: string | null;
   } | null;
 }
 
@@ -132,6 +136,13 @@ export const setAdminCompanyUnlimited = (companyId: string, isUnlimited: boolean
   apiRequest<{ success: boolean }>(`/admin/companies/${companyId}/unlimited`, {
     method: "PATCH",
     body: JSON.stringify({ isUnlimited }),
+    maxRetries: 1,
+  });
+
+/** Give a company's free trial one more day (from now, if it already ended) */
+export const extendAdminCompanyTrial = (companyId: string) =>
+  apiRequest<{ success: boolean; trialEndsAt: string }>(`/admin/companies/${companyId}/trial/extend`, {
+    method: "POST",
     maxRetries: 1,
   });
 

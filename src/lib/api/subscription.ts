@@ -2,7 +2,7 @@ import { apiRequest } from "./config";
 
 export type PlanId = "playground" | "pilot" | "production";
 
-export type SubscriptionStatus = "none" | "active" | "past_due" | "cancelled" | "expired";
+export type SubscriptionStatus = "none" | "active" | "past_due" | "cancelled" | "expired" | "trialing";
 
 export interface PlanLimits {
   users: number | null; // null = unlimited
@@ -18,6 +18,8 @@ export interface PlanLimits {
   maxImageSide?: number | null;
   trainingRunsPerMonth?: number | null; // resets on the 1st (India time)
   predictionsPerMonth?: number | null; // counts images, not batches
+  // Free trial: model sizes it may train (["n"]); the two allowances above count for the whole trial
+  modelSizes?: string[];
 }
 
 export interface Plan {
@@ -33,22 +35,33 @@ export interface Plan {
 
 export interface CompanyAccess {
   mode: "full" | "view_only";
-  reason: "unlimited" | "active" | "no_plan" | "expired" | "past_due" | "cancelled" | "none";
-  plan: PlanId | null;
+  // trial: 1-day free trial running; trial_ended: it's over and nothing was bought (view-only)
+  reason: "unlimited" | "active" | "no_plan" | "expired" | "past_due" | "cancelled" | "none" | "trial" | "trial_ended";
+  plan: PlanId | "trial" | null;
   limits: PlanLimits;
   features: Record<string, boolean>;
+  trial?: { startedAt: string | null; endsAt: string | null };
+}
+
+export interface TrialInfo {
+  name: string;
+  hours: number;
+  limits: PlanLimits;
+  highlights: string[];
 }
 
 export interface SubscriptionResponse {
   plans: Plan[];
   subscription: {
-    plan: PlanId | null;
+    plan: PlanId | "trial" | null;
     status: SubscriptionStatus;
     currentPeriodEnd: string | null;
     isUnlimited: boolean;
     cancelAtPeriodEnd: boolean;
     hasPaidSubscription: boolean;
+    trialStartedAt?: string | null;
   } | null;
+  trial?: TrialInfo; // what the free trial includes (older backends don't send it)
   access: CompanyAccess;
   usage: {
     users: number;

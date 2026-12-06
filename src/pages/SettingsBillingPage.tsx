@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
-import { usePlanAccess } from "@/contexts/plan-access-context";
+import { usePlanAccess, trialMsLeft, formatTimeLeft } from "@/contexts/plan-access-context";
 import { LoadingState } from "@/components/pages/LoadingState";
 import { ErrorState } from "@/components/pages/ErrorState";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,6 +58,8 @@ const formatDate = (iso: string | null | undefined) =>
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   unlimited: { label: "Unlimited (internal)", className: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30" },
+  trial: { label: "Free trial", className: "bg-[#e9ff65]/30 text-[#4d6314] dark:text-[#e9ff65] border-[#9ab51f]/40" },
+  trial_ended: { label: "Trial ended", className: "bg-destructive/15 text-destructive border-destructive/30" },
   active: { label: "Active", className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
   past_due: { label: "Payment due", className: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" },
   expired: { label: "Expired", className: "bg-destructive/15 text-destructive border-destructive/30" },
@@ -299,8 +301,11 @@ const BillingContent: React.FC<BillingContentProps> = ({ data, busyPlan, cancell
   const viewOnly = access.mode === "view_only";
   const hasActivePaidPlan = !!subscription?.hasPaidSubscription && subscription.status === "active";
   const pickedPlan = hasActivePaidPlan ? null : getSignupPlan();
-  // Someone choosing a plan for the first time (no plan yet, never had one) gets the plan picker first
-  const choosing = viewOnly && access.reason === "no_plan";
+  // Someone choosing a plan for the first time (no plan yet, never had one, or on / just after the
+  // free trial) gets the plan picker first
+  const onTrial = access.plan === "trial";
+  const trialLeft = trialMsLeft(data);
+  const choosing = (viewOnly && access.reason === "no_plan") || onTrial;
   // The plan shown big: the one picked at sign-up, else Playground
   const featured = choosing ? plans.find((p) => p.id === (pickedPlan ?? "playground")) ?? null : null;
   const others = featured ? plans.filter((p) => p.id !== featured.id) : plans;
@@ -326,11 +331,30 @@ const BillingContent: React.FC<BillingContentProps> = ({ data, busyPlan, cancell
         <div className="space-y-3">
           {/* Coming from the sign-up link: the last of its three steps */}
           {pickedPlan && <SignupSteps current={2} />}
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Choose your plan.</h2>
-          <p className="max-w-2xl text-[15px] text-muted-foreground">
-            Your account is ready. Pick a plan to start creating projects, training models and running inspections. Everyone in your
-            organisation shares it.
-          </p>
+          {onTrial ? (
+            <>
+              <Badge variant="outline" className={status.className}>
+                {status.label}
+              </Badge>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                {trialLeft !== null ? `Your free trial: ${formatTimeLeft(trialLeft)} left.` : "Your free trial has ended."}
+              </h2>
+              <p className="max-w-2xl text-[15px] text-muted-foreground">
+                {trialLeft !== null
+                  ? "Subscribe now to keep going without a break. Your datasets, labels and models stay exactly as they are."
+                  : "Nothing has been deleted. Your datasets, labels and trained models are saved and open again as soon as you subscribe."}{" "}
+                Everyone in your organisation shares the plan.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Choose your plan.</h2>
+              <p className="max-w-2xl text-[15px] text-muted-foreground">
+                Your account is ready. Pick a plan to start creating projects, training models and running inspections. Everyone in your
+                organisation shares it.
+              </p>
+            </>
+          )}
         </div>
       ) : (
         viewOnly && (
