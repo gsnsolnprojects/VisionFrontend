@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 8,
   cover: "pilot",
+  image: "/blog/start-a-pilot.webp",
+  imageAlt: "Team at a production line reviewing a detected defect on a tablet",
   body: [
     {
       type: "p",

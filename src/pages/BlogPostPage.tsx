@@ -2,7 +2,7 @@ import { Fragment, useEffect, type ReactNode } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import type { BlogAudience, BlogBlock } from "@/content/blog/types";
 import { BLOG_POSTS, BLOG_REDIRECTS, audienceLabel, getBlogPost } from "@/content/blog/posts";
-import { BlogCover } from "@/components/blog/BlogCover";
+import { PostCover } from "@/components/blog/BlogCover";
 import { BlogGrid, formatBlogDate } from "@/components/blog/BlogCard";
 import { PublicPageLayout, siteUrl, usePageMeta } from "@/components/blog/PublicPageLayout";
 
@@ -96,12 +96,14 @@ const BlogPostPage = () => {
           description: post.description,
           path: `/blogs/${post.slug}`,
           ogType: "article",
+          image: post.image,
           jsonLd: {
             "@context": "https://schema.org",
             "@graph": [
               {
                 "@type": "BlogPosting",
                 headline: post.title,
+                ...(post.image ? { image: siteUrl(post.image) } : {}),
                 description: post.description,
                 datePublished: post.date,
                 author: { "@type": "Organization", name: "Vision-M" },
@@ -161,7 +163,7 @@ const BlogPostPage = () => {
         <span className="blog-meta">
           For {audienceLabel(post.audience)} · {formatBlogDate(post.date)} · {post.readMinutes} min read
         </span>
-        <BlogCover art={post.cover} className="post-cover" />
+        <PostCover post={post} className="post-cover" eager />
 
         <div className="post-body">
           {post.body.map((b, i) => (

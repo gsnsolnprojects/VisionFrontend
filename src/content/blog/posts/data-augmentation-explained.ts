@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 8,
   cover: "augment",
+  image: "/blog/data-augmentation.webp",
+  imageAlt: "Four photos of the same circuit board: original, mirrored, rotated and brighter",
   body: [
     {
       type: "p",

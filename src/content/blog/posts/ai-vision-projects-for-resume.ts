@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 7,
   cover: "projects",
+  image: "/blog/resume-projects.webp",
+  imageAlt: "Engineering student at a desk with a laptop showing a blister pack inspection project",
   body: [
     {
       type: "p",

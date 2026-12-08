@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 8,
   cover: "dataset",
+  image: "/blog/how-many-images.webp",
+  imageAlt: "Rows of printed product photos laid out like a dataset with coloured markers",
   body: [
     {
       type: "p",

@@ -173,7 +173,7 @@ export const VM2_CSS = `
 .vm2 .blog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .vm2 .blog-card { display: flex; flex-direction: column; background: white; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
 .vm2 .blog-card:hover { transform: translateY(-3px); box-shadow: rgba(36, 45, 32, 0.1) 0 16px 40px; }
-.vm2 .blog-card .blog-cover { width: 100%; aspect-ratio: 5 / 3; display: block; }
+.vm2 .blog-card .blog-cover { width: 100%; height: auto; aspect-ratio: 5 / 3; display: block; object-fit: cover; background: rgb(29, 38, 33); }
 .vm2 .blog-card-body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
 .vm2 .blog-tag { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: rgb(116, 140, 60); }
 .vm2 .blog-card h3 { font-size: 19px; line-height: 1.3; margin: 10px 0 0; letter-spacing: -0.3px; }
@@ -193,7 +193,7 @@ export const VM2_CSS = `
 .vm2 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .vm2 .post { max-width: 780px; margin: 0 auto; padding: 48px 40px 10px; }
 .vm2 .post h1 { font-size: clamp(34px, 4.4vw, 52px); letter-spacing: -2px; line-height: 1.1; margin: 18px 0 16px; }
-.vm2 .post-cover { width: 100%; aspect-ratio: 5 / 3; display: block; border-radius: 6px; margin: 26px 0 10px; }
+.vm2 .post-cover { width: 100%; height: auto; object-fit: cover; background: rgb(29, 38, 33); aspect-ratio: 5 / 3; display: block; border-radius: 6px; margin: 26px 0 10px; }
 .vm2 .post-body p, .vm2 .post-body li { font-size: 17px; line-height: 1.75; color: rgb(52, 60, 55); }
 .vm2 .post-body p { margin: 0 0 20px; }
 .vm2 .post-body h2 { font-size: 29px; letter-spacing: -0.8px; margin: 44px 0 14px; }

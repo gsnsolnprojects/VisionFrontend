@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 10,
   cover: "versus",
+  image: "/blog/conventional-vs-ai.webp",
+  imageAlt: "An older industrial camera next to a modern camera with ring light and edge computer above a conveyor",
   body: [
     {
       type: "p",

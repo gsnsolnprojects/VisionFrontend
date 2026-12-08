@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 6,
   cover: "labels",
+  image: "/blog/image-labelling.webp",
+  imageAlt: "Engineer drawing a box around a scratch on a metal part on screen",
   body: [
     {
       type: "p",

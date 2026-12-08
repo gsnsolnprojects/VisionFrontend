@@ -14,6 +14,8 @@ interface PageMeta {
   /** Structured data for search engines (schema.org) */
   jsonLd?: object;
   ogType?: "website" | "article";
+  /** Path of the share preview image, e.g. "/blog/x.webp" */
+  image?: string;
 }
 
 const setMeta = (attr: "name" | "property", key: string, value: string) => {
@@ -30,7 +32,7 @@ const setMeta = (attr: "name" | "property", key: string, value: string) => {
 };
 
 /** Sets the page title, description, social tags, canonical link and JSON-LD; restores them on leave */
-export const usePageMeta = ({ title, description, path, jsonLd, ogType = "website" }: PageMeta) => {
+export const usePageMeta = ({ title, description, path, jsonLd, ogType = "website", image }: PageMeta) => {
   const json = jsonLd ? JSON.stringify(jsonLd) : "";
   useEffect(() => {
     const prevTitle = document.title;
@@ -42,6 +44,7 @@ export const usePageMeta = ({ title, description, path, jsonLd, ogType = "websit
       setMeta("property", "og:description", description),
       setMeta("property", "og:type", ogType),
       setMeta("property", "og:url", url),
+      ...(image ? [setMeta("property", "og:image", SITE + image)] : []),
     ];
     const canonical = document.createElement("link");
     canonical.rel = "canonical";
@@ -60,7 +63,7 @@ export const usePageMeta = ({ title, description, path, jsonLd, ogType = "websit
       canonical.remove();
       script?.remove();
     };
-  }, [title, description, path, json, ogType]);
+  }, [title, description, path, json, ogType, image]);
 };
 
 export const siteUrl = (path: string) => SITE + path;

@@ -31,6 +31,10 @@ export interface BlogPost {
   date: string;
   readMinutes: number;
   cover: BlogCoverArt;
+  /** Cover photo served from /public, e.g. "/blog/computer-vision.webp". Shown instead of the drawing. */
+  image?: string;
+  /** Describes the cover photo for screen readers and search engines */
+  imageAlt?: string;
   body: BlogBlock[];
   faqs: { q: string; a: string }[];
 }

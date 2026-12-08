@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 11,
   cover: "eye",
+  image: "/blog/computer-vision.webp",
+  imageAlt: "Industrial camera with a ring light inspecting metal parts on a factory conveyor",
   body: [
     {
       type: "p",

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { BlogPost } from "@/content/blog/types";
 import { audienceLabel } from "@/content/blog/posts";
-import { BlogCover } from "./BlogCover";
+import { PostCover } from "./BlogCover";
 
 export const formatBlogDate = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -9,7 +9,7 @@ export const formatBlogDate = (date: string) =>
 /** One blog card (cover, audience tag, title, excerpt, date and read time). Needs the .vm2 styles. */
 export const BlogCard = ({ post }: { post: BlogPost }) => (
   <Link className="blog-card" to={`/blogs/${post.slug}`}>
-    <BlogCover art={post.cover} className="blog-cover" />
+    <PostCover post={post} className="blog-cover" />
     <div className="blog-card-body">
       <span className="blog-tag">For {audienceLabel(post.audience)}</span>
       <h3>{post.title}</h3>

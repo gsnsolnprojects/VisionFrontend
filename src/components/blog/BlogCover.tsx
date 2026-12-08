@@ -1,4 +1,4 @@
-import type { BlogCoverArt } from "@/content/blog/types";
+import type { BlogCoverArt, BlogPost } from "@/content/blog/types";
 
 /**
  * Cover drawings for blog posts, in the same dark-green / lime style as the landing page's
@@ -231,3 +231,19 @@ export const BlogCover = ({ art, className }: { art: BlogCoverArt; className?: s
     {ART[art]}
   </svg>
 );
+
+/** A post's cover: its photo when it has one, otherwise its drawing */
+export const PostCover = ({ post, className, eager }: { post: BlogPost; className?: string; eager?: boolean }) =>
+  post.image ? (
+    <img
+      className={className}
+      src={post.image}
+      alt={post.imageAlt ?? ""}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      width={1536}
+      height={1024}
+    />
+  ) : (
+    <BlogCover art={post.cover} className={className} />
+  );

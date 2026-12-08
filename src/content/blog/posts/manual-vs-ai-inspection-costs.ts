@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 8,
   cover: "costs",
+  image: "/blog/manual-vs-ai-costs.webp",
+  imageAlt: "Quality inspector examining a metal part under an inspection lamp",
   body: [
     {
       type: "p",

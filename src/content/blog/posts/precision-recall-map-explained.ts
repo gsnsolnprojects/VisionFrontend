@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 7,
   cover: "metrics",
+  image: "/blog/precision-recall.webp",
+  imageAlt: "Monitor showing detection boxes on a circuit board next to a results chart",
   body: [
     {
       type: "p",

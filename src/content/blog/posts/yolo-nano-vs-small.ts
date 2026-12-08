@@ -10,6 +10,8 @@ const post: BlogPost = {
   date: "2026-11-25",
   readMinutes: 12,
   cover: "models",
+  image: "/blog/yolo-model-sizes.webp",
+  imageAlt: "Engineer's desk with two monitors showing object detection boxes on circuit boards",
   body: [
     {
       type: "p",
