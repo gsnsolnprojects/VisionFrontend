@@ -191,6 +191,29 @@ const ART: Record<BlogCoverArt, JSX.Element> = {
       <text x="214" y="200" fontSize="10" fontFamily={MONO} fill={DETAIL}>FLIP · ROTATE · LIGHT · BLUR</text>
     </g>
   ),
+  // Rule-based (ruler + threshold) vs AI (small network)
+  versus: (
+    <g>
+      <rect x="60" y="58" width="120" height="120" fill="none" stroke={PART} strokeWidth="2" />
+      <path d="M60 118h120" stroke={DETAIL} strokeWidth="2" strokeDasharray="5 4" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path key={i} d={`M${72 + i * 18} 178v${i % 2 ? -8 : -14}`} stroke={PART} strokeWidth="2" />
+      ))}
+      <text x="72" y="104" fontSize="10" fontFamily={MONO} fill={DETAIL}>IF &gt; 128</text>
+      <text x="60" y="198" fontSize="10" fontFamily={MONO} fill={DETAIL}>RULES</text>
+      <text x="190" y="126" fontSize="14" fontFamily={MONO} fill={DETAIL}>vs</text>
+      {[0, 1, 2].map((i) => <circle key={`a${i}`} cx="246" cy={78 + i * 40} r="7" fill="none" stroke={LIME} strokeWidth="2" />)}
+      {[0, 1].map((i) => <circle key={`b${i}`} cx="296" cy={98 + i * 40} r="7" fill="none" stroke={LIME} strokeWidth="2" />)}
+      <circle cx="342" cy="118" r="7" fill={LIME} />
+      {[0, 1, 2].flatMap((i) =>
+        [0, 1].map((j) => (
+          <path key={`l${i}${j}`} d={`M253 ${78 + i * 40}L289 ${98 + j * 40}`} stroke={LIME} strokeOpacity="0.5" strokeWidth="1.5" />
+        )),
+      )}
+      {[0, 1].map((j) => <path key={`m${j}`} d={`M303 ${98 + j * 40}L335 118`} stroke={LIME} strokeOpacity="0.5" strokeWidth="1.5" />)}
+      <text x="246" y="198" fontSize="10" fontFamily={MONO} fill={LIME}>LEARNED</text>
+    </g>
+  ),
 };
 
 export const BlogCover = ({ art, className }: { art: BlogCoverArt; className?: string }) => (

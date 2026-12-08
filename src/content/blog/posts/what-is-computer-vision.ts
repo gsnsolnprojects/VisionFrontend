@@ -8,7 +8,7 @@ const post: BlogPost = {
   excerpt: "How a computer learns to “see”, explained without maths, plus a simple way to try it yourself.",
   audience: "students",
   date: "2026-11-25",
-  readMinutes: 7,
+  readMinutes: 11,
   cover: "eye",
   body: [
     {
@@ -91,6 +91,88 @@ const post: BlogPost = {
     {
       type: "p",
       text: "These problems are real, visible and easy to explain in an interview, which makes them excellent project topics.",
+    },
+    { type: "h2", text: "Advantages of computer vision" },
+    {
+      type: "p",
+      text: "Why are so many factories, hospitals, farms and retailers adopting computer vision? Because, for the right task, a well-built vision system does some things far better than human eyes alone. Here are the main advantages, explained with examples from quality inspection.",
+    },
+    { type: "h3", text: "1. Consistency: the same decision every time" },
+    {
+      type: "p",
+      text: "Two inspectors can look at the same part and make different decisions. Even one inspector may judge differently at 9 am and at 5 pm, after hours of looking at nearly identical items. A vision system applies **the same rule to every item, on every shift**. It does not get tired, bored or distracted, and it does not judge more loosely on a busy day.",
+    },
+    {
+      type: "p",
+      text: "**Example:** on a bottle line, a “slightly loose cap” might be accepted by one person and rejected by another. A trained model treats every cap against the same learned standard, so the quality of what ships does not depend on who is on duty.",
+    },
+    { type: "h3", text: "2. Speed: keeping up with the production line" },
+    {
+      type: "p",
+      text: "A person needs a second or more to look at an item carefully. A vision model can analyse an image in a **fraction of a second**. On fast lines, where hundreds of items pass every minute, this is the difference between checking every item and checking only a few.",
+    },
+    {
+      type: "p",
+      text: "**Example:** a blister packing line can move faster than anyone can count tablets by eye. A camera above the line can check every pack for empty pockets as it passes, without slowing production down.",
+    },
+    { type: "h3", text: "3. 100% inspection instead of sampling" },
+    {
+      type: "p",
+      text: "When manual checking is too slow, factories often inspect a **sample**, say a few items from every batch, and assume the rest are similar. Defects in the items that were not checked can still reach the customer. Because vision systems are fast, they make it practical to inspect **every single item**.",
+    },
+    {
+      type: "p",
+      text: "**Why it matters:** one defective part reaching a customer can mean a complaint, a return, a penalty or a lost order. Checking everything greatly reduces the chance of that happening.",
+    },
+    { type: "h3", text: "4. Every result is recorded" },
+    {
+      type: "p",
+      text: "Manual inspection usually leaves little behind: a tally mark, a rejected bin, maybe a note in a register. A vision system can **save every result**: the image, what it found, where, and when. Over time this becomes valuable data.",
+    },
+    {
+      type: "list",
+      items: [
+        "**Spot trends**: “scratches went up on the night shift” or “this machine produces more defects after 6 hours”.",
+        "**Find root causes faster**: engineers can look at the actual images of defects instead of relying on memory.",
+        "**Prove quality to customers**: show records of what was inspected and what was rejected, batch by batch.",
+      ],
+    },
+    { type: "h3", text: "5. Seeing what is hard for people to see" },
+    {
+      type: "p",
+      text: "With the right camera and lighting, a vision system can capture details that are difficult for the human eye: **very small defects, fine print, or parts moving too fast** to look at properly. It can also work where it is uncomfortable or unsafe for people to stand and inspect, such as near hot surfaces or heavy machinery.",
+    },
+    {
+      type: "p",
+      text: "**Example:** a missing component on a circuit board can be just a few millimetres wide. A close-up camera can image it clearly and a model can flag it instantly, where a person would need a magnifier and a lot of time.",
+    },
+    { type: "h3", text: "6. People do more valuable work" },
+    {
+      type: "p",
+      text: "Computer vision does not remove the need for people; it changes what they spend time on. Instead of staring at thousands of identical parts, inspectors and engineers can **review the items the system flags, handle unusual cases, and fix the problems** that cause defects in the first place. That work needs human judgement and experience, and it improves quality far more than repetitive checking.",
+    },
+    { type: "h3", text: "7. It keeps improving" },
+    {
+      type: "p",
+      text: "A rule-based system stays exactly as good as the day it was written. A learning-based vision system can get better. When the model misses a defect or raises a false alarm, you **add those images to the dataset, label them, and train again**. Each round teaches the model something new.",
+    },
+    {
+      type: "p",
+      text: "This also makes it flexible: when a new product variant or a new type of defect appears, you can teach the model with new examples instead of redesigning the whole system.",
+    },
+    { type: "h3", text: "8. Lower costs over time" },
+    {
+      type: "p",
+      text: "Setting up a vision system takes effort: collecting images, labelling, testing and installing cameras. But once it works, the costs it helps reduce add up: **fewer defects reaching customers, less scrap and rework, fewer returns, and fewer good parts wrongly rejected**. For many manufacturers, these savings matter more than the cost of the inspection itself.",
+    },
+    {
+      type: "callout",
+      text: "Computer vision is not magic. These advantages only appear when the system is built on good images, careful labels and honest testing on real parts. That is exactly why learning the full workflow, not just the model, is so valuable.",
+    },
+    { type: "h3", text: "Why these advantages matter for students" },
+    {
+      type: "p",
+      text: "Every advantage above is a reason companies are hiring people who understand computer vision. If you can explain **how** a vision system achieves consistency, speed and better quality, and what it needs to work well, you already stand out from people who have only watched tutorials.",
     },
     { type: "h2", text: "Do you need to code to start?" },
     {

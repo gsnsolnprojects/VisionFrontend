@@ -8,7 +8,7 @@
 export type BlogAudience = "students" | "engineers" | "professionals" | "corporate";
 
 /** Which drawing the cover shows (see src/components/blog/BlogCover.tsx) */
-export type BlogCoverArt = "eye" | "labels" | "models" | "dataset" | "inspector" | "metrics" | "costs" | "pilot" | "projects" | "augment";
+export type BlogCoverArt = "eye" | "labels" | "models" | "dataset" | "inspector" | "metrics" | "costs" | "pilot" | "projects" | "augment" | "versus";
 
 export type BlogBlock =
   | { type: "p"; text: string }

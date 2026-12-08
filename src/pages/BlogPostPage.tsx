@@ -1,7 +1,7 @@
 import { Fragment, useEffect, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import type { BlogAudience, BlogBlock } from "@/content/blog/types";
-import { BLOG_POSTS, audienceLabel, getBlogPost } from "@/content/blog/posts";
+import { BLOG_POSTS, BLOG_REDIRECTS, audienceLabel, getBlogPost } from "@/content/blog/posts";
 import { BlogCover } from "@/components/blog/BlogCover";
 import { BlogGrid, formatBlogDate } from "@/components/blog/BlogCard";
 import { PublicPageLayout, siteUrl, usePageMeta } from "@/components/blog/PublicPageLayout";
@@ -125,6 +125,8 @@ const BlogPostPage = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
+
+  if (!post && BLOG_REDIRECTS[slug]) return <Navigate to={`/blogs/${BLOG_REDIRECTS[slug]}`} replace />;
 
   if (!post) {
     return (

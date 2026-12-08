@@ -8,7 +8,7 @@ const post: BlogPost = {
   excerpt: "Five sizes, many versions. What really changes between them, and why nano or small is usually the right start.",
   audience: "engineers",
   date: "2026-11-25",
-  readMinutes: 9,
+  readMinutes: 12,
   cover: "models",
   body: [
     {
@@ -64,7 +64,7 @@ const post: BlogPost = {
         "**YOLOv5** (Ultralytics, 2020): very widely used and well tested. Still common in existing projects.",
         "**YOLOv8** (Ultralytics, 2023): a newer design with an easy-to-use toolkit. A popular default for many teams.",
         "**YOLOv9 and YOLOv10** (2024, from other research groups): introduced new ideas for accuracy and speed. Their size names are slightly different from the n/s/m/l/x pattern.",
-        "**YOLO11 and later** (Ultralytics): continue the same family as v8, with further improvements.",
+        "**YOLO11** (Ultralytics, 2024) and **YOLO26** (Ultralytics, January 2026, their newest at the time of writing): continue the same family as v8, with further improvements.",
       ],
     },
     {
@@ -74,6 +74,73 @@ const post: BlogPost = {
     {
       type: "p",
       text: "Newer versions are often a bit faster or more accurate on public benchmarks, but for a real inspection task, **the version usually matters less than your data, labels and image quality**. Pick a well-supported version, keep it the same while you experiment, and compare sizes on your own test images.",
+    },
+    { type: "h2", text: "Real numbers: how the sizes and models compare" },
+    {
+      type: "p",
+      text: "The model makers publish benchmark results on **COCO**, a large public dataset of everyday objects (people, cars, animals and so on). The usual accuracy score is **mAP50-95**: higher is better, and it rewards both finding objects and drawing tight boxes. The figures below are copied from the official Ultralytics documentation.",
+    },
+    { type: "h3", text: "YOLO11: all five sizes side by side" },
+    {
+      type: "table",
+      head: ["Model", "Accuracy (COCO mAP50-95)", "Time per image, T4 GPU", "Time per image, CPU", "Parameters"],
+      rows: [
+        ["YOLO11n (nano)", "39.5", "1.5 ms", "56 ms", "2.6 million"],
+        ["YOLO11s (small)", "47.0", "2.5 ms", "90 ms", "9.4 million"],
+        ["YOLO11m (medium)", "51.5", "4.7 ms", "183 ms", "20.1 million"],
+        ["YOLO11l (large)", "53.4", "6.2 ms", "239 ms", "25.3 million"],
+        ["YOLO11x (extra-large)", "54.7", "11.3 ms", "463 ms", "56.9 million"],
+      ],
+    },
+    {
+      type: "p",
+      text: "Notice the pattern: going from **nano to small** adds 7.5 accuracy points for about 1 ms more on a GPU. Going from **large to extra-large** adds only 1.3 points but almost doubles the time. The biggest jumps in accuracy come early; after medium, each step costs a lot more for a little gain.",
+    },
+    { type: "h3", text: "YOLOv8 vs YOLO11: what a newer version gives you" },
+    {
+      type: "table",
+      head: ["Size", "YOLOv8 accuracy", "YOLO11 accuracy", "YOLOv8 parameters", "YOLO11 parameters"],
+      rows: [
+        ["Nano", "37.3", "39.5", "3.2 million", "2.6 million"],
+        ["Small", "44.9", "47.0", "11.2 million", "9.4 million"],
+        ["Medium", "50.2", "51.5", "25.9 million", "20.1 million"],
+        ["Large", "52.9", "53.4", "43.7 million", "25.3 million"],
+        ["Extra-large", "53.9", "54.7", "68.2 million", "56.9 million"],
+      ],
+    },
+    {
+      type: "p",
+      text: "The newer version is a little more accurate at every size while using fewer parameters. It is a real improvement, but a modest one: **about 1–2 points**. On your own inspection images, better labels or more varied photos can easily make a bigger difference than switching versions.",
+    },
+    { type: "h3", text: "YOLO vs other popular detection models" },
+    {
+      type: "p",
+      text: "YOLO is not the only family of object detectors. Two others you will often see are **RT-DETR**, a newer transformer-based detector, and **EfficientDet**, an older family from Google. Here they are next to YOLO11 at similar accuracy, all timed on the same T4 GPU:",
+    },
+    {
+      type: "table",
+      head: ["Model", "Accuracy (COCO mAP50-95)", "Time per image, T4 GPU", "Parameters"],
+      rows: [
+        ["YOLO11s", "47.0", "2.5 ms", "9.4 million"],
+        ["RT-DETRv2-s", "48.1", "5.0 ms", "20 million"],
+        ["EfficientDet-d3", "47.5", "19.6 ms", "12 million"],
+        ["YOLO11l", "53.4", "6.2 ms", "25.3 million"],
+        ["RT-DETRv2-l", "53.4", "9.8 ms", "42 million"],
+        ["EfficientDet-d7", "53.7", "128.1 ms", "51.9 million"],
+      ],
+    },
+    {
+      type: "list",
+      items: [
+        "**YOLO** gives similar accuracy at the lowest time per image and with the fewest parameters. That is why it is so popular for production lines and small devices.",
+        "**RT-DETR** reaches the same accuracy but takes roughly 1.5–2 times longer and is larger. It can be a good choice when GPU power is plentiful.",
+        "**EfficientDet** reaches similar accuracy only with much larger input images, which makes it many times slower. It is mostly seen in older projects today.",
+        "**Two-stage detectors such as Faster R-CNN** were the accuracy leaders years ago. They are still used in research, but are generally slower and harder to deploy than YOLO for real-time inspection.",
+      ],
+    },
+    {
+      type: "callout",
+      text: "Benchmark scores come from COCO, not from factory parts. Your defects, image size, lighting and hardware will give different numbers. Use these tables to understand the trade-offs, then measure on your own test images.",
     },
     { type: "h2", text: "When nano is enough" },
     {

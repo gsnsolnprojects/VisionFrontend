@@ -7,7 +7,7 @@ import whatIsComputerVision from "./what-is-computer-vision";
 import howImageLabellingWorks from "./how-image-labelling-works";
 import yoloNanoVsSmall from "./yolo-nano-vs-small";
 import howManyImages from "./how-many-images";
-import aiForQualityEngineers from "./ai-for-quality-engineers";
+import conventionalVsAiVision from "./conventional-vs-ai-vision";
 import precisionRecallMap from "./precision-recall-map-explained";
 import manualVsAiCosts from "./manual-vs-ai-inspection-costs";
 import startAiPilot from "./start-ai-inspection-pilot";
@@ -17,7 +17,7 @@ import dataAugmentation from "./data-augmentation-explained";
 const ALL: BlogPost[] = [
   whatIsComputerVision,
   yoloNanoVsSmall,
-  aiForQualityEngineers,
+  conventionalVsAiVision,
   manualVsAiCosts,
   howImageLabellingWorks,
   howManyImages,
@@ -40,5 +40,10 @@ export const BLOG_AUDIENCES: { id: BlogAudience; label: string }[] = [
 ];
 
 export const audienceLabel = (id: BlogAudience) => BLOG_AUDIENCES.find((a) => a.id === id)?.label ?? id;
+
+/** Old addresses of posts that were replaced, so links already shared still work */
+export const BLOG_REDIRECTS: Record<string, string> = {
+  "ai-for-quality-engineers-what-changes": "conventional-machine-vision-vs-ai-vision-inspection",
+};
 
 export const getBlogPost = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug);

@@ -38,13 +38,13 @@ export const VM2_CSS = `
 .vm2 .inspection { background: rgb(32, 39, 37); border-radius: 7px; overflow: hidden; color: rgb(217, 224, 217); position: relative; box-shadow: rgba(36, 45, 32, 0.1) 0 24px 60px; }
 .vm2 .view-top { padding: 19px 22px; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.082); font: 10px monospace; letter-spacing: 0.08em; }
 .vm2 .dot { color: var(--yellow); }
-.vm2 .viewport { height: 385px; position: relative; background: radial-gradient(rgb(82, 92, 84) 0, rgb(40, 49, 43) 52%, rgb(32, 39, 37) 75%); overflow: hidden; }
+.vm2 .viewport { --part: 270px; height: 385px; position: relative; background: radial-gradient(rgb(82, 92, 84) 0, rgb(40, 49, 43) 52%, rgb(32, 39, 37) 75%); overflow: hidden; }
 .vm2 .vm-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.016) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.016) 1px, transparent 1px); background-size: 28px 28px; }
-.vm2 .part { position: absolute; width: 270px; height: 270px; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-18deg); border-radius: 50%; background: repeating-conic-gradient(rgb(104, 112, 106) 0deg, rgb(104, 112, 106) 9deg, rgb(161, 169, 157) 10deg, rgb(161, 169, 157) 12deg, rgb(83, 92, 83) 13deg, rgb(83, 92, 83) 15deg); box-shadow: rgba(0, 0, 0, 0.533) 16px 24px 30px, rgb(129, 137, 125) 0 0 0 10px inset, rgb(52, 61, 53) 0 0 0 15px inset; }
+.vm2 .part { position: absolute; width: var(--part); height: var(--part); left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-18deg); border-radius: 50%; background: repeating-conic-gradient(rgb(104, 112, 106) 0deg, rgb(104, 112, 106) 9deg, rgb(161, 169, 157) 10deg, rgb(161, 169, 157) 12deg, rgb(83, 92, 83) 13deg, rgb(83, 92, 83) 15deg); box-shadow: rgba(0, 0, 0, 0.533) 16px 24px 30px, rgb(129, 137, 125) 0 0 0 10px inset, rgb(52, 61, 53) 0 0 0 15px inset; }
 .vm2 .part::before { content: ""; position: absolute; inset: 35px; border-radius: 50%; background: conic-gradient(rgb(184, 190, 177), rgb(101, 112, 95), rgb(195, 200, 184), rgb(111, 122, 104), rgb(184, 190, 177)); box-shadow: rgb(203, 208, 194) 0 0 0 3px inset, rgb(124, 134, 117) 0 0 0 18px inset, rgb(175, 183, 164) 0 0 0 22px inset; }
 .vm2 .part::after { content: ""; position: absolute; inset: 89px; background: rgb(34, 43, 36); border: 9px solid rgb(189, 196, 178); border-radius: 50%; box-shadow: rgba(0, 0, 0, 0.533) 4px 8px 10px inset, rgb(87, 99, 78) 0 0 0 4px; }
 .vm2 .scratch { position: absolute; left: 64%; top: 28%; width: 4px; height: 52px; background: rgb(48, 58, 46); transform: rotate(24deg); box-shadow: rgb(200, 212, 189) 3px 0; }
-.vm2 .box { position: absolute; border: 1px solid var(--yellow); width: 91px; height: 93px; left: 56%; top: 22%; z-index: 2; transition: opacity 0.3s; }
+.vm2 .box { position: absolute; border: 1px solid var(--yellow); width: calc(var(--part) * 0.2); height: calc(var(--part) * 0.3); left: calc(50% + var(--part) * 0.008); top: calc(50% - var(--part) * 0.298); z-index: 2; transition: opacity 0.3s; }
 .vm2 .box span { position: absolute; top: -25px; left: -1px; background: var(--yellow); color: rgb(32, 39, 37); white-space: nowrap; padding: 5px 8px; font: 10px monospace; }
 .vm2 .coordinates { position: absolute; left: 18px; bottom: 18px; font: 10px monospace; color: rgb(155, 167, 153); }
 .vm2 .scan { position: absolute; top: 15%; left: 10%; right: 10%; height: 1px; background: rgba(233, 255, 101, 0.467); box-shadow: rgb(233, 255, 101) 0 0 14px; animation: vm2-scan 6s ease-in-out infinite; }
@@ -127,7 +127,7 @@ export const VM2_CSS = `
   .vm2 h1 { letter-spacing: -2.5px; }
   .vm2 .hero { gap: 25px; }
   .vm2 .viewport { height: 345px; }
-  .vm2 .part { width: 230px; height: 230px; }
+  .vm2 .viewport { --part: 230px; }
   .vm2 .part::after { inset: 75px; }
   .vm2 .industry-panel { gap: 30px; }
   .vm2 .prices { gap: 10px; }
@@ -227,6 +227,9 @@ export const VM2_CSS = `
 .vm2 .whatsapp-fab { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: 58px; height: 58px; border-radius: 50%; background: #25d366; color: white; display: grid; place-items: center; box-shadow: rgba(0, 0, 0, 0.22) 0 8px 24px; transition: transform 0.2s, box-shadow 0.2s; }
 .vm2 .whatsapp-fab:hover { transform: translateY(-3px) scale(1.04); box-shadow: rgba(0, 0, 0, 0.28) 0 12px 28px; }
 .vm2 .whatsapp-fab svg { width: 32px; height: 32px; }
+.vm2 .whatsapp-tip { position: absolute; right: calc(100% + 14px); top: 50%; transform: translate(6px, -50%); background: var(--ink); color: white; font-size: 14px; font-weight: 700; white-space: nowrap; padding: 11px 16px; border-radius: 8px; box-shadow: rgba(0, 0, 0, 0.18) 0 6px 18px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+.vm2 .whatsapp-tip::after { content: ""; position: absolute; left: 100%; top: 50%; transform: translateY(-50%); border: 7px solid transparent; border-left-color: var(--ink); }
+.vm2 .whatsapp-fab:hover .whatsapp-tip, .vm2 .whatsapp-fab:focus-visible .whatsapp-tip { opacity: 1; transform: translate(0, -50%); }
 @media (max-width: 720px) {
   .vm2 .whatsapp-fab { right: 16px; bottom: 16px; width: 52px; height: 52px; }
   .vm2 .whatsapp-fab svg { width: 28px; height: 28px; }

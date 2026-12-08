@@ -10,8 +10,10 @@ export const WhatsAppButton = () => (
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Chat with us on WhatsApp"
-    title="Chat with us on WhatsApp"
   >
+    <span className="whatsapp-tip" aria-hidden="true">
+      Chat with Us
+    </span>
     <svg viewBox="0 0 32 32" aria-hidden="true">
       <path
         fill="currentColor"
