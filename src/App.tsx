@@ -24,6 +24,7 @@ import SignUpWithInvite from "@/pages/SignUpWithInvite";
 import NotFound from "@/pages/NotFound";
 import { ContactPage, PrivacyPage, RefundsPage, TermsPage } from "@/pages/LegalPage";
 import ShowcasePage from "@/pages/ShowcasePage";
+import WatchPage from "@/pages/WatchPage";
 import MainLayout from "@/layouts/MainLayout";
 import { ProfileProvider } from "@/contexts/ProfileContext";
 import { ColorThemeProvider } from "@/contexts/ColorThemeContext";
@@ -215,6 +216,8 @@ function App() {
           <Route path="/showcase/:categoryId/:projectId" element={<ShowcasePage />} />
           <Route path="/blogs" element={<BlogListPage />} />
           <Route path="/blogs/:slug" element={<BlogPostPage />} />
+          {/* Hidden brochure video pages (not in menu or sitemap, noindex) */}
+          <Route path="/watch/:slug" element={<WatchPage />} />
 
           {/* Protected app pages - all routes under /dashboard, /account, /dataset, etc. */}
           <Route path="/*" element={<ProtectedRoutes />} />
