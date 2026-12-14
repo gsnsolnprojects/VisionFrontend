@@ -5,7 +5,7 @@
 import type { BlogAudience, BlogPost } from "../types";
 import whatIsComputerVision from "./what-is-computer-vision";
 import howImageLabellingWorks from "./how-image-labelling-works";
-import yoloNanoVsSmall from "./yolo-nano-vs-small";
+import aiModelSizes from "./ai-model-sizes-explained";
 import howManyImages from "./how-many-images";
 import conventionalVsAiVision from "./conventional-vs-ai-vision";
 import precisionRecallMap from "./precision-recall-map-explained";
@@ -16,7 +16,7 @@ import dataAugmentation from "./data-augmentation-explained";
 
 const ALL: BlogPost[] = [
   whatIsComputerVision,
-  yoloNanoVsSmall,
+  aiModelSizes,
   conventionalVsAiVision,
   manualVsAiCosts,
   howImageLabellingWorks,
@@ -44,6 +44,7 @@ export const audienceLabel = (id: BlogAudience) => BLOG_AUDIENCES.find((a) => a.
 /** Old addresses of posts that were replaced, so links already shared still work */
 export const BLOG_REDIRECTS: Record<string, string> = {
   "ai-for-quality-engineers-what-changes": "conventional-machine-vision-vs-ai-vision-inspection",
+  "yolo-nano-vs-small-which-model-size": "ai-model-sizes-explained-which-one-to-train",
 };
 
 export const getBlogPost = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug);
