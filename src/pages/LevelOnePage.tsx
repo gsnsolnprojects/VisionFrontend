@@ -6,14 +6,13 @@ import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/pages/LoadingState";
 import { guidedMissionForSample } from "@/components/dashboard/IndustryPicker";
 import { useBreadcrumbs } from "@/components/app-shell/breadcrumb-context";
-import { BOX_COLORS, LabelledThumbnail, type Box } from "@/components/playground/LabelledThumbnail";
+import { LabelledThumbnail } from "@/components/playground/LabelledThumbnail";
 import { PlaygroundLabelPractice } from "@/components/playground/PlaygroundLabelPractice";
 import { PlaygroundReportStep } from "@/components/playground/PlaygroundReportStep";
 import { PlaygroundTestStep } from "@/components/playground/PlaygroundTestStep";
 import { GuidedTour, useFirstTimeTour, type TourStep } from "@/components/playground/GuidedTour";
 import {
   DefectKinds,
-  LabelDrawing,
   SplitAnimation,
   TestReveal,
   TrainingPasses,
@@ -111,8 +110,8 @@ const DATASET_TOUR: TourStep[] = [
   },
   {
     target: "first-photo",
-    title: "A photo and its labels",
-    text: "Each box tells the model two things: what the defect is (its name) and where it is (the box). Learning from photos marked like this is called supervised learning, like a student learning from a book that has the answers.",
+    title: "Photos need labels",
+    text: "On its own, a photo doesn't tell the model what to look for. So each one gets labels, which say what is in it and where. You'll add them yourself in the next step. Learning from labelled photos is called supervised learning, like a student learning from a book that has the answers.",
   },
   {
     target: "label-list",
@@ -142,7 +141,7 @@ const DATASET_TOUR: TourStep[] = [
   {
     target: "photo-pages",
     title: "Look through the photos",
-    text: "Look closely at the boxes: how tight they are, and how small some defects are. The tag on each photo shows its group. Soon you'll be drawing these boxes yourself.",
+    text: "Look closely at the photos: where the defects are, and how small some of them are. The tag on each photo shows its group. In the next step you'll draw the label boxes yourself.",
   },
   {
     target: "dataset-next",
@@ -229,35 +228,24 @@ const DatasetStep: React.FC<{
   onShowGuide: () => void;
 }> = ({ sampleId, files, onNext, onShowGuide }) => {
   const [page, setPage] = useState(1);
-  const [boxes, setBoxes] = useState<Record<string, Box[]>>({});
   const [classNames, setClassNames] = useState<string[]>([]);
   const totalPages = Math.max(1, Math.ceil(files.length / PAGE_SIZE));
   const visible = useMemo(() => files.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [files, page]);
 
+  // Only the names of the kinds: the boxes aren't shown here, as labelling is the next step
+  const firstFileId = files[0]?.id;
   useEffect(() => {
-    const missing = visible.filter((f) => !(f.id in boxes)).map((f) => f.id);
-    if (!missing.length) return;
+    if (!firstFileId) return;
     let cancelled = false;
-    apiRequest<{ classes: { index: number; name: string }[]; labels: Record<string, Box[]> }>(
-      `/dataset/${encodeURIComponent(sampleId)}/file-labels?ids=${missing.map(encodeURIComponent).join(",")}`
+    apiRequest<{ classes: { index: number; name: string }[] }>(
+      `/dataset/${encodeURIComponent(sampleId)}/file-labels?ids=${encodeURIComponent(firstFileId)}`
     )
-      .then((json) => {
-        if (cancelled) return;
-        // By index: a class hidden in the Playground (e.g. "product") leaves a gap
-        const names: string[] = [];
-        for (const c of json.classes) names[c.index] = c.name;
-        setClassNames(names);
-        setBoxes((prev) => {
-          const next = { ...prev };
-          for (const id of missing) next[id] = json.labels[id] ?? [];
-          return next;
-        });
-      })
+      .then((json) => !cancelled && setClassNames(json.classes.map((c) => c.name)))
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [sampleId, visible, boxes]);
+  }, [sampleId, firstFileId]);
 
   const count = (folder: string) => files.filter((f) => f.folder === folder).length;
 
@@ -268,15 +256,15 @@ const DatasetStep: React.FC<{
           <h2 id="dataset-heading" className="text-xl font-semibold text-foreground">
             See the data
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">{files.length} real inspection photos, already labelled by GSN.</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{files.length} real inspection photos.</p>
         </div>
         <Button variant="outline" size="sm" className="gap-1.5" onClick={onShowGuide}>
           <HelpCircle className="h-4 w-4" aria-hidden="true" /> Show guide
         </Button>
       </div>
       <StepGuide
-        what="Every AI inspection starts with photos. Look at what a defect looks like, and how each one is marked with a coloured box."
-        why="These boxes are called labels. A model learns only from what the labels show it, so good labels matter most."
+        what="Every AI inspection starts with photos. Look through them and see what the model will have to find."
+        why="A model learns only from the photos it is given, so good, varied photos matter. In the next step, you label them."
       />
       <div data-tour="split-why">
         <h3 className="text-sm font-semibold text-foreground">Why the photos are split into three groups</h3>
@@ -300,24 +288,16 @@ const DatasetStep: React.FC<{
         ))}
       </dl>
       {classNames.length > 0 && (
-        <div data-tour="label-list" className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-          <span>Labels:</span>
-          {classNames.map((name, i) =>
-            name ? (
-              <span key={name} className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm" style={{ background: BOX_COLORS[i % BOX_COLORS.length] }} />
-                {name.replace(/_/g, " ")}
-              </span>
-            ) : null
-          )}
-        </div>
+        <p data-tour="label-list" className="text-xs text-muted-foreground">
+          What the model looks for:{" "}
+          <span className="text-foreground">{classNames.map((name) => name.replace(/_/g, " ")).join(", ")}</span>
+        </p>
       )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {visible.map((f, i) => (
           <article key={f.id} data-tour={i === 0 ? "first-photo" : undefined} className="overflow-hidden rounded-xl border bg-background/40">
             <div className="relative aspect-[4/3] bg-[#171f1b]">
-              {/* Held-out test photos are only for testing the model, so their labels aren't shown */}
-              <LabelledThumbnail datasetId={sampleId} file={f} boxes={f.folder === "test" ? undefined : boxes[f.id]} classNames={classNames} />
+              <LabelledThumbnail datasetId={sampleId} file={f} boxes={undefined} classNames={[]} />
               <span
                 className={cn(
                   "absolute left-2 top-2 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
@@ -551,7 +531,7 @@ const LevelOnePage: React.FC = () => {
   // A labelled photo for the guides' animations
   const tourFileIds = useMemo(() => (files ?? []).map((f) => f.id), [files]);
   const example = useTourExample(sampleId, tourFileIds);
-  // Steps 4 to 9 of the guide show a short animation, on real photos and the real split
+  // Most steps of the guide show a short animation, on real photos and the real split
   const datasetTour = useMemo<TourStep[]>(() => {
     const count = (folder: string) => (files ?? []).filter((f) => f.folder === folder).length;
     const visuals: Record<string, React.ReactNode> = {
@@ -561,7 +541,6 @@ const LevelOnePage: React.FC = () => {
         <TestReveal datasetId={sampleId} testFileIds={(files ?? []).filter((f) => f.folder === "test").map((f) => f.id)} />
       ),
       ...(example && {
-        "first-photo": <LabelDrawing example={example} />,
         "split-train": <TrainingPasses example={example} />,
         "label-list": (
           <DefectKinds datasetId={example.datasetId} fileIds={(files ?? []).map((f) => f.id)} classNames={example.classNames} />

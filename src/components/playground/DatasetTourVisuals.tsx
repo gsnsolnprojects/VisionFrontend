@@ -17,8 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * The short animations in the See the data guide (Level 1): a label being drawn on a real photo,
- * the kinds of defect lighting up one by one, the photos being split into three groups, and what each
+ * The short animations in the See the data guide (Level 1): the kinds of defect lighting up one by one, the photos being split into three groups, and what each
  * group is for (the model learning from training photos, checking itself on validation photos, and
  * taking its final exam on the held-out test photos).
  * Each plays once and can be replayed; with reduced motion the finished picture shows straight away.
@@ -53,109 +52,6 @@ export const PhotoFrame: React.FC<{ children?: React.ReactNode; failed?: boolean
     )}
   </div>
 );
-
-/** Step "A photo and its labels": the photo zooms in on one defect, a box draws itself around it, then its name appears */
-export const LabelDrawing: React.FC<{ example: TourExample }> = ({ example }) => {
-  const reduced = useReducedMotion();
-  const { photo, failed } = usePhoto(example.datasetId, example.fileId, true);
-  // The biggest box: the easiest defect to see
-  const box = [...example.boxes].sort((a, b) => b.w * b.h - a.w * a.h)[0];
-  const t = (s: number) => (reduced ? 0 : s);
-
-  let zoom = "";
-  let full = "";
-  let shape: { x: number; y: number; w: number; h: number; font: number; top: number } | null = null;
-  if (photo && box) {
-    const { w: W, h: H } = photo;
-    full = `0 0 ${W} ${H}`;
-    // A 4:3 view around the defect, about four times its size, kept inside the photo
-    let cw = Math.min(W, Math.max(box.w * W * 4, ((box.h * H * 4) * 4) / 3, W * 0.2));
-    let ch = (cw * 3) / 4;
-    if (ch > H) {
-      ch = H;
-      cw = Math.min(W, (ch * 4) / 3);
-    }
-    const cx = Math.min(Math.max((box.x + box.w / 2) * W - cw / 2, 0), W - cw);
-    const cy = Math.min(Math.max((box.y + box.h / 2) * H - ch / 2, 0), H - ch);
-    zoom = `${cx} ${cy} ${cw} ${ch}`;
-    shape = { x: box.x * W, y: box.y * H, w: box.w * W, h: box.h * H, font: cw / 16, top: cy };
-  }
-  const name = box ? nameOf(example.classNames, box.c) : "";
-
-  return (
-    <Replayable label="A label being drawn on a real photo">
-      {() => (
-        <div className="space-y-2">
-          <PhotoFrame failed={failed}>
-            {photo && shape && (
-              <motion.svg
-                viewBox={reduced ? zoom : full}
-                initial={{ viewBox: reduced ? zoom : full }}
-                animate={{ viewBox: zoom }}
-                transition={{ delay: t(0.7), duration: t(1.1), ease: "easeInOut" }}
-                preserveAspectRatio="xMidYMid slice"
-                className="h-full w-full"
-                aria-hidden
-              >
-                <image href={photo.src} width={photo.w} height={photo.h} />
-                <motion.rect
-                  x={shape.x}
-                  y={shape.y}
-                  width={shape.w}
-                  height={shape.h}
-                  fill="none"
-                  stroke={colorOf(box.c)}
-                  strokeWidth={shape.font / 6}
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ delay: t(2), duration: t(0.8), ease: "easeInOut" }}
-                />
-                <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t(2.9), duration: t(0.3) }}>
-                  {(() => {
-                    const f = shape.font;
-                    const tagW = name.length * f * 0.6 + f;
-                    const tagH = f * 1.45;
-                    // Above the box, or below it when the box is at the top of the view
-                    const above = shape.y - tagH - f * 0.1;
-                    const tagY = above >= shape.top ? above : shape.y + shape.h + f * 0.1;
-                    return (
-                      <>
-                        <rect x={shape.x - f / 12} y={tagY} width={tagW} height={tagH} rx={f / 4} fill={colorOf(box.c)} />
-                        <text x={shape.x + f * 0.45} y={tagY + tagH * 0.72} fontSize={f} fontWeight={700} fill="#fff">
-                          {name}
-                        </text>
-                      </>
-                    );
-                  })()}
-                </motion.g>
-              </motion.svg>
-            )}
-          </PhotoFrame>
-          {box && (
-            <motion.div
-              className="flex flex-wrap items-center justify-center gap-1.5 text-xs font-semibold"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: t(3.5), duration: t(0.4) }}
-            >
-              <span className="rounded-md border-2 px-2 py-0.5 text-[#f5f5ee]" style={{ borderColor: colorOf(box.c) }}>
-                Box
-              </span>
-              <span className="text-[#bec9b0]">+</span>
-              <span className="rounded-md px-2 py-0.5 text-white" style={{ background: colorOf(box.c) }}>
-                {name}
-              </span>
-              <span className="text-[#bec9b0]">=</span>
-              <span className="rounded-md px-2 py-0.5 text-[#171f1b]" style={{ background: LIME }}>
-                a label
-              </span>
-            </motion.div>
-          )}
-        </div>
-      )}
-    </Replayable>
-  );
-};
 
 /** A close-up of one real defect, cut from its full-size photo */
 const DefectCloseUp: React.FC<{ datasetId: string; fileId: string; box: Box }> = ({ datasetId, fileId, box }) => {
