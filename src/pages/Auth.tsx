@@ -858,7 +858,7 @@ useEffect(() => {
                     {forPlayground ? "Start your Playground" : "Create your account"}
                   </h1>
                   <p className="mt-1 text-sm text-[#5d675e]">
-                    {forPlayground ? "Takes a minute, then you pick your plan." : "Takes under a minute to get started."}{" "}
+                    New here? Your first organisation gets a 1-day free trial, no payment needed.{" "}
                     Have an account?{" "}
                     <button type="button" onClick={() => setMode("signin")} className="font-semibold text-[#171f1b] underline-offset-4 hover:underline">
                       Sign in

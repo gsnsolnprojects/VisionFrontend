@@ -124,9 +124,9 @@ export const PasswordRules: React.FC<{ password: string }> = ({ password }) => {
   );
 };
 
-/** Where the person is in the journey: account, then email, then plan */
-export const SignupSteps: React.FC<{ current: 0 | 1 | 2 }> = ({ current }) => {
-  const steps = ["Create account", "Verify email", "Choose plan"];
+/** Where the person is in the journey: account, then email, then the free trial (or a plan, without one) */
+export const SignupSteps: React.FC<{ current: 0 | 1 | 2; lastStep?: string }> = ({ current, lastStep = "Start free trial" }) => {
+  const steps = ["Create account", "Verify email", lastStep];
   return (
     <ol className="flex items-center gap-2" aria-label="Sign-up steps">
       {steps.map((s, i) => {
@@ -199,7 +199,7 @@ export const CheckEmail: React.FC<{ email: string; onBack: () => void; onSignIn:
         <h1 className="text-3xl font-bold tracking-tight text-[#171f1b]">Check your inbox</h1>
         <p className="text-[15px] leading-relaxed text-[#5d675e]">
           We sent a verification link to <span className="font-semibold text-[#171f1b]">{email}</span>. Click it to confirm your email, then
-          you&apos;ll choose your plan.
+          name your organisation to start your 1-day free trial.
         </p>
       </div>
 

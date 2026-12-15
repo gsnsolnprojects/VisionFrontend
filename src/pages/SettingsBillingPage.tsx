@@ -330,7 +330,7 @@ const BillingContent: React.FC<BillingContentProps> = ({ data, busyPlan, cancell
       {choosing ? (
         <div className="space-y-3">
           {/* Coming from the sign-up link: the last of its three steps */}
-          {pickedPlan && <SignupSteps current={2} />}
+          {pickedPlan && !onTrial && <SignupSteps current={2} lastStep="Choose plan" />}
           {onTrial ? (
             <>
               <Badge variant="outline" className={status.className}>

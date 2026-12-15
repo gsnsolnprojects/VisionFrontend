@@ -51,7 +51,7 @@ import { apiRequest } from "@/lib/api/config";
 import { RoleBadge } from "@/components/RoleBadge";
 import { usePlanAccess, PLAN_REQUIRED_MESSAGE, BILLING_ROUTE } from "@/contexts/plan-access-context";
 import { useWorkspaceKind, isPlaygroundPlan } from "@/lib/workspaceKind";
-import { getSignupPlan, markBillingOpenedForSignup, rememberSignupPlan, shouldOpenBillingForSignup } from "@/lib/signupPlan";
+import { markBillingOpenedForSignup, rememberSignupPlan, shouldOpenBillingForSignup } from "@/lib/signupPlan";
 import { OrganisationNameDialog } from "@/components/dashboard/OrganisationNameDialog";
 
 type ViewMode = "overview" | "projects" | "simulation" | "members";
@@ -68,8 +68,8 @@ const Dashboard = () => {
     isPlaygroundPlan(planAccess.data?.access?.plan) && (company?.name ?? "").trim().toLowerCase() !== "gsn";
   const workspaceKind = useWorkspaceKind();
 
-  // Came through the sign-up link (/start): once the organisation exists and still has no plan,
-  // open the subscription page with the picked plan
+  // Came through the sign-up link (/start): once the organisation exists and has no plan and no
+  // free trial, open the subscription page with the picked plan
   useEffect(() => {
     // The plan is also kept on the account, for an email link opened in another browser
     rememberSignupPlan(user?.user_metadata?.signup_plan ?? null);
@@ -1185,7 +1185,7 @@ const Dashboard = () => {
         />
       )}
 
-      {/* New account without an organisation: just its name, then the Overview (or the plan page if they picked a plan) */}
+      {/* New account without an organisation: just its name, then the Overview */}
       <OrganisationNameDialog
         open={showCompanyChoiceDialog}
         onOpenChange={setShowCompanyChoiceDialog}
@@ -1200,13 +1200,9 @@ const Dashboard = () => {
                 ? `Welcome to ${savedName}.`
                 : `"${typedName}" was already in use, so yours is saved as "${savedName}".`,
           });
-          // Picked a plan on the way in (sign-up link /start or a landing-page plan button): that plan's
-          // page is the last step. Everyone else stays on the Overview; the plan page opens when they
-          // try something that needs a plan.
-          if (getSignupPlan()) {
-            markBillingOpenedForSignup();
-            navigate(BILLING_ROUTE, { replace: true });
-          }
+          // Stay on the Overview: a new organisation starts its free trial here. Someone who picked a
+          // plan on the way in but gets no trial is sent to the plan page by the effect above, once
+          // the organisation's access has loaded.
         }}
       />
 
