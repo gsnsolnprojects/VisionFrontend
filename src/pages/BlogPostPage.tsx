@@ -34,11 +34,27 @@ const CTA: Record<BlogAudience, { title: string; text: string; label: string; to
   },
 };
 
-/** Renders **bold** inside a text block */
+/** For posts written for people looking for an inspection system for their line */
+const STATION_CTA = {
+  title: "See it on your own product.",
+  text: "Tell us about your product, the defect and your line. We’ll tell you honestly whether a Vision-M station is a good fit.",
+  label: "Talk to us ↗",
+  to: "/contact",
+};
+
+/** Renders **bold** and [text](/path) inside a text block */
 const inline = (text: string): ReactNode =>
-  text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
-  );
+  text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(\/[^)]*\))/g).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    const link = part.match(/^\[([^\]]+)\]\((\/[^)]*)\)$/);
+    if (link)
+      return (
+        <Link key={i} to={link[2]}>
+          {link[1]}
+        </Link>
+      );
+    return <Fragment key={i}>{part}</Fragment>;
+  });
 
 const Block = ({ block }: { block: BlogBlock }) => {
   switch (block.type) {
@@ -56,8 +72,19 @@ const Block = ({ block }: { block: BlogBlock }) => {
       );
     case "list": {
       const items = block.items.map((t, i) => <li key={i}>{inline(t)}</li>);
-      return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
+      return block.ordered ? <ol start={block.start}>{items}</ol> : <ul>{items}</ul>;
     }
+    case "flow":
+      return (
+        <ol className="post-flow">
+          {block.steps.map((s, i) => (
+            <li key={i}>
+              <b>{s.title}</b>
+              <span>{s.text}</span>
+            </li>
+          ))}
+        </ol>
+      );
     case "table":
       return (
         <div className="post-table-wrap">
@@ -147,7 +174,7 @@ const BlogPostPage = () => {
   // Related: same reader first, then the newest others
   const others = BLOG_POSTS.filter((p) => p.slug !== post.slug);
   const related = [...others.filter((p) => p.audience === post.audience), ...others.filter((p) => p.audience !== post.audience)].slice(0, 3);
-  const cta = CTA[post.audience];
+  const cta = post.cta === "station" ? STATION_CTA : CTA[post.audience];
 
   return (
     <PublicPageLayout>

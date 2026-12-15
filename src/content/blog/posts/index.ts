@@ -13,8 +13,28 @@ import manualVsAiCosts from "./manual-vs-ai-inspection-costs";
 import startAiPilot from "./start-ai-inspection-pilot";
 import aiVisionProjects from "./ai-vision-projects-for-resume";
 import dataAugmentation from "./data-augmentation-explained";
+import machineVisionSystem from "./machine-vision-system";
+import automatedVisualInspection from "./automated-visual-inspection";
+import visionSystemPrice from "./vision-inspection-system-price";
+import chooseManufacturer from "./choose-vision-system-manufacturer";
+import aiDefectDetection from "./ai-defect-detection";
+import objectDetection from "./object-detection-manufacturing";
+import cameraAndLighting from "./camera-and-lighting-guide";
+import packagingInspection from "./packaging-inspection";
+import aoiPcb from "./aoi-pcb-inspection";
+import pharmaInspection from "./pharma-visual-inspection";
 
 const ALL: BlogPost[] = [
+  machineVisionSystem,
+  automatedVisualInspection,
+  visionSystemPrice,
+  chooseManufacturer,
+  aiDefectDetection,
+  objectDetection,
+  cameraAndLighting,
+  packagingInspection,
+  aoiPcb,
+  pharmaInspection,
   whatIsComputerVision,
   aiModelSizes,
   conventionalVsAiVision,

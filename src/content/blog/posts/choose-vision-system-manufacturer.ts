@@ -1,0 +1,143 @@
+import type { BlogPost } from "../types";
+
+const post: BlogPost = {
+  slug: "how-to-choose-vision-inspection-system-manufacturer-india",
+  title: "How to Choose a Vision Inspection System Manufacturer in India",
+  description:
+    "A buyer’s checklist for choosing a vision inspection system manufacturer in India: supplier types, questions to ask, sample tests, warning signs and scorecard.",
+  excerpt: "Types of suppliers, 12 questions to ask, how to run a fair sample test, and a scorecard to compare your shortlist.",
+  audience: "corporate",
+  date: "2026-12-15",
+  readMinutes: 5,
+  cover: "pilot",
+  image: "/blog/choose-manufacturer.webp",
+  imageAlt: "Two engineers and a supplier examining a machined part next to an inspection camera",
+  cta: "station",
+  body: [
+    { type: "p", text: "India has many companies offering vision inspection systems, in Pune, Mumbai, Bengaluru, Chennai, Ahmedabad and other industrial centres. Their websites often look alike: the same cameras, the same conveyors and the same promise of high accuracy." },
+    { type: "p", text: "The real differences show up later, when your product changes, a defect slips through or the line stops on a Saturday night. This guide helps you find those differences **before** you place the order." },
+    { type: "h2", text: "Know which type of supplier you are talking to" },
+    {
+      type: "table",
+      head: ["Type", "Strength", "Check carefully"],
+      rows: [
+        ["**Global brand**", "Proven hardware, wide product range", "Who sets it up and supports it locally"],
+        ["**Distributor**", "Good prices and stock of known brands", "Whether they solve applications or only sell products"],
+        ["**System integrator**", "Combines vision with conveyors, robots and PLCs", "Who maintains the software after handover"],
+        ["**Special-purpose machine builder**", "Strong mechanical handling", "Depth of their vision experience"],
+        ["**AI vision company**", "Strong on defects that vary", "Experience with real factory conditions"],
+      ],
+    },
+    { type: "p", text: "None of these is best for everyone. A simple barcode check and a difficult surface defect need different partners." },
+    { type: "h2", text: "Prepare this before you call anyone" },
+    {
+      type: "list",
+      items: [
+        "One clear problem, such as “find cracks longer than 2 mm on this casting”.",
+        "Samples of good, defective and borderline parts.",
+        "Line speed, product variety and available space.",
+        "What should happen after a defect is found.",
+        "What you are doing today, and what it costs.",
+      ],
+    },
+    { type: "h2", text: "12 questions to ask every supplier" },
+    { type: "h3", text: "About your application" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "Will you test our own samples before we order, and share the images and results?",
+        "What is the smallest defect you can reliably find on our part?",
+        "Which of our defects will be difficult for your system?",
+        "How many good parts will be rejected by mistake?",
+      ],
+    },
+    { type: "h3", text: "About the system" },
+    {
+      type: "list",
+      ordered: true,
+      start: 5,
+      items: [
+        "What is included in the price, and what is not?",
+        "Does it run without the internet? Where are our images stored, and who owns them?",
+        "Can our own team add a new product, or must we call you each time?",
+        "How will it connect to our line, and who does that work?",
+      ],
+    },
+    { type: "h3", text: "About support" },
+    {
+      type: "list",
+      ordered: true,
+      start: 9,
+      items: [
+        "Who will support us, where are they based and how fast do they respond?",
+        "Which spare parts should we keep?",
+        "What does support cost after the warranty ends?",
+        "Can we speak to a customer with a similar application?",
+      ],
+    },
+    { type: "callout", text: "Question 3 is the most useful one. A supplier who openly tells you what will be difficult has probably studied your problem. One who says everything is easy probably hasn’t." },
+    { type: "h2", text: "How to run a fair sample test" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "Choose a mix of good, defective and borderline parts, and number them.",
+        "Keep your own list of correct answers.",
+        "Give the supplier some parts to set up the system.",
+        "**Hold back a second set** that they haven’t seen.",
+        "Run the second set and count missed defects and wrongly rejected good parts separately.",
+        "Run the same parts again, turned or moved slightly, to see if the results stay the same.",
+      ],
+    },
+    { type: "p", text: "A demo with the supplier’s own parts shows that the software works. Only a test with **your** parts shows that it works for you." },
+    { type: "h2", text: "Warning signs" },
+    {
+      type: "list",
+      items: [
+        "“100% accuracy” or “zero defects” promised before seeing your samples.",
+        "A firm quote without questions about speed, defect size or lighting.",
+        "No written limits for acceptance.",
+        "Only edited videos, and no live demonstration.",
+        "Unclear answers about who owns your images and trained models.",
+        "Every small change needs a paid visit.",
+      ],
+    },
+    { type: "h2", text: "A simple scorecard" },
+    { type: "p", text: "Score each supplier from 1 to 5, multiply by the weight and add up the total. Change the weights to suit your priorities." },
+    {
+      type: "table",
+      head: ["What to score", "Suggested weight"],
+      rows: [
+        ["Result of the test on our samples", "30%"],
+        ["Support and response time", "20%"],
+        ["Three-year cost, not just purchase price", "20%"],
+        ["Easy for our team to use and change", "15%"],
+        ["Experience with similar problems", "10%"],
+        ["Records, reports and data ownership", "5%"],
+      ],
+    },
+    { type: "p", text: "For the cost row, our guide on [what decides the price of a vision inspection system](/blogs/vision-inspection-system-price-india) shows what to include." },
+    { type: "h2", text: "Put these in the purchase order" },
+    {
+      type: "list",
+      items: [
+        "The exact products and defects covered.",
+        "Acceptance limits for missed defects and false rejects, and how they will be tested.",
+        "Line speed and working conditions.",
+        "Training, documents, warranty and support response.",
+        "Who owns the images, the settings and the trained models.",
+      ],
+    },
+    { type: "h2", text: "Where Vision-M fits" },
+    { type: "p", text: "**Vision-M** is made by GSN Solutions in India. We use AI for visual defects that are hard to describe with fixed rules, and we begin with an evaluation on your own parts. Ask us the same 12 questions. If your problem is better solved another way, we’ll say so." },
+  ],
+  faqs: [
+    { q: "Who makes vision inspection systems in India?", a: "Global brands, distributors, system integrators, special-purpose machine builders and AI vision companies all supply them. The best choice depends on your application and the support you need." },
+    { q: "Should I choose a local supplier or a global brand?", a: "Look at who will actually set up and support the system. Global brands offer proven hardware, while a local partner may respond faster and adapt more easily. Many good systems combine both." },
+    { q: "How many samples should I give for a test?", a: "Give enough to show the normal range of your product and every defect type you care about, including borderline parts. Keep some back as a separate test set the supplier hasn’t seen." },
+    { q: "How many suppliers should I shortlist?", a: "Three is usually practical. It gives you a real comparison without spending months on sample tests." },
+  ],
+};
+
+export default post;

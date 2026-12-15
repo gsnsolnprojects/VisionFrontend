@@ -1,0 +1,112 @@
+import type { BlogPost } from "../types";
+
+const post: BlogPost = {
+  slug: "packaging-inspection-bottles-caps-labels",
+  title: "Packaging Inspection: Bottles, Caps, Labels and Expiry Dates",
+  description:
+    "How vision systems inspect bottles, caps, fill levels, labels and expiry dates on a packaging line, where to place each camera, and what to test before buying.",
+  excerpt: "Loose caps, crooked labels and missing dates are small faults with big costs. Here’s how cameras catch them before dispatch.",
+  audience: "corporate",
+  date: "2026-12-15",
+  readMinutes: 6,
+  cover: "labels",
+  image: "/blog/packaging-inspection.webp",
+  imageAlt: "Juice bottles on a conveyor under a camera, one with a tilted cap",
+  cta: "station",
+  body: [
+    { type: "p", text: "The product inside may be perfect, but the customer sees the pack first. A loose cap leaks in the carton. A missing expiry date can stop a whole shipment. A label from another variant can lead to a recall." },
+    { type: "p", text: "Packaging lines run fast, so checking every pack by eye is rarely possible. This guide explains how vision systems check **bottles, caps, fill level, labels and date codes**, and how to plan the checks on your own line." },
+    { type: "h2", text: "What can be checked on a packaging line" },
+    {
+      type: "table",
+      head: ["Area", "Typical faults", "How a camera sees it"],
+      rows: [
+        ["**Empty bottle**", "Chips, cracks, dirt, wrong shape", "Backlight for the outline, views from above for the neck and base"],
+        ["**Fill level**", "Underfilled or overfilled", "Side view with a backlight, if the liquid level is visible"],
+        ["**Cap**", "Missing, tilted, raised, wrong colour, broken band", "Side view at cap height"],
+        ["**Label**", "Missing, crooked, torn, wrinkled, wrong variant", "Side view, or several cameras for round bottles"],
+        ["**Date and batch code**", "Missing, faint, cut off, wrong text", "Close view with light suited to the pack surface"],
+        ["**Seal**", "Open, wrinkled or with product trapped in it", "Depends on the material: backlight or angled light"],
+        ["**Carton**", "Missing pack, open flap", "View from above before closing"],
+      ],
+    },
+    { type: "h2", text: "Bottle inspection" },
+    { type: "p", text: "Bottles are usually checked twice. **Empty bottles** are checked before filling, so damaged or dirty ones never reach the filler. **Filled bottles** are checked again after capping." },
+    { type: "p", text: "Clear glass and plastic reflect light and bend it, which makes them tricky. A bright, even backlight usually gives the cleanest picture of the outline and the liquid level. Dark or opaque bottles hide the level from a normal camera, so weighing or another sensor may be the better choice." },
+    { type: "h2", text: "Cap inspection" },
+    { type: "p", text: "A good cap check looks at more than whether a cap is there. It should also confirm:" },
+    {
+      type: "list",
+      items: [
+        "The cap is **straight**, not tilted.",
+        "It is at the **right height**, because a raised cap may not be sealed.",
+        "It is the **right colour or type** for that product.",
+        "The **tamper band** is present and unbroken.",
+      ],
+    },
+    { type: "p", text: "Keep one limit in mind: a camera can see that a cap looks correctly seated, but it can’t measure how tightly it is closed. Torque and leak tests are still needed." },
+    { type: "h2", text: "Label inspection" },
+    { type: "p", text: "Label faults fall into two groups. **Placement faults** are labels that are missing, crooked, wrinkled, torn or too high. **Identity faults** are labels that look perfect but belong to another product. The second group is more serious, especially when the pack carries allergy or dosage information." },
+    { type: "p", text: "A printed code on the label, such as a barcode, is the most reliable way to confirm identity. AI and image comparison can add a check on the appearance and position of the label." },
+    { type: "p", text: "Round bottles need extra planning. One camera sees less than half of the surface clearly, so a full check needs several cameras or a station that rotates the bottle." },
+    { type: "h2", text: "Expiry date and batch code inspection" },
+    { type: "p", text: "Date codes are printed at high speed, often by inkjet or laser, on surfaces that move, bend and reflect. Typical faults are missing prints, faded characters, half-printed lines and yesterday’s date left in the printer." },
+    { type: "p", text: "There are three levels of checking:" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "**Presence:** is there a code in the right place?",
+        "**Quality:** is it complete and easy to read?",
+        "**Content (OCR/OCV):** does the text match the date and batch that should be printed today?",
+      ],
+    },
+    { type: "p", text: "**OCR** (optical character recognition) reads the text. **OCV** (optical character verification) checks that the expected text is printed clearly. Decide which level you need, because the third one also requires a reliable way to tell the system the correct date and batch." },
+    { type: "callout", text: "In India, packaged goods must carry details such as the month and year and the MRP, and packaged food needs its date marking. A missing or unreadable code is therefore a compliance problem as well as a quality one. Check the current rules for your own product." },
+    { type: "h2", text: "Where to place the cameras" },
+    {
+      type: "flow",
+      steps: [
+        { title: "1. Before filling", text: "Empty bottle: neck, base and body." },
+        { title: "2. After capping", text: "Cap position, tamper band and fill level." },
+        { title: "3. After labelling", text: "Label position, condition and identity." },
+        { title: "4. After coding", text: "Date and batch code present and readable." },
+        { title: "5. Before sealing", text: "All packs are in the carton." },
+        { title: "6. Reject point", text: "Faulty packs leave the line before dispatch." },
+      ],
+    },
+    { type: "p", text: "You don’t need all of these on day one. Look at your complaints and rework records, and start where the most expensive fault occurs. Checking right after each step also tells you which machine needs attention." },
+    { type: "h2", text: "What makes packaging lines difficult" },
+    {
+      type: "list",
+      items: [
+        "**Speed.** At 300 packs per minute there are only 0.2 seconds per pack, including the time to remove a faulty one.",
+        "**Shine.** Foil, film and glossy labels cause glare and need soft lighting. See our [camera and lighting guide](/blogs/machine-vision-camera-and-lighting-guide).",
+        "**Water and condensation.** Droplets on cold bottles can look like defects.",
+        "**Many variants.** Each pack size and design needs its own saved setup and a safe way to change over.",
+        "**Spacing.** Packs that touch each other are hard to check and hard to reject one at a time.",
+      ],
+    },
+    { type: "h2", text: "How to test before you buy" },
+    {
+      type: "list",
+      items: [
+        "Make a **challenge set**: packs with a tilted cap, missing label, faint date and so on.",
+        "Pass them through at real line speed, mixed with good packs.",
+        "Count the missed faults and the good packs rejected by mistake.",
+        "Repeat after a product change and at the start of a shift.",
+        "Keep the challenge set and use it regularly to confirm that the system still works.",
+      ],
+    },
+    { type: "h2", text: "Where Vision-M fits" },
+    { type: "p", text: "**Vision-M** stations can be trained on your own bottles, caps and packs to flag visible faults such as a missing or tilted cap, a damaged pack or a missing label. If you also need a date to be read and matched, tell us at the start so we can check whether it is practical on your pack. Send us a few good and faulty samples to begin." },
+  ],
+  faqs: [
+    { q: "What is a bottle inspection machine?", a: "It is a machine that uses cameras and lighting to check bottles for faults such as cracks, wrong fill level, bad caps and label problems, usually while they move on a conveyor." },
+    { q: "Can one camera check the cap, label and date together?", a: "Sometimes, if all three are visible from one side and large enough in the image. Often, separate cameras give better results because each check needs different lighting." },
+    { q: "Can a vision system read expiry dates?", a: "Yes, with OCR or OCV, provided the print is clear and the lighting suits the pack. Test it on your real packs, including faint and badly printed ones." },
+    { q: "Can a camera detect a leaking bottle?", a: "It may notice visible liquid or a raised cap, but it can’t confirm a good seal. Use a leak or pressure test for that." },
+  ],
+};
+
+export default post;

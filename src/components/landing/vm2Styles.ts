@@ -199,10 +199,19 @@ export const VM2_CSS = `
 .vm2 .post-body h2 { font-size: 29px; letter-spacing: -0.8px; margin: 44px 0 14px; }
 .vm2 .post-body h3 { font-size: 21px; margin: 30px 0 10px; }
 .vm2 .post-body ul, .vm2 .post-body ol { padding-left: 24px; margin: 0 0 22px; }
+.vm2 .post-body ul { list-style: disc; }
+.vm2 .post-body ol { list-style: decimal; }
+.vm2 .post-body li::marker { color: rgb(116, 140, 60); }
 .vm2 .post-body li { margin-bottom: 10px; }
 .vm2 .post-body strong { color: var(--ink); }
 .vm2 .post-callout { border-left: 4px solid rgb(138, 171, 56); background: rgb(233, 237, 222); padding: 18px 22px; margin: 0 0 24px; border-radius: 0 4px 4px 0; }
 .vm2 .post-callout p { margin: 0; }
+.vm2 .post-body p a, .vm2 .post-body li a, .vm2 .post-body td a { color: rgb(88, 112, 32); text-decoration: underline; text-underline-offset: 3px; }
+.vm2 .post-body .post-flow { list-style: none; padding: 0; margin: 6px 0 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.vm2 .post-body .post-flow li { position: relative; margin: 0; padding: 16px 16px 18px; background: rgb(29, 38, 33); border-radius: 5px; font-size: 14px; line-height: 1.5; color: rgb(190, 201, 176); }
+.vm2 .post-flow li b { display: block; color: rgb(233, 255, 101); font-size: 15px; margin-bottom: 4px; }
+.vm2 .post-flow li:not(:last-child)::after { content: "→"; position: absolute; right: -24px; top: 50%; transform: translateY(-50%); font-size: 18px; color: rgb(88, 112, 32); }
+.vm2 .post-flow li:nth-child(3n)::after { display: none; }
 .vm2 .post-table { width: 100%; border-collapse: collapse; margin: 0 0 26px; font-size: 14px; }
 .vm2 .post-table-wrap { overflow-x: auto; }
 .vm2 .post-table th, .vm2 .post-table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); line-height: 1.5; vertical-align: top; }
@@ -221,6 +230,8 @@ export const VM2_CSS = `
   .vm2 .blog-grid { grid-template-columns: 1fr; }
   .vm2 .post { padding: 32px 22px 10px; }
   .vm2 .post-body p, .vm2 .post-body li { font-size: 16px; }
+  .vm2 .post-body .post-flow { grid-template-columns: 1fr; }
+  .vm2 .post-body .post-flow li:not(:last-child)::after { display: block; content: "↓"; right: 50%; top: auto; bottom: -29px; transform: translateX(50%); }
   .vm2 .post-cta { padding: 26px; }
 }
 /* ---------- WhatsApp button (bottom right) ---------- */

@@ -2,7 +2,8 @@
  * Blog post format. Each post lives in its own file under ./posts and is listed in ./posts/index.ts.
  * Keep these files free of "@/" imports: vite.config.ts reads them to build sitemap.xml.
  *
- * Text in `p`, `list` and `callout` blocks may use **bold** for emphasis.
+ * Text in `p`, `list`, `callout` and `table` blocks may use **bold** for emphasis and
+ * [text](/blogs/slug) to link to another page of this site.
  */
 
 export type BlogAudience = "students" | "engineers" | "professionals" | "corporate";
@@ -14,9 +15,11 @@ export type BlogBlock =
   | { type: "p"; text: string }
   | { type: "h2"; text: string }
   | { type: "h3"; text: string }
-  | { type: "list"; items: string[]; ordered?: boolean }
+  | { type: "list"; items: string[]; ordered?: boolean; /** First number of an ordered list (default 1) */ start?: number }
   | { type: "callout"; text: string }
-  | { type: "table"; head: string[]; rows: string[][] };
+  | { type: "table"; head: string[]; rows: string[][] }
+  /** Block diagram: boxes joined by arrows */
+  | { type: "flow"; steps: { title: string; text: string }[] };
 
 export interface BlogPost {
   /** Address of the post: /blogs/<slug> */
@@ -35,6 +38,8 @@ export interface BlogPost {
   image?: string;
   /** Describes the cover photo for screen readers and search engines */
   imageAlt?: string;
+  /** "station": end with the Vision-M Station call to action instead of the one for the audience */
+  cta?: "station";
   body: BlogBlock[];
   faqs: { q: string; a: string }[];
 }

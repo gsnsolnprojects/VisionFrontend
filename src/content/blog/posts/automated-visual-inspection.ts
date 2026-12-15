@@ -1,0 +1,121 @@
+import type { BlogPost } from "../types";
+
+const post: BlogPost = {
+  slug: "automated-visual-inspection-guide",
+  title: "Automated Visual Inspection: How It Works and Where It’s Used",
+  description:
+    "A plain guide to automated visual inspection: how it works, manual vs automated inspection, typical machines, uses by industry, and how to get started.",
+  excerpt: "How cameras and software take over repetitive checking, where it works well, and when people should stay in charge.",
+  audience: "professionals",
+  date: "2026-12-15",
+  readMinutes: 5,
+  cover: "inspector",
+  image: "/blog/automated-visual-inspection.webp",
+  imageAlt: "Engineer watching metal parts pass under an automated inspection camera on a conveyor",
+  cta: "station",
+  body: [
+    { type: "p", text: "Visual inspection is the oldest quality check in any factory: someone looks at the product and decides whether it is good. **Automated visual inspection** gives that job to cameras and software, so every product is checked against the same standard, at line speed." },
+    { type: "p", text: "This guide explains how it works, how it compares with manual checking, which kinds of machines are available and how to decide whether your process is ready." },
+    { type: "h2", text: "Why manual inspection becomes difficult" },
+    { type: "p", text: "People are very good at judging unusual situations. They are not built to watch thousands of nearly identical parts for a whole shift. Common problems are:" },
+    {
+      type: "list",
+      items: [
+        "**Tiredness.** Attention drops during long, repetitive work, and rare defects are the easiest to miss.",
+        "**Different opinions.** Two inspectors may judge the same scratch differently.",
+        "**Speed.** When the line moves faster than people can look, only samples are checked.",
+        "**No record.** Unless someone photographs each part, there is little evidence of what was seen.",
+      ],
+    },
+    { type: "h2", text: "How automated visual inspection works" },
+    {
+      type: "flow",
+      steps: [
+        { title: "1. Present", text: "Each product is shown to the camera in a steady, repeatable position." },
+        { title: "2. Capture", text: "Controlled light and a camera take a clear picture." },
+        { title: "3. Analyse", text: "Software looks for defects or checks that features are correct." },
+        { title: "4. Decide", text: "The result is compared with your limits: OK or NOT OK." },
+        { title: "5. Act", text: "Defective products are flagged or removed before dispatch." },
+        { title: "6. Record", text: "Images and results are kept for reports and improvement." },
+      ],
+    },
+    { type: "p", text: "For the hardware behind these steps, read [what is a machine vision system](/blogs/what-is-a-machine-vision-system)." },
+    { type: "h2", text: "Manual vs automated visual inspection" },
+    {
+      type: "table",
+      head: ["", "Manual", "Automated"],
+      rows: [
+        ["Consistency", "Varies by person and time of day", "Same limits for every part"],
+        ["Coverage", "Often samples on fast lines", "Can check every part that passes the camera"],
+        ["New or unusual defects", "Strong: people notice what looks odd", "Weaker: usually finds what it was set up or trained to find"],
+        ["Records", "Paper or manual entry", "Image and result can be saved automatically"],
+        ["Starting cost", "Low", "Higher: equipment and setup"],
+        ["Changing products", "Quick to explain", "Needs a saved setup, new rules or retraining"],
+        ["Best for", "Low volumes, complex judgement", "High volumes, clear and repeated checks"],
+      ],
+    },
+    { type: "p", text: "The two usually work best together. The machine handles the repetitive checking, and people review doubtful parts and improve the process. For the money side, see [manual vs AI inspection: the real costs](/blogs/manual-vs-ai-inspection-real-costs)." },
+    { type: "h2", text: "Types of visual inspection machines" },
+    {
+      type: "list",
+      items: [
+        "**Bench station:** an operator places the part under the camera. Simple, and good for low volumes or a first project.",
+        "**Inline station:** the camera sits over the conveyor and checks products as they pass.",
+        "**Rotary or indexing machine:** parts move on a turntable past several cameras. Common for small parts that need checking from many sides.",
+        "**Robot-mounted camera:** the camera moves around a large part, such as a vehicle body or a welded frame.",
+      ],
+    },
+    { type: "h2", text: "Where it is used" },
+    {
+      type: "table",
+      head: ["Industry", "Typical checks"],
+      rows: [
+        ["Automotive", "Missing bolts, weld faults, casting cracks, loose wires, wrong parts"],
+        ["Electronics", "Missing or shifted components, solder faults. See [AOI for PCBs](/blogs/automated-optical-inspection-aoi-pcb)"],
+        ["Pharma", "Blister packs, tablets, vials, caps. See [visual inspection in pharma](/blogs/visual-inspection-in-pharma)"],
+        ["Food and FMCG", "Broken or misshapen products, seals, fill level, foreign material"],
+        ["Packaging", "Caps, labels, date codes. See [packaging inspection](/blogs/packaging-inspection-bottles-caps-labels)"],
+        ["Metal and surface finishing", "Scratches, dents, rust, coating faults"],
+      ],
+    },
+    { type: "h2", text: "Is your process ready? A quick checklist" },
+    {
+      type: "list",
+      items: [
+        "The defect is **visible** in a photograph.",
+        "Your team **agrees** on what is OK and what is NOT OK.",
+        "The product can be shown to the camera in a **similar position** each time.",
+        "You can collect **real samples** of good and defective parts.",
+        "The check is done **often enough** to be worth automating.",
+        "Someone will **own the system** after it is installed.",
+      ],
+    },
+    { type: "p", text: "If you answered no to the first two, start there. Automation can’t settle a quality standard that people haven’t agreed on." },
+    { type: "h2", text: "The two mistakes every system can make" },
+    { type: "p", text: "No inspection method is perfect. A system can **miss a defect** (an escape) or **reject a good part** (a false reject). Making it stricter usually reduces escapes but increases false rejects. Decide early which mistake costs you more, then measure both during the trial." },
+    { type: "callout", text: "Don’t accept a single “accuracy” number. Ask how many defective parts were missed and how many good parts were rejected, on samples the system had never seen." },
+    { type: "h2", text: "How to get started" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "Choose one product and one defect that matters.",
+        "Collect good and defective samples, including borderline ones.",
+        "Test on those samples before buying a full system.",
+        "Run the system beside your inspectors and compare the results.",
+        "Move to live use once both teams trust it.",
+      ],
+    },
+    { type: "p", text: "Our [step-by-step pilot plan](/blogs/how-to-start-ai-inspection-pilot-factory) covers this in detail." },
+    { type: "h2", text: "Where Vision-M fits" },
+    { type: "p", text: "**Vision-M** is an inspection station with a camera, lighting, an industrial computer and an app that shows OK or NOT OK for each part. The AI is trained on images of your own product. Automatic removal of rejected parts can be added on request, depending on your line." },
+  ],
+  faqs: [
+    { q: "What is automated visual inspection?", a: "It is the use of cameras, lighting and software to check products for visible defects or missing features, instead of relying only on a person’s eyes." },
+    { q: "Will it replace our quality inspectors?", a: "It usually changes their work. The system takes over repetitive checking, while inspectors set standards, review doubtful parts and find the causes of defects." },
+    { q: "Can it inspect 100% of production?", a: "It can check every part that passes the camera if the system is designed for your line speed. Only the sides the cameras can see are inspected." },
+    { q: "Does automated visual inspection always need AI?", a: "No. Fixed rules work well for measurements and simple presence checks. AI helps when defects vary in shape, size and appearance." },
+  ],
+};
+
+export default post;
