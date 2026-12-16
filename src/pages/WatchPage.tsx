@@ -39,6 +39,27 @@ const VIDEOS: StationVideo[] = [
     text: "A bottle with no cap is flagged at the camera and pushed off into the reject bin, before dispatch.",
     file: "bottle-cap-inspection",
   },
+  {
+    slug: "nail",
+    eyebrow: "Metal parts · nail line",
+    title: "Faulty nails, caught and rejected",
+    text: "Nails with a small head, a short length or no point are flagged by two cameras and blown into the reject bin, before dispatch.",
+    file: "nail-inspection",
+  },
+  {
+    slug: "pcb",
+    eyebrow: "Electronics · circuit board line",
+    title: "Missing component, caught and rejected",
+    text: "A circuit board with a missing component is flagged as it passes the camera and pushed into the reject tray, before dispatch.",
+    file: "pcb-inspection",
+  },
+  {
+    slug: "label",
+    eyebrow: "Packaging · label printing line",
+    title: "Misprinted label, caught and rejected",
+    text: "Labels with smudged print, a missing date or shifted colours are flagged by the camera and dropped into the reject bin, before dispatch.",
+    file: "label-inspection",
+  },
 ];
 
 const PHONE = "+91 77388 63939";
