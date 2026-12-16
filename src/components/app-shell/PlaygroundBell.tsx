@@ -61,7 +61,7 @@ const describe = (level: LevelProgress) => {
             Icon: CloudOff,
             tone: "text-amber-600 dark:text-amber-400",
             title: "Training is waiting for a GPU",
-            text: `${project}: AWS has no GPU free in Mumbai right now. Waiting ${waitedText(t.queuedAt)}; we try every 2 minutes and it starts by itself.`,
+            text: `${project}: AWS has no GPU free right now. Waiting ${waitedText(t.queuedAt)}; we try every 2 minutes and it starts by itself.`,
           }
         : { Icon: Loader2, tone: "text-ring", title: "Training is about to start", text: `${project}: in line for a training computer.` };
     case "running":

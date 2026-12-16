@@ -41,7 +41,7 @@ const RESULT_STYLE: Record<string, string> = {
   full: "border-amber-500/40 text-amber-700 dark:text-amber-400",
   error: "border-destructive/40 text-destructive",
 };
-const RESULT_LABEL: Record<string, string> = { started: "Started", full: "No GPU free", error: "Error" };
+const RESULT_LABEL: Record<string, string> = { started: "Started", full: "No GPU free", limit: "At our AWS limit", error: "Error" };
 
 /** Colour of one hourly availability cell: green = easy to get a GPU, red = hard */
 const scoreClass = (score: number | undefined) =>
@@ -286,7 +286,7 @@ export const AdminGpuTab: React.FC = () => {
         <CardHeader>
           <CardTitle className="text-base">Finding a GPU (last 7 days)</CardTitle>
           <CardDescription>
-            Each time a training was waiting, the server tried Mumbai 1c, then 1a and 1b, then the fallback regions abroad,
+            Each time a training was waiting, the server tried Ohio, then Ireland (Mumbai too, until 16 Dec 2026),
             and stopped at the first one that had a GPU.
           </CardDescription>
         </CardHeader>
