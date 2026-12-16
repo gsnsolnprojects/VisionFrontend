@@ -3,7 +3,7 @@ import { CloudOff, Loader2 } from "lucide-react";
 
 /**
  * Shown while a training run waits to start. When AWS has no GPU free, it says so plainly, with how
- * long it has waited, when we try next (every 2 minutes, in all 3 Mumbai zones) and how long the run
+ * long it has waited, when we try next (every 2 minutes) and how long the run
  * takes once a GPU is found. When a GPU will free up can't be known, so no total time is promised.
  */
 
@@ -63,7 +63,7 @@ export const TrainingWaitCard: React.FC<{
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {noGpu
-              ? "Your training is saved and in line. AWS, where our training computers run, has no GPU free in Mumbai at the moment. Nothing is wrong with your photos, and waiting doesn't use up a training run."
+              ? "Your training is saved and in line. AWS, where our training computers run, has no GPU free at the moment. Nothing is wrong with your photos, and waiting doesn't use up a training run."
               : "Your training is in line and starts by itself in a few minutes."}
           </p>
         </div>
@@ -98,7 +98,7 @@ export const TrainingWaitCard: React.FC<{
 
       <p className="mt-3 text-xs text-muted-foreground">
         {noGpu
-          ? "We check all three Mumbai zones every 2 minutes. When a GPU frees up depends on AWS, so it could be minutes or longer. You can leave: the bell at the top tells you when training starts and when it's done."
+          ? "We check every 2 minutes. When a GPU frees up depends on AWS, so it could be minutes or longer. You can leave: the bell at the top tells you when training starts and when it's done."
           : "You can leave this page: the bell at the top tells you when training starts and when it's done."}
       </p>
     </div>

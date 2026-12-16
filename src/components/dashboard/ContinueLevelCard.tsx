@@ -78,7 +78,7 @@ const nextUp = (level: LevelProgress) => {
     return level.training?.noGpuAvailable
       ? {
           title: "Your training is waiting for a GPU",
-          text: `AWS has no GPU free in Mumbai right now, so it hasn't started yet.${waited} We try every 2 minutes and it starts by itself; the bell at the top tells you when.`,
+          text: `AWS has no GPU free right now, so it hasn't started yet.${waited} We try every 2 minutes and it starts by itself; the bell at the top tells you when.`,
         }
       : { title: "Your training is about to start", text: `It's in line for a training computer.${waited} The bell at the top tells you when it starts.` };
   }

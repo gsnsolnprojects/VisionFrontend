@@ -3826,7 +3826,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({ projects, profil
                   {quota?.limited && (
                     <p className={cn("text-sm", quotaFull ? "text-destructive" : "text-muted-foreground")}>
                       {quotaFull
-                        ? `Your workspace has ${quota.used} of ${quota.limit} trained models. Delete one to train a new one.`
+                        ? `You have ${quota.used} of ${quota.limit} trained models. Delete one to train a new one.`
                         : `${quota.used} of ${quota.limit} trained models used · nano and small sizes`}
                     </p>
                   )}

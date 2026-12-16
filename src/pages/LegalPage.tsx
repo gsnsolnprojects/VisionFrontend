@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
  * signed in (Google sign-in and Razorpay link to them).
  */
 
-const LAST_UPDATED = "22 October 2026";
+const LAST_UPDATED = "16 December 2026";
 const CONTACT = "info@gsnsoln.com";
 const PHONE = "+91 77388 63939";
 const ADDRESS = "2001, Plan S Business Park, MIDC Nerul, Navi Mumbai, Maharashtra 400706, India";
@@ -66,7 +66,10 @@ const PRIVACY: Section[] = [
         <p>We do not sell your information. We share it only with service providers that help us run Vision-M Studio:</p>
         <ul>
           <li>Supabase (sign-in and account data)</li>
-          <li>Amazon Web Services, Mumbai region (app servers and your uploaded files)</li>
+          <li>
+            Amazon Web Services: Mumbai region (app servers and your uploaded files). While a model trains, a copy of its
+            training images is used on our servers in the United States (Ohio) or Ireland, and deleted when training ends.
+          </li>
           <li>MongoDB Atlas (project and model records)</li>
           <li>Razorpay (payments)</li>
           <li>Google (sign-in with Google, and the AI assistant, which receives only the question and the model figures you ask about)</li>
