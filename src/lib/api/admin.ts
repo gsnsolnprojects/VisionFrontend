@@ -116,6 +116,20 @@ export const getAdminOverview = () => apiRequest<AdminOverview>("/admin/overview
 
 export const getAdminUsers = () => apiRequest<{ users: AdminUser[] }>("/admin/users");
 
+export interface CreatedAdminUser {
+  user: { id: string; name: string; email: string; phone: string | null };
+  /** Shown once; the server keeps only its hash */
+  password: string;
+}
+
+/** New login for someone else: email already confirmed, no email sent */
+export const createAdminUser = (body: { name: string; email: string; phone?: string }) =>
+  apiRequest<CreatedAdminUser>("/admin/users", {
+    method: "POST",
+    body: JSON.stringify(body),
+    maxRetries: 1,
+  });
+
 export const setAdminUserStatus = (userId: string, active: boolean) =>
   apiRequest<{ success: boolean }>(`/admin/users/${userId}/status`, {
     method: "POST",

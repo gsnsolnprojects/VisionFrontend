@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { MoreHorizontal, Search, ShieldCheck, UserX, UserCheck, Trash2, CheckCircle2, CircleAlert } from "lucide-react";
+import { MoreHorizontal, Search, ShieldCheck, UserX, UserCheck, UserPlus, Trash2, CheckCircle2, CircleAlert } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import { ErrorState } from "@/components/pages/ErrorState";
 import { RoleBadge } from "@/components/RoleBadge";
 import { useToast } from "@/hooks/use-toast";
 import { deleteAdminUser, getAdminUsers, setAdminUserStatus, type AdminUser } from "@/lib/api/admin";
+import { AddUserDialog } from "./AddUserDialog";
 import { ConfirmByTypingDialog } from "./ConfirmByTypingDialog";
 import { errorMessage, formatDate, timeAgo } from "./adminFormat";
 
@@ -34,6 +35,8 @@ export const AdminUsersTab: React.FC = () => {
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<AdminUser | null>(null);
 
+  const [adding, setAdding] = useState(false);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -49,6 +52,15 @@ export const AdminUsersTab: React.FC = () => {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Refresh the list without the full-page loader, which would close the new user's login details
+  const refreshAfterAdd = async () => {
+    try {
+      setUsers((await getAdminUsers()).users);
+    } catch (err) {
+      toast({ title: "Couldn't refresh the list", description: errorMessage(err), variant: "destructive" });
+    }
+  };
 
   const companies = useMemo(
     () => [...new Set(users.map((u) => u.companyName).filter(Boolean) as string[])].sort(),
@@ -137,6 +149,9 @@ export const AdminUsersTab: React.FC = () => {
             <SelectItem value="disabled">Disabled</SelectItem>
           </SelectContent>
         </Select>
+        <Button onClick={() => setAdding(true)}>
+          <UserPlus className="mr-2 h-4 w-4" /> Add user
+        </Button>
       </div>
 
       <p className="text-sm text-muted-foreground">
@@ -249,6 +264,8 @@ export const AdminUsersTab: React.FC = () => {
           </div>
         </CardContent>
       </Card>
+
+      <AddUserDialog open={adding} onOpenChange={setAdding} onCreated={refreshAfterAdd} />
 
       <ConfirmByTypingDialog
         open={!!deleting}
