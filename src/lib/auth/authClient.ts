@@ -43,6 +43,7 @@ type Result<T> = { data: T; error: AuthError | null };
 type Listener = (event: AuthChangeEvent, session: Session | null) => void;
 
 const REFRESH_EARLY_SECONDS = 60;
+const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000, 15_000];
 
 let session: Session | null = null;
 let initPromise: Promise<void> | null = null;
@@ -116,17 +117,25 @@ function refreshNow(event: AuthChangeEvent | null = "TOKEN_REFRESHED"): Promise<
   if (!refreshPromise) {
     refreshPromise = (async () => {
       const startedAt = sessionVersion;
-      const r = await post("refresh");
+      let r = await post("refresh");
+      // 429 = the server is busy, not "signed out". When the app is just starting, wait a little
+      // and ask again instead of showing the sign-in page.
+      for (let i = 0; r.status === 429 && !session && i < RETRY_DELAYS_MS.length; i++) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[i]));
+        if (sessionVersion !== startedAt) return session;
+        r = await post("refresh");
+      }
       // Someone signed in (or out) while this refresh was on its way: their result wins
       if (sessionVersion !== startedAt) return session;
       if (r.status === 200 && r.body?.session) {
         setSession(r.body.session, event);
         return session;
       }
-      // 0 = offline: keep what we have and try again later
-      if (r.status === 0) {
+      // Offline, server busy or restarting: keep what we have and try again later. Only a clear
+      // "no" from the server signs the person out.
+      if (r.status === 0 || r.status === 429 || r.status >= 500) {
         if (refreshTimer) clearTimeout(refreshTimer);
-        refreshTimer = setTimeout(() => void refreshNow("TOKEN_REFRESHED"), 15_000);
+        refreshTimer = setTimeout(() => void refreshNow(session ? "TOKEN_REFRESHED" : "SIGNED_IN"), 15_000);
         return session;
       }
       const hadSession = !!session;
