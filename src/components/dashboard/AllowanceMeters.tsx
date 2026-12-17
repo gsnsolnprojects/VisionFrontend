@@ -103,7 +103,7 @@ export const AllowanceMeters: React.FC<{
                 )}
               </p>
               <div
-                className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary"
+                className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary dark:bg-foreground/15"
                 role="progressbar"
                 aria-label={`${meter.label} used`}
                 aria-valuenow={percent}

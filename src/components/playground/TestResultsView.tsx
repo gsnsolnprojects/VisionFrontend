@@ -424,7 +424,7 @@ const Lightbox: React.FC<{
             </button>
           </div>
         </div>
-        <div className="min-h-0 flex-1 bg-[#171f1b]">
+        <div className="min-h-0 flex-1 bg-pg-ink">
           <div className="h-[62vh] w-full">
             <ResultPicture item={item} datasetId={datasetId} compared={compared} large />
           </div>
@@ -501,7 +501,7 @@ export const TestResultsView: React.FC<{ items: ResultItem[]; datasetId: string 
             <article key={item.key} data-tour={i === 0 ? "result-first" : undefined} className="overflow-hidden rounded-xl border bg-background/40">
               <button
                 type="button"
-                className="group relative block aspect-[4/3] w-full bg-[#171f1b]"
+                className="group relative block aspect-[4/3] w-full bg-pg-ink"
                 onClick={() => setOpen(rows.findIndex((r) => r.item.key === item.key))}
                 aria-label={`See ${item.shownName} large`}
               >
@@ -562,7 +562,7 @@ export const ReadResultsDemo: React.FC = () => {
   ];
   return (
     <figure className="relative" aria-label="How to read a result photo">
-      <div className="overflow-hidden rounded-lg border border-[#485840] bg-black/30 p-2 pt-10">
+      <div className="overflow-hidden rounded-lg border border-pg-line bg-black/30 p-2 pt-10">
         <span className="absolute left-4 top-3 flex gap-1">
           {stage >= 4 && (
             <>
@@ -632,12 +632,12 @@ export const ReadResultsDemo: React.FC = () => {
             transition={{ duration: reduced ? 0 : 0.35 }}
           />
         </svg>
-        <p className="mt-1 min-h-[2.5em] text-center text-xs font-medium text-[#f5f5ee]">{captions[stage]}</p>
+        <p className="mt-1 min-h-[2.5em] text-center text-xs font-medium text-pg-text">{captions[stage]}</p>
       </div>
       <button
         type="button"
         onClick={() => setRun((r) => r + 1)}
-        className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-[#f5f5ee] transition-colors hover:bg-black/80"
+        className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-pg-text transition-colors hover:bg-black/80"
       >
         ↻ Replay
       </button>

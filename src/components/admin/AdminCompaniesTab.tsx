@@ -27,7 +27,7 @@ const STATUS_STYLE: Record<string, string> = {
   past_due: "border-amber-500/40 text-amber-700 dark:text-amber-400",
   cancelled: "border-destructive/40 text-destructive",
   expired: "border-destructive/40 text-destructive",
-  trialing: "border-[#9ab51f]/50 text-[#4d6314] dark:text-[#e9ff65]",
+  trialing: "border-pg-accent-mid/50 text-pg-accent-dark dark:text-pg-accent",
   none: "text-muted-foreground",
 };
 

@@ -198,10 +198,10 @@ export const SuggestedSettings: React.FC<{
     suggested.imgSize === current.imgSize &&
     suggested.learningRate === current.learningRate;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#171f1b] p-3 text-white">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-pg-ink p-3 text-white">
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 text-sm font-semibold">
-          <Sparkles className="h-4 w-4 text-[#e9ff65]" aria-hidden="true" /> Suggested for your data
+          <Sparkles className="h-4 w-4 text-pg-accent" aria-hidden="true" /> Suggested for your data
         </p>
         <p className="mt-0.5 text-xs text-white/70">
           {sizeName(suggested.size)} · {suggested.epochs} epochs · batch {suggested.batchSize} · image size {suggested.imgSize} · learning rate{" "}
@@ -209,7 +209,7 @@ export const SuggestedSettings: React.FC<{
         </p>
       </div>
       {same ? (
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#e9ff65]">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-pg-accent">
           <CheckCircle2 className="h-3.5 w-3.5" /> In use
         </span>
       ) : (
@@ -217,7 +217,7 @@ export const SuggestedSettings: React.FC<{
           type="button"
           disabled={disabled}
           onClick={onApply}
-          className="rounded-lg bg-[#e9ff65] px-3 py-1.5 text-xs font-semibold text-[#171f1b] transition hover:brightness-95 disabled:opacity-50"
+          className="rounded-lg bg-pg-accent px-3 py-1.5 text-xs font-semibold text-pg-ink transition hover:brightness-95 disabled:opacity-50"
         >
           Use these
         </button>

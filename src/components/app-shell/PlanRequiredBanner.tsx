@@ -29,11 +29,11 @@ const TrialBanner: React.FC = () => {
   return (
     <div
       className={`mb-4 flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between ${
-        lastHours ? "border-amber-500/40 bg-amber-500/10" : "border-[#9ab51f]/40 bg-[#e9ff65]/15"
+        lastHours ? "border-amber-500/40 bg-amber-500/10" : "border-pg-accent-mid/40 bg-pg-accent/15"
       }`}
     >
       <div className="flex items-center gap-3 text-sm">
-        <Clock className={`h-5 w-5 shrink-0 ${lastHours ? "text-amber-700 dark:text-amber-400" : "text-[#6f8f1d]"}`} />
+        <Clock className={`h-5 w-5 shrink-0 ${lastHours ? "text-amber-700 dark:text-amber-400" : "text-pg-accent-strong"}`} />
         <p>
           <span className="font-medium">Free trial: {formatTimeLeft(left)} left.</span>{" "}
           <span className="text-muted-foreground">

@@ -71,7 +71,7 @@ export const OrganisationNameDialog: React.FC<{
     <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
       <DialogContent className="max-w-md rounded-2xl">
         <DialogHeader>
-          <span className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#171f1b] text-[#e9ff65]">
+          <span className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-pg-ink text-pg-accent">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </span>
           <DialogTitle className="text-xl">Name your organisation</DialogTitle>
@@ -91,7 +91,7 @@ export const OrganisationNameDialog: React.FC<{
             />
             {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
-          <Button type="submit" disabled={!valid || saving} className="h-11 w-full rounded-xl bg-[#171f1b] text-white hover:bg-[#171f1b]/90">
+          <Button type="submit" disabled={!valid || saving} className="h-11 w-full rounded-xl bg-pg-ink text-white hover:bg-pg-ink/90">
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {saving ? "Saving..." : "Continue"}
           </Button>

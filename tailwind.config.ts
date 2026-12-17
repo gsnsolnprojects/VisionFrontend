@@ -54,6 +54,37 @@ export default {
         warning: {
           DEFAULT: "hsl(var(--warning))",
         },
+        // Playground brand panels, per colour theme (see --pg-* in src/index.css)
+        pg: {
+          ink: "rgb(var(--pg-ink) / <alpha-value>)",
+          ink2: "rgb(var(--pg-ink2) / <alpha-value>)",
+          ink3: "rgb(var(--pg-ink3) / <alpha-value>)",
+          text: "rgb(var(--pg-text) / <alpha-value>)",
+          muted: "rgb(var(--pg-muted) / <alpha-value>)",
+          soft: "rgb(var(--pg-soft) / <alpha-value>)",
+          soft2: "rgb(var(--pg-soft2) / <alpha-value>)",
+          dim: "rgb(var(--pg-dim) / <alpha-value>)",
+          line: "rgb(var(--pg-line) / <alpha-value>)",
+          line2: "rgb(var(--pg-line2) / <alpha-value>)",
+          line3: "rgb(var(--pg-line3) / <alpha-value>)",
+          track: "rgb(var(--pg-track) / <alpha-value>)",
+          accent: "rgb(var(--pg-accent) / <alpha-value>)",
+          "accent-edge": "rgb(var(--pg-accent-edge) / <alpha-value>)",
+          "accent-mid": "rgb(var(--pg-accent-mid) / <alpha-value>)",
+          "accent-leaf": "rgb(var(--pg-accent-leaf) / <alpha-value>)",
+          "accent-strong": "rgb(var(--pg-accent-strong) / <alpha-value>)",
+          "accent-dark": "rgb(var(--pg-accent-dark) / <alpha-value>)",
+          scan: "rgb(var(--pg-scan) / <alpha-value>)",
+          second: "rgb(var(--pg-second) / <alpha-value>)",
+          tile: "rgb(var(--pg-tile) / <alpha-value>)",
+          tile1: "rgb(var(--pg-tile1) / <alpha-value>)",
+          tile2: "rgb(var(--pg-tile2) / <alpha-value>)",
+          tile3: "rgb(var(--pg-tile3) / <alpha-value>)",
+          part: "rgb(var(--pg-part) / <alpha-value>)",
+          "part-line": "rgb(var(--pg-part-line) / <alpha-value>)",
+          art: "rgb(var(--pg-art) / <alpha-value>)",
+          "art-line": "rgb(var(--pg-art-line) / <alpha-value>)",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -82,10 +113,10 @@ export default {
           "50%": { boxShadow: "0 0 0 14px hsl(var(--primary) / 0.22)" },
           "100%": { boxShadow: "0 0 0 0 hsl(var(--primary) / 0)" },
         },
-        // A soft lime glow that grows and fades, for the way on once a step is finished
+        // A soft glow in the accent colour that grows and fades, for the way on once a step is finished
         "next-glow": {
-          "0%, 100%": { boxShadow: "0 0 0 0 rgba(233, 255, 101, 0.7)" },
-          "50%": { boxShadow: "0 0 0 8px rgba(233, 255, 101, 0)" },
+          "0%, 100%": { boxShadow: "0 0 0 0 rgb(var(--pg-accent) / 0.7)" },
+          "50%": { boxShadow: "0 0 0 8px rgb(var(--pg-accent) / 0)" },
         },
       },
       animation: {

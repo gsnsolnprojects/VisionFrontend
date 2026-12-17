@@ -660,7 +660,7 @@ export const PlaygroundProjectPage: React.FC = () => {
               className="group flex min-w-0 items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-background/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Switch project"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#171f1b] text-[#e9ff65]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pg-ink text-pg-accent">
                 <Compass className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -1060,14 +1060,14 @@ export const PlaygroundProjectPage: React.FC = () => {
                   const done = isLabelled(f);
                   return (
                     <article key={f.id} data-tour={i === 0 ? "l2-first-photo" : undefined} className="overflow-hidden rounded-xl border bg-background/40">
-                      <div className="relative aspect-[4/3] bg-[#171f1b]">
+                      <div className="relative aspect-[4/3] bg-pg-ink">
                         {/* Held-out test photos are only for testing the model, so their labels aren't shown */}
                         <LabelledThumbnail datasetId={selectedId!} file={f} boxes={split.kind === "test" ? undefined : boxes[f.id]} classNames={classNames} />
                         {splitShown && (
                           <span
                             className={cn(
                               "absolute left-2 top-2 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                              split.kind === "test" ? "bg-[#e9ff65] text-[#171f1b]" : "bg-black/60 text-white"
+                              split.kind === "test" ? "bg-pg-accent text-pg-ink" : "bg-black/60 text-white"
                             )}
                           >
                             {split.label}

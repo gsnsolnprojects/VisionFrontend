@@ -44,11 +44,11 @@ const AchievementsPage: React.FC = () => {
         <p className="mt-1 text-sm text-muted-foreground">Every badge you&apos;ve earned, and what it takes to earn the rest.</p>
       </div>
 
-      <section className="rounded-2xl bg-[#171f1b] p-5 text-[#f5f5ee] md:p-6" aria-label="Your progress">
+      <section className="rounded-2xl bg-pg-ink p-5 text-pg-text md:p-6" aria-label="Your progress">
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-sm font-semibold">Your collection</p>
           <p className="text-2xl font-bold">
-            {earnedCount} <span className="text-sm font-normal text-[#bec9b0]">of {BADGES.length} badges</span>
+            {earnedCount} <span className="text-sm font-normal text-pg-muted">of {BADGES.length} badges</span>
           </p>
         </div>
         <div
@@ -59,7 +59,7 @@ const AchievementsPage: React.FC = () => {
           aria-valuenow={earnedCount}
           aria-label="Badges earned"
         >
-          <div className="h-full rounded-full bg-[#e9ff65] transition-all duration-500" style={{ width: `${(earnedCount / BADGES.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-pg-accent transition-all duration-500" style={{ width: `${(earnedCount / BADGES.length) * 100}%` }} />
         </div>
       </section>
 

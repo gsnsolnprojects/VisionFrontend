@@ -28,7 +28,7 @@ const Sparks: React.FC = () => (
         <motion.span
           key={i}
           className="absolute h-2 w-2 rounded-full"
-          style={{ background: i % 2 ? "#e9ff65" : "#f2c14e" }}
+          style={{ background: i % 2 ? "var(--pg-accent-c)" : "#f2c14e" }}
           initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
           animate={{ x: Math.cos(angle) * 92, y: Math.sin(angle) * 92, opacity: 0, scale: 0.4 }}
           transition={{ duration: 0.9, ease: "easeOut", delay: 0.15 }}
@@ -99,7 +99,7 @@ export const BadgeAwardHost: React.FC = () => {
         key={cardKey(current)}
         initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[#485840] bg-[#171f1b] p-6 text-center text-[#f5f5ee] shadow-2xl md:p-8"
+        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-pg-line bg-pg-ink p-6 text-center text-pg-text shadow-2xl md:p-8"
       >
         <div className="relative mx-auto flex w-fit justify-center">
           {info.milestone && !reduceMotion && <Sparks />}
@@ -112,7 +112,7 @@ export const BadgeAwardHost: React.FC = () => {
             <BadgeMedal badge={info} tier={current.tier} size={info.milestone ? 124 : 104} />
           </motion.span>
         </div>
-        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e9ff65]">
+        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-accent">
           {info.milestone
             ? "Level complete"
             : current.tier && current.upgradedFrom
@@ -123,17 +123,17 @@ export const BadgeAwardHost: React.FC = () => {
           {info.name}
         </h2>
         {current.tier && <TierTag tier={current.tier} className="mt-2" />}
-        {current.detail && <p className="mt-1 text-sm font-medium text-[#e9ff65]">{current.detail}</p>}
-        <p className="mt-3 text-sm leading-relaxed text-[#bec9b0]">{info.learned}</p>
-        {current.next && <p className="mt-2 text-sm font-medium text-[#f5f5ee]">{current.next}.</p>}
-        {info.next && !current.upgradedFrom && <p className="mt-2 text-sm font-medium text-[#f5f5ee]">{info.next}</p>}
-        <p className="mt-4 text-xs text-[#bec9b0]">
+        {current.detail && <p className="mt-1 text-sm font-medium text-pg-accent">{current.detail}</p>}
+        <p className="mt-3 text-sm leading-relaxed text-pg-muted">{info.learned}</p>
+        {current.next && <p className="mt-2 text-sm font-medium text-pg-text">{current.next}.</p>}
+        {info.next && !current.upgradedFrom && <p className="mt-2 text-sm font-medium text-pg-text">{info.next}</p>}
+        <p className="mt-4 text-xs text-pg-muted">
           {earnedCount} of {BADGES.length} badges earned
         </p>
         <div className="mt-5 flex flex-col-reverse justify-center gap-2 sm:flex-row">
           <Button
             variant="ghost"
-            className="text-[#f5f5ee] hover:bg-white/10 hover:text-[#f5f5ee]"
+            className="text-pg-text hover:bg-white/10 hover:text-pg-text"
             onClick={() => {
               close();
               navigate("/achievements");
@@ -141,7 +141,7 @@ export const BadgeAwardHost: React.FC = () => {
           >
             View all badges
           </Button>
-          <Button ref={continueRef} className="gap-1.5 bg-[#e9ff65] text-[#171f1b] hover:bg-[#e9ff65]/90" onClick={close}>
+          <Button ref={continueRef} className="gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90" onClick={close}>
             Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>

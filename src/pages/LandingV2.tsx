@@ -135,7 +135,7 @@ const LandingV2 = () => {
   };
 
   return (
-    <div className="vm2">
+    <div className="vm2 pg-brand">
       <style>{VM2_CSS}</style>
 
 

@@ -238,46 +238,46 @@ export const IndustryPicker: React.FC<{
       <motion.section
         variants={fadeInUpVariants}
         aria-label="Vision-M Playground"
-        className="overflow-hidden rounded-2xl bg-[#171f1b] text-[#f5f5ee]"
+        className="overflow-hidden rounded-2xl bg-pg-ink text-pg-text"
       >
         <div className="grid items-center gap-8 p-6 md:p-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#bec9b0]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">
               GSN · Vision-M Playground
             </p>
             <h2 className="mt-4 text-3xl font-bold leading-[1.05] tracking-tight sm:text-4xl md:text-5xl">
               Pick a world.
               <br />
-              <span className="text-[#e9ff65]">Teach AI to see it.</span>
+              <span className="text-pg-accent">Teach AI to see it.</span>
             </h2>
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-[#bec9b0] md:text-base">
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-pg-muted md:text-base">
               From the circuit board in your phone to the parts in a car. Turn your curiosity into an inspection
               project.
             </p>
             <ul className="mt-6 flex flex-wrap gap-2 text-xs">
               {["6 industry worlds", "No code needed", "Learn by experimenting"].map((chip) => (
-                <li key={chip} className="rounded-full border border-[#485840] px-3 py-1.5 text-[#f5f5ee]">
+                <li key={chip} className="rounded-full border border-pg-line px-3 py-1.5 text-pg-text">
                   {chip}
                 </li>
               ))}
             </ul>
             {onChoosePlan && (
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Button onClick={onChoosePlan} className="gap-1.5 bg-[#e9ff65] text-[#171f1b] hover:bg-[#e9ff65]/90">
+                <Button onClick={onChoosePlan} className="gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90">
                   Choose Playground · ₹999/month
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
-                <span className="text-xs text-[#bec9b0]">Look around first: pick a world below to see its challenges.</span>
+                <span className="text-xs text-pg-muted">Look around first: pick a world below to see its challenges.</span>
               </div>
             )}
             {!onChoosePlan && (
-              <Button onClick={goToLevels} className="mt-7 gap-1.5 bg-[#e9ff65] text-[#171f1b] hover:bg-[#e9ff65]/90">
+              <Button onClick={goToLevels} className="mt-7 gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90">
                 Start guided mission
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </Button>
             )}
           </div>
-          <div className="relative hidden overflow-hidden rounded-xl border border-[#485840] p-2 sm:block">
+          <div className="relative hidden overflow-hidden rounded-xl border border-pg-line p-2 sm:block">
             <IndustryArt index={artIndex} />
             {/* Scanner line sweeping over the picture, like an inspection camera */}
             <div aria-hidden className="scan-line pointer-events-none absolute inset-x-2" />
@@ -320,7 +320,7 @@ export const IndustryPicker: React.FC<{
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   {recommended && (
-                    <span className="rounded-full bg-[#e9ff65] px-2.5 py-1 text-[11px] font-semibold text-[#171f1b]">Recommended</span>
+                    <span className="rounded-full bg-pg-accent px-2.5 py-1 text-[11px] font-semibold text-pg-ink">Recommended</span>
                   )}
                 </span>
                 <span className="absolute right-4 top-4 text-muted-foreground" aria-hidden="true">
@@ -369,7 +369,7 @@ const PathBadge: React.FC<{ state: PathStep["state"] }> = ({ state }) =>
       <Check className="h-3 w-3" aria-hidden="true" /> Done
     </span>
   ) : (
-    <span className="rounded-full bg-[#e9ff65] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#171f1b]">
+    <span className="rounded-full bg-pg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-pg-ink">
       Next
     </span>
   );
@@ -392,7 +392,7 @@ const ChallengeCard: React.FC<{
       <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{kicker}</p>
       {step && !soon && !onLocked && <PathBadge state={step.state} />}
     </div>
-    <div className="mt-3 aspect-[25/13] overflow-hidden rounded-lg bg-[#171f1b]">{picture}</div>
+    <div className="mt-3 aspect-[25/13] overflow-hidden rounded-lg bg-pg-ink">{picture}</div>
     <h4 className="mt-4 font-semibold text-foreground">{title}</h4>
     <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{children}</div>
     <div className="mt-auto pt-5">
@@ -435,7 +435,7 @@ const LevelSteps: React.FC<{ steps: string[] }> = ({ steps }) => (
 
 /** Lime tag in a card picture's top-left corner */
 const Tag: React.FC<{ Icon: LucideIcon; children: React.ReactNode }> = ({ Icon, children }) => (
-  <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded bg-[#e9ff65] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#171f1b]">
+  <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded bg-pg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-pg-ink">
     <Icon className="h-3 w-3" aria-hidden="true" /> {children}
   </span>
 );

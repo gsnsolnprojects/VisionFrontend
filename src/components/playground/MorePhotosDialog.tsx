@@ -36,7 +36,7 @@ export const MorePhotosDialog: React.FC<{
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-[#9ab51f]" aria-hidden="true" /> Make more training photos?
+            <Sparkles className="h-5 w-5 text-pg-accent-mid" aria-hidden="true" /> Make more training photos?
           </DialogTitle>
           <DialogDescription>Your labels are saved. Now you can give your model more to learn from.</DialogDescription>
         </DialogHeader>
@@ -64,7 +64,7 @@ export const MorePhotosDialog: React.FC<{
               <span className="text-lg font-bold tabular-nums text-foreground">{photoCount}</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={maxPhotos} aria-valuenow={photoCount}>
-              <div className="h-full rounded-full bg-[#9ab51f]" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-pg-accent-mid" style={{ width: `${pct}%` }} />
             </div>
             <div className="flex items-baseline justify-between">
               <span className="text-muted-foreground">Recommended</span>

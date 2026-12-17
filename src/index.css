@@ -35,8 +35,8 @@ All colors MUST be HSL.
 .scan-line {
   top: 6%;
   height: 2px;
-  background: #e2f562;
-  box-shadow: 0 0 12px 2px rgba(226, 245, 98, 0.55);
+  background: rgb(var(--pg-scan));
+  box-shadow: 0 0 12px 2px rgb(var(--pg-scan) / 0.55);
   animation: scan-sweep 3.2s ease-in-out infinite alternate;
 }
 
@@ -220,6 +220,109 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground transition-colors duration-300 ease-in-out;
+  }
+}
+
+@layer base {
+  /*
+   * Playground brand panels (dark cards, lime buttons, tour drawings, badges) in the colour theme's
+   * own colours, as "R G B". Classes: bg-pg-ink, text-pg-accent/80...; in code: var(--pg-accent-c).
+   * Never write these as fixed colour codes in the signed-in app, or Classic won't reach them.
+   * .pg-brand keeps the Vision colours whatever the theme: the public pages, which are always green.
+   */
+  :root,
+  .pg-brand {
+    --pg-ink: 23 31 27;
+    --pg-ink2: 28 38 32;
+    --pg-ink3: 36 47 39;
+    --pg-text: 245 245 238;
+    --pg-muted: 190 201 176;
+    --pg-soft: 164 183 151;
+    --pg-soft2: 185 199 178;
+    --pg-dim: 127 146 122;
+    --pg-line: 72 88 64;
+    --pg-line2: 51 67 58;
+    --pg-line3: 66 81 64;
+    --pg-track: 43 53 47;
+    --pg-accent: 233 255 101;
+    --pg-accent-edge: 197 217 74;
+    --pg-accent-mid: 154 181 31;
+    --pg-accent-leaf: 136 165 48;
+    --pg-accent-strong: 111 143 29;
+    --pg-accent-dark: 77 99 20;
+    --pg-scan: 226 245 98;
+    --pg-second: 138 180 248;
+    --pg-tile: 42 58 47;
+    --pg-tile1: 58 79 66;
+    --pg-tile2: 65 82 63;
+    --pg-tile3: 74 79 58;
+    --pg-part: 74 93 80;
+    --pg-part-line: 107 127 113;
+    --pg-art: 136 152 124;
+    --pg-art-line: 107 122 97;
+  }
+
+  html[data-theme="classic"] {
+    --pg-ink: 19 41 75;
+    --pg-ink2: 15 33 61;
+    --pg-ink3: 28 54 94;
+    --pg-text: 241 245 249;
+    --pg-muted: 186 203 226;
+    --pg-soft: 160 182 212;
+    --pg-soft2: 186 203 226;
+    --pg-dim: 125 150 186;
+    --pg-line: 58 90 138;
+    --pg-line2: 43 70 110;
+    --pg-line3: 58 90 138;
+    --pg-track: 36 62 102;
+    --pg-accent: 56 189 248;
+    --pg-accent-edge: 14 165 233;
+    --pg-accent-mid: 14 165 233;
+    --pg-accent-leaf: 14 165 233;
+    --pg-accent-strong: 2 132 199;
+    --pg-accent-dark: 7 89 133;
+    --pg-scan: 56 189 248;
+    --pg-second: 196 181 253;
+    --pg-tile: 31 58 99;
+    --pg-tile1: 38 70 115;
+    --pg-tile2: 48 66 120;
+    --pg-tile3: 62 62 118;
+    --pg-part: 71 102 150;
+    --pg-part-line: 110 140 185;
+    --pg-art: 125 152 190;
+    --pg-art-line: 95 125 170;
+  }
+
+  :root,
+  .pg-brand {
+    --pg-ink-c: rgb(var(--pg-ink));
+    --pg-ink2-c: rgb(var(--pg-ink2));
+    --pg-ink3-c: rgb(var(--pg-ink3));
+    --pg-text-c: rgb(var(--pg-text));
+    --pg-muted-c: rgb(var(--pg-muted));
+    --pg-soft-c: rgb(var(--pg-soft));
+    --pg-soft2-c: rgb(var(--pg-soft2));
+    --pg-dim-c: rgb(var(--pg-dim));
+    --pg-line-c: rgb(var(--pg-line));
+    --pg-line2-c: rgb(var(--pg-line2));
+    --pg-line3-c: rgb(var(--pg-line3));
+    --pg-track-c: rgb(var(--pg-track));
+    --pg-accent-c: rgb(var(--pg-accent));
+    --pg-accent-edge-c: rgb(var(--pg-accent-edge));
+    --pg-accent-mid-c: rgb(var(--pg-accent-mid));
+    --pg-accent-leaf-c: rgb(var(--pg-accent-leaf));
+    --pg-accent-strong-c: rgb(var(--pg-accent-strong));
+    --pg-accent-dark-c: rgb(var(--pg-accent-dark));
+    --pg-scan-c: rgb(var(--pg-scan));
+    --pg-second-c: rgb(var(--pg-second));
+    --pg-tile-c: rgb(var(--pg-tile));
+    --pg-tile1-c: rgb(var(--pg-tile1));
+    --pg-tile2-c: rgb(var(--pg-tile2));
+    --pg-tile3-c: rgb(var(--pg-tile3));
+    --pg-part-c: rgb(var(--pg-part));
+    --pg-part-line-c: rgb(var(--pg-part-line));
+    --pg-art-c: rgb(var(--pg-art));
+    --pg-art-line-c: rgb(var(--pg-art-line));
   }
 }
 

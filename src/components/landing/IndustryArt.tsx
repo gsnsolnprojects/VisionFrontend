@@ -10,11 +10,11 @@ import React from "react";
 type Highlight = "roi" | "labelled" | "drawing";
 const HighlightContext = React.createContext<Highlight>("roi");
 
-const GRID = "#485840";
-const PART = "#88987c";
-const DETAIL = "#bec9b0";
-const FILL = "#171f1b";
-const LIME = "#e9ff65";
+const GRID = "var(--pg-line-c)";
+const PART = "var(--pg-art-c)";
+const DETAIL = "var(--pg-muted-c)";
+const FILL = "var(--pg-ink-c)";
+const LIME = "var(--pg-accent-c)";
 
 /** Lime box around the defect with a leader line to the "REGION OF INTEREST" label */
 const Callout: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, y, w, h }) => {
@@ -39,12 +39,12 @@ const Callout: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, 
         {/* mouse pointer at the corner being dragged */}
         <path
           d={`M${cx} ${cy}l0 22l6-6l5 10l5-2.5l-5-10l8.5 0z`}
-          fill="#f5f5ee"
+          fill="var(--pg-text-c)"
           stroke={FILL}
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
-        <rect x={x - 6} y={y - 26} width={86} height={16} fill="#242f27" />
+        <rect x={x - 6} y={y - 26} width={86} height={16} fill="var(--pg-ink3-c)" />
         <text x={x - 2} y={y - 14} fontSize="10" fontFamily="monospace" fill={LIME}>
           DRAW A BOX
         </text>
@@ -56,7 +56,7 @@ const Callout: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, 
     <rect x={x} y={y} width={w} height={h} fill="none" stroke={LIME} />
     <path d={`M${x + w} ${y}l30-30h120`} fill="none" stroke={LIME} />
     {/* backing so the label stays readable over busy drawings */}
-    <rect x={x + w + 34} y={y - 48} width={118} height={15} fill="#242f27" />
+    <rect x={x + w + 34} y={y - 48} width={118} height={15} fill="var(--pg-ink3-c)" />
     <text x={x + w + 38} y={y - 37} fontSize="10" fontFamily="monospace" fill={LIME}>
       REGION OF INTEREST
     </text>
@@ -216,7 +216,7 @@ const Textiles = () => {
   const ys = Array.from({ length: 12 }, (_, i) => 42 + i * 16);
   return (
     <>
-      <g stroke="#6b7a61" strokeWidth="4">
+      <g stroke="var(--pg-art-line-c)" strokeWidth="4">
         {xs.map((x) => (
           <path key={x} d={`M${x} 34V226`} />
         ))}

@@ -207,7 +207,7 @@ export const GuidedTour: React.FC<{ steps: TourStep[]; open: boolean; onClose: (
       {rect && (
         <div
           aria-hidden
-          className="pointer-events-none absolute rounded-xl ring-2 ring-[#e9ff65] transition-all duration-300 motion-reduce:transition-none"
+          className="pointer-events-none absolute rounded-xl ring-2 ring-pg-accent transition-all duration-300 motion-reduce:transition-none"
           style={{
             left: rect.left - 6,
             top: rect.top - 6,
@@ -219,18 +219,18 @@ export const GuidedTour: React.FC<{ steps: TourStep[]; open: boolean; onClose: (
       )}
       <div
         ref={popupRef}
-        className="absolute rounded-2xl border border-[#485840] bg-[#171f1b] p-5 text-[#f5f5ee] shadow-2xl transition-all duration-300 motion-reduce:transition-none"
+        className="absolute rounded-2xl border border-pg-line bg-pg-ink p-5 text-pg-text shadow-2xl transition-all duration-300 motion-reduce:transition-none"
         style={style}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close the guide"
-          className="absolute right-3 top-3 rounded-md p-1.5 text-[#bec9b0] transition-colors hover:bg-white/10 hover:text-[#f5f5ee]"
+          className="absolute right-3 top-3 rounded-md p-1.5 text-pg-muted transition-colors hover:bg-white/10 hover:text-pg-text"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e9ff65]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-accent">
           Step {index + 1} of {shown.length}
         </p>
         <h2 id="tour-title" className="mt-2 pr-6 text-lg font-bold tracking-tight">
@@ -242,21 +242,21 @@ export const GuidedTour: React.FC<{ steps: TourStep[]; open: boolean; onClose: (
             {step.visual}
           </div>
         )}
-        <p className="mt-2 text-sm leading-relaxed text-[#bec9b0]">{step.text}</p>
+        <p className="mt-2 text-sm leading-relaxed text-pg-muted">{step.text}</p>
         <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
-          <div className="h-full rounded-full bg-[#e9ff65] transition-all duration-300" style={{ width: `${((index + 1) / shown.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-pg-accent transition-all duration-300" style={{ width: `${((index + 1) / shown.length) * 100}%` }} />
         </div>
         <div className="mt-4 flex items-center justify-between gap-2">
-          <button type="button" onClick={onClose} className="text-sm text-[#bec9b0] underline-offset-4 hover:text-[#f5f5ee] hover:underline">
+          <button type="button" onClick={onClose} className="text-sm text-pg-muted underline-offset-4 hover:text-pg-text hover:underline">
             Skip guide
           </button>
           <div className="flex items-center gap-2">
             {index > 0 && (
-              <Button variant="ghost" size="sm" className="gap-1 text-[#f5f5ee] hover:bg-white/10 hover:text-[#f5f5ee]" onClick={goBack}>
+              <Button variant="ghost" size="sm" className="gap-1 text-pg-text hover:bg-white/10 hover:text-pg-text" onClick={goBack}>
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
               </Button>
             )}
-            <Button ref={nextRef} size="sm" className="gap-1 bg-[#e9ff65] text-[#171f1b] hover:bg-[#e9ff65]/90" onClick={goNext}>
+            <Button ref={nextRef} size="sm" className="gap-1 bg-pg-accent text-pg-ink hover:bg-pg-accent/90" onClick={goNext}>
               {isLast ? "Got it" : "Next"}
               {isLast ? <Check className="h-4 w-4" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
             </Button>

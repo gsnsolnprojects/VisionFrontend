@@ -125,7 +125,7 @@ export const SpotTheIssueQuiz: React.FC = () => {
     >
       {finished ? (
         <div className="flex flex-col items-center gap-3 py-4 text-center" role="status">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#171f1b] text-[#e9ff65]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pg-ink text-pg-accent">
             <Trophy className="h-6 w-6" aria-hidden="true" />
           </span>
           <h3 id="quiz-heading" className="text-lg font-semibold text-foreground">
@@ -143,14 +143,14 @@ export const SpotTheIssueQuiz: React.FC = () => {
         </div>
       ) : (
         <div className="grid items-center gap-6 md:grid-cols-[240px_1fr]">
-          <figure className="relative mx-auto w-full max-w-[240px] overflow-hidden rounded-xl border bg-[#171f1b]">
+          <figure className="relative mx-auto w-full max-w-[240px] overflow-hidden rounded-xl border bg-pg-ink">
             <img key={question.image} src={question.image} alt={question.alt} className="aspect-square w-full object-cover" />
             {answered && (
               <motion.div
                 key={`box-${index}`}
                 initial={{ opacity: 0, scale: 1.4 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="absolute rounded-sm border-2 border-[#e9ff65] shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"
+                className="absolute rounded-sm border-2 border-pg-accent shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"
                 style={{
                   left: `${question.box.left}%`,
                   top: `${question.box.top}%`,
@@ -160,7 +160,7 @@ export const SpotTheIssueQuiz: React.FC = () => {
                 aria-hidden="true"
               />
             )}
-            <figcaption className="absolute bottom-0 left-0 right-0 bg-black/55 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-[#f5f5ee]">
+            <figcaption className="absolute bottom-0 left-0 right-0 bg-black/55 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-pg-text">
               Real board · GSN PCB dataset
             </figcaption>
           </figure>

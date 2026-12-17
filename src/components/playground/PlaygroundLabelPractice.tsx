@@ -282,7 +282,7 @@ const NO_BOXES: Box[] = [];
 
 /** The way on, lit up once a photo is finished: filled in lime, with a soft pulsing glow */
 const NEXT_GLOW =
-  "border-[#c5d94a] bg-[#e9ff65] font-semibold text-[#171f1b] hover:bg-[#e9ff65]/90 hover:text-[#171f1b] motion-safe:animate-next-glow";
+  "border-pg-accent-edge bg-pg-accent font-semibold text-pg-ink hover:bg-pg-accent/90 hover:text-pg-ink motion-safe:animate-next-glow";
 
 const VERDICT_STYLE: Record<Verdict, string> = {
   good: "border-success/40 bg-success/10",
@@ -401,7 +401,7 @@ const BoxLayer: React.FC<{
             fontSize={fontSize}
             fontWeight={600}
             fill={colors?.[i] ?? colorOf(b.c)}
-            stroke="#171f1b"
+            stroke="var(--pg-ink-c)"
             strokeWidth={fontSize / 5}
             paintOrder="stroke"
             style={{ pointerEvents: "none" }}
@@ -420,7 +420,7 @@ const BoxLayer: React.FC<{
               fontSize={fontSize}
               fontWeight={700}
               fill={colors?.[i] ?? colorOf(b.c)}
-              stroke="#171f1b"
+              stroke="var(--pg-ink-c)"
               strokeWidth={fontSize / 5}
               paintOrder="stroke"
               style={{ pointerEvents: "none" }}
@@ -617,7 +617,7 @@ const DrawingCanvas: React.FC<{
   const cursor = moving ? (pan ? "grabbing" : "grab") : drawClass === null ? "not-allowed" : "crosshair";
 
   return (
-    <div data-tour="practice-photo" className="rounded-xl bg-[#171f1b] p-2">
+    <div data-tour="practice-photo" className="rounded-xl bg-pg-ink p-2">
       <div className="flex justify-center">
         <div
           ref={surface}
@@ -679,7 +679,7 @@ const DrawingCanvas: React.FC<{
                 dashed
                 named
                 scale={scale}
-                colors={showTruth === "hint" ? truth.map(() => "#e9ff65") : undefined}
+                colors={showTruth === "hint" ? truth.map(() => "var(--pg-accent-c)") : undefined}
               />
             )}
             <BoxLayer
@@ -891,12 +891,12 @@ const AutoLabelTile: React.FC<{
   const agree = matched.filter((p) => p.overlap >= GOOD_IOU && truth[p.t].c === model[p.m].c).length;
   return (
     <article className="overflow-hidden rounded-xl border bg-background/40">
-      <div className="relative aspect-video bg-[#171f1b]">
+      <div className="relative aspect-video bg-pg-ink">
         {photo ? (
           <svg viewBox={`0 0 ${photo.w} ${photo.h}`} preserveAspectRatio="xMidYMid meet" className="h-full w-full" role="img" aria-label={name}>
             <image href={photo.src} width={photo.w} height={photo.h} />
             <BoxLayer boxes={model} w={photo.w} h={photo.h} classNames={classNames} />
-            {showTruth && <BoxLayer boxes={truth} w={photo.w} h={photo.h} classNames={classNames} dashed colors={truth.map(() => "#e9ff65")} />}
+            {showTruth && <BoxLayer boxes={truth} w={photo.w} h={photo.h} classNames={classNames} dashed colors={truth.map(() => "var(--pg-accent-c)")} />}
           </svg>
         ) : (
           <div className="h-full w-full animate-pulse bg-muted" />

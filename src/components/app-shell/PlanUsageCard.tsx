@@ -79,7 +79,7 @@ export const PlanUsageCard: React.FC<{ onOpenPlan: () => void; className?: strin
                 </span>
               </div>
               {limited && (
-                <div aria-hidden="true" className="mt-0.5 h-0.5 overflow-hidden rounded-full bg-secondary">
+                <div aria-hidden="true" className="mt-0.5 h-0.5 overflow-hidden rounded-full bg-secondary dark:bg-foreground/15">
                   <div className={cn("h-full rounded-full transition-all", full ? "bg-destructive" : "bg-ring")} style={{ width: `${percent}%` }} />
                 </div>
               )}

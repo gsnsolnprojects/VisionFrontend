@@ -88,20 +88,20 @@ function ReportPreview({ report }: { report: Report }) {
   }, [report.id, report.hasPreview]);
 
   return (
-    <div className="relative aspect-[3/2] overflow-hidden rounded-t-2xl bg-[#171f1b]">
+    <div className="relative aspect-[3/2] overflow-hidden rounded-t-2xl bg-pg-ink">
       {src ? (
         <img src={src} alt={`First photo in ${report.title}`} className="h-full w-full object-cover" />
       ) : failed ? (
-        <div className="flex h-full flex-col items-center justify-center gap-2 text-[#bec9b0]">
+        <div className="flex h-full flex-col items-center justify-center gap-2 text-pg-muted">
           <ImageOff className="h-6 w-6" />
           <span className="text-xs">No preview</span>
         </div>
       ) : (
         <div className="flex h-full items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-[#bec9b0]" />
+          <Loader2 className="h-5 w-5 animate-spin text-pg-muted" />
         </div>
       )}
-      <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#171f1b]/85 px-2.5 py-1 text-[11px] font-medium text-[#e9ff65]">
+      <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-pg-ink/85 px-2.5 py-1 text-[11px] font-medium text-pg-accent">
         <Clock className="h-3 w-3" /> {timeLeft(report.expiresAt)}
       </span>
     </div>
@@ -193,24 +193,24 @@ const PlaygroundReportsPage: React.FC = () => {
 
   return (
     <motion.div className="mx-auto max-w-6xl space-y-8 p-4 md:p-6" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-      <section className="overflow-hidden rounded-2xl bg-[#171f1b] text-[#f5f5ee]">
+      <section className="overflow-hidden rounded-2xl bg-pg-ink text-pg-text">
         <div className="grid gap-6 p-6 md:grid-cols-[1.4fr_1fr] md:items-end md:p-10">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#bec9b0]">Reports</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">Reports</p>
             <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
               Your tests,
               <br />
-              <span className="text-[#e9ff65]">ready to share.</span>
+              <span className="text-pg-accent">ready to share.</span>
             </h1>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#bec9b0]">
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-pg-muted">
               Every report has a summary of what the model found, a sample photo of each defect and a link to the full
               list of photos. Download the PDF to read or share, or the CSV to sort and count the results yourself.
             </p>
           </div>
-          <div className="rounded-xl border border-[#485840] p-5">
-            <p className="text-sm text-[#bec9b0]">Reports available</p>
+          <div className="rounded-xl border border-pg-line p-5">
+            <p className="text-sm text-pg-muted">Reports available</p>
             <p className="mt-1 text-2xl font-bold">{reports === null ? "…" : reports.length}</p>
-            <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-[#bec9b0]">
+            <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-pg-muted">
               <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               Reports are kept for 24 hours, then deleted with their photos. Download the ones you want to keep.
             </p>
@@ -224,7 +224,7 @@ const PlaygroundReportsPage: React.FC = () => {
         </div>
       ) : reports.length === 0 ? (
         <section className="flex flex-col items-center gap-4 rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#171f1b] text-[#e9ff65]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-pg-ink text-pg-accent">
             <FileText className="h-6 w-6" />
           </span>
           <div>
@@ -251,7 +251,7 @@ const PlaygroundReportsPage: React.FC = () => {
                   className={cn(
                     "rounded-full border px-3.5 py-1.5 text-sm transition",
                     projectFilter === key
-                      ? "border-[#171f1b] bg-[#171f1b] text-[#e9ff65]"
+                      ? "border-pg-ink bg-pg-ink text-pg-accent"
                       : "bg-card text-muted-foreground hover:text-foreground"
                   )}
                 >

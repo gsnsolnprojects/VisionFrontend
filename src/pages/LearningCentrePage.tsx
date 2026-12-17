@@ -171,38 +171,38 @@ const LearningCentrePage: React.FC = () => {
   return (
     <motion.div className="mx-auto max-w-6xl space-y-10 p-4 md:p-6" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
       {/* Header + progress */}
-      <section className="overflow-hidden rounded-2xl bg-[#171f1b] text-[#f5f5ee]">
+      <section className="overflow-hidden rounded-2xl bg-pg-ink text-pg-text">
         <div className="grid gap-6 p-6 md:grid-cols-[1.4fr_1fr] md:items-end md:p-10">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#bec9b0]">Learning centre</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">Learning centre</p>
             <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
               Build understanding,
               <br />
-              <span className="text-[#e9ff65]">one step at a time.</span>
+              <span className="text-pg-accent">one step at a time.</span>
             </h1>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#bec9b0]">
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-pg-muted">
               Short lessons on how AI learns to spot defects, written for first-timers. Read one, answer two quick
               questions, then try it on real factory photos.
             </p>
           </div>
-          <div className="rounded-xl border border-[#485840] p-5">
-            <p className="text-sm text-[#bec9b0]">Your progress</p>
+          <div className="rounded-xl border border-pg-line p-5">
+            <p className="text-sm text-pg-muted">Your progress</p>
             <p className="mt-1 text-2xl font-bold">
-              {doneCount} <span className="text-base font-normal text-[#bec9b0]">of {total} lessons done</span>
+              {doneCount} <span className="text-base font-normal text-pg-muted">of {total} lessons done</span>
             </p>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#2b352f]">
-              <div className="h-full rounded-full bg-[#e9ff65] transition-all" style={{ width: `${(doneCount / total) * 100}%` }} />
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-pg-track">
+              <div className="h-full rounded-full bg-pg-accent transition-all" style={{ width: `${(doneCount / total) * 100}%` }} />
             </div>
             {nextLesson ? (
               <Button
                 size="sm"
-                className="mt-4 w-full gap-1.5 bg-[#e9ff65] text-[#171f1b] hover:bg-[#e9ff65]/90"
+                className="mt-4 w-full gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90"
                 onClick={() => openLesson(nextLesson)}
               >
                 {doneCount === 0 ? "Start with" : "Next:"} {nextLesson.title} <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             ) : (
-              <p className="mt-4 text-sm font-medium text-[#e9ff65]">All lessons done. Nice work!</p>
+              <p className="mt-4 text-sm font-medium text-pg-accent">All lessons done. Nice work!</p>
             )}
           </div>
         </div>
@@ -217,7 +217,7 @@ const LearningCentrePage: React.FC = () => {
         <ol className="mt-4 grid gap-3 md:grid-cols-5">
           {WALKTHROUGH.map((w, i) => (
             <li key={w.title} className="flex flex-col rounded-xl border bg-card p-4">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#171f1b] text-xs font-semibold text-[#e9ff65]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pg-ink text-xs font-semibold text-pg-accent">
                 {i + 1}
               </span>
               <p className="mt-3 text-sm font-semibold text-foreground">{w.title}</p>
@@ -378,10 +378,10 @@ const LearningCentrePage: React.FC = () => {
                     <figcaption className="bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">{open.image.caption}</figcaption>
                   </figure>
                 )}
-                <div className="flex gap-3 rounded-xl bg-[#171f1b] p-4 text-[#f5f5ee]">
-                  <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-[#e9ff65]" />
+                <div className="flex gap-3 rounded-xl bg-pg-ink p-4 text-pg-text">
+                  <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-pg-accent" />
                   <p className="text-sm">
-                    <span className="font-semibold text-[#e9ff65]">Key idea: </span>
+                    <span className="font-semibold text-pg-accent">Key idea: </span>
                     {open.keyIdea}
                   </p>
                 </div>

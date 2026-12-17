@@ -194,8 +194,8 @@ export const badgeInfo = (id: string) => BADGES.find((b) => b.id === id);
 
 /** Dark for Level 1, lime for Level 2, gold for skill, and an extra ring for finishing a level */
 const MEDAL_COLORS: Record<BadgeGroup, { fill: string; ring: string; icon: string }> = {
-  level1: { fill: "#171f1b", ring: "#e9ff65", icon: "#e9ff65" },
-  level2: { fill: "#e9ff65", ring: "#171f1b", icon: "#171f1b" },
+  level1: { fill: "var(--pg-ink-c)", ring: "var(--pg-accent-c)", icon: "var(--pg-accent-c)" },
+  level2: { fill: "var(--pg-accent-c)", ring: "var(--pg-ink-c)", icon: "var(--pg-ink-c)" },
   skill: { fill: "#f2c14e", ring: "#8a6410", icon: "#3d2c05" },
 };
 

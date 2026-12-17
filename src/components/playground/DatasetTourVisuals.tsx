@@ -34,7 +34,7 @@ export const Replayable: React.FC<{ label: string; children: (run: number) => Re
       <button
         type="button"
         onClick={() => setRun((r) => r + 1)}
-        className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-[#f5f5ee] transition-colors hover:bg-black/80"
+        className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-pg-text transition-colors hover:bg-black/80"
       >
         <RotateCcw className="h-3 w-3" aria-hidden="true" /> Replay
       </button>
@@ -44,9 +44,9 @@ export const Replayable: React.FC<{ label: string; children: (run: number) => Re
 
 /** A dark 4:3 frame, so the popup keeps its size while the photo loads */
 export const PhotoFrame: React.FC<{ children?: React.ReactNode; failed?: boolean }> = ({ children, failed }) => (
-  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#485840] bg-black/40">
+  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-pg-line bg-black/40">
     {children ?? (
-      <div className={cn("flex h-full items-center justify-center text-xs text-[#bec9b0]", !failed && "animate-pulse")}>
+      <div className={cn("flex h-full items-center justify-center text-xs text-pg-muted", !failed && "animate-pulse")}>
         {failed ? "Photo couldn't load" : ""}
       </div>
     )}
@@ -146,7 +146,7 @@ const DefectKindsRun: React.FC<{
 
   return (
     <div className="space-y-2">
-      <div className="grid gap-2 rounded-lg border border-[#485840] bg-black/30 p-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      <div className="grid gap-2 rounded-lg border border-pg-line bg-black/30 p-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {!examples
           ? Array.from({ length: 6 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-md bg-white/5" />)
           : examples.map((e, i) => {
@@ -166,7 +166,7 @@ const DefectKindsRun: React.FC<{
                   <div className="aspect-square bg-black">
                     <DefectCloseUp datasetId={datasetId} fileId={e.fileId} box={e.box} />
                   </div>
-                  <p className="flex items-center gap-1 truncate px-1.5 py-1 text-[11px] font-medium text-[#f5f5ee]" style={{ background: "rgba(23,31,27,0.9)" }}>
+                  <p className="flex items-center gap-1 truncate px-1.5 py-1 text-[11px] font-medium text-pg-text" style={{ background: "rgb(var(--pg-ink)/0.9)" }}>
                     <span className="h-2 w-2 shrink-0 rounded-sm" style={{ background: colorOf(e.c) }} />
                     {nameOf(classNames, e.c)}
                   </p>
@@ -175,7 +175,7 @@ const DefectKindsRun: React.FC<{
             })}
       </div>
       <motion.p
-        className="flex items-center justify-center gap-1.5 rounded-md border border-dashed border-white/25 px-2 py-1 text-xs text-[#bec9b0]"
+        className="flex items-center justify-center gap-1.5 rounded-md border border-dashed border-white/25 px-2 py-1 text-xs text-pg-muted"
         initial={{ opacity: reduced ? 1 : 0 }}
         animate={{ opacity: end ? 1 : 0 }}
         transition={{ duration: reduced ? 0 : 0.4 }}
@@ -196,7 +196,7 @@ export const SplitAnimation: React.FC<{ train: number; val: number; test: number
   const share = (n: number) => (n ? Math.max(1, Math.round((15 * n) / total)) : 0);
   const groups = [
     { name: "Training", count: train, cards: share(train), color: MUTED },
-    { name: "Validation", count: val, cards: share(val), color: "#8ab4f8" },
+    { name: "Validation", count: val, cards: share(val), color: "var(--pg-second-c)" },
     { name: "Test", count: test, cards: share(test), color: LIME },
   ];
 
@@ -230,7 +230,7 @@ export const SplitAnimation: React.FC<{ train: number; val: number; test: number
   return (
     <Replayable label="The photos being split into training, validation and test groups">
       {() => (
-        <div className="overflow-hidden rounded-lg border border-[#485840] bg-black/30 p-2">
+        <div className="overflow-hidden rounded-lg border border-pg-line bg-black/30 p-2">
           <svg viewBox="0 0 400 200" className="h-auto w-full" aria-hidden>
             <text x={200} y={12} textAnchor="middle" fontSize={11} fill={MUTED}>
               All {total} photos
@@ -278,7 +278,7 @@ export const SplitAnimation: React.FC<{ train: number; val: number; test: number
                 height={CARD_H}
                 rx={3}
                 fill={groups[c.g].color}
-                stroke="#171f1b"
+                stroke="var(--pg-ink-c)"
                 strokeWidth={1}
                 initial={{ x: reduced ? c.x : c.px, y: reduced ? c.y : c.py }}
                 animate={{ x: c.x, y: c.y }}
@@ -291,9 +291,9 @@ export const SplitAnimation: React.FC<{ train: number; val: number; test: number
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: settled + (reduced ? 0 : 0.3), duration: reduced ? 0 : 0.4 }}
             >
-              <rect x={2 * (BIN_W + GAP) + 6} y={BIN_Y + 26} width={BIN_W - 12} height={72} rx={8} fill="rgba(23,31,27,0.82)" />
+              <rect x={2 * (BIN_W + GAP) + 6} y={BIN_Y + 26} width={BIN_W - 12} height={72} rx={8} fill="rgb(var(--pg-ink)/0.82)" />
               <foreignObject x={2 * (BIN_W + GAP)} y={BIN_Y + 34} width={BIN_W} height={60}>
-                <div className="flex h-full flex-col items-center justify-center gap-1 text-center text-[11px] font-semibold leading-tight text-[#e9ff65]">
+                <div className="flex h-full flex-col items-center justify-center gap-1 text-center text-[11px] font-semibold leading-tight text-pg-accent">
                   <Lock className="h-4 w-4" aria-hidden="true" />
                   Locked until
                   <br />
@@ -372,7 +372,7 @@ const TrainingPassesRun: React.FC<{ photo: { src: string; w: number; h: number }
             transition={{ duration: reduced ? 0 : 0.7, ease: "easeInOut" }}
           />
         </svg>
-        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-md bg-black/70 px-2 py-1 text-[11px] font-semibold text-[#f5f5ee]">
+        <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-md bg-black/70 px-2 py-1 text-[11px] font-semibold text-pg-text">
           {done ? (
             <>
               <Check className="h-3.5 w-3.5 text-[#10b981]" aria-hidden="true" /> It fits the label
@@ -392,7 +392,7 @@ const TrainingPassesRun: React.FC<{ photo: { src: string; w: number; h: number }
             key={n}
             className={cn(
               "rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors",
-              stage >= n ? "bg-[#e9ff65] text-[#171f1b]" : "bg-white/10 text-[#bec9b0]"
+              stage >= n ? "bg-pg-accent text-pg-ink" : "bg-white/10 text-pg-muted"
             )}
           >
             Pass {n}
@@ -429,8 +429,8 @@ const ValidationChartRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
 
   return (
     <div className="space-y-2">
-      <div className="relative overflow-hidden rounded-lg border border-[#485840] bg-black/30 p-2">
-        <span className="absolute left-2 top-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#bec9b0]">
+      <div className="relative overflow-hidden rounded-lg border border-pg-line bg-black/30 p-2">
+        <span className="absolute left-2 top-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-pg-muted">
           Example
         </span>
         <svg viewBox="0 0 400 190" className="h-auto w-full" aria-hidden>
@@ -449,7 +449,7 @@ const ValidationChartRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
                   x={x}
                   width={BAR}
                   rx={4}
-                  fill={isBest ? LIME : i > best && marked ? "rgba(190,201,176,0.35)" : "#8ab4f8"}
+                  fill={isBest ? LIME : i > best && marked ? "rgb(var(--pg-muted)/0.35)" : "var(--pg-second-c)"}
                   initial={{ y: BASE, height: 0 }}
                   animate={{ y: shown ? BASE - h : BASE, height: shown ? h : 0 }}
                   transition={{ duration: reduced ? 0 : 0.45, ease: "easeOut" }}
@@ -481,10 +481,10 @@ const ValidationChartRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
         animate={{ opacity: marked ? 1 : 0 }}
         transition={{ duration: reduced ? 0 : 0.4 }}
       >
-        <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold text-[#171f1b]" style={{ background: LIME }}>
+        <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold text-pg-ink" style={{ background: LIME }}>
           <Star className="h-3 w-3" aria-hidden="true" /> Pass {best + 1}: best version kept
         </span>
-        <span className="text-[#bec9b0]">Pass {best + 2} dropped: it began memorising</span>
+        <span className="text-pg-muted">Pass {best + 2} dropped: it began memorising</span>
       </motion.div>
     </div>
   );
@@ -557,11 +557,11 @@ const TestRevealRun: React.FC<{ datasetId: string; found: { fileId: string; box:
             transition={{ duration: reduced ? 0 : 0.8, ease: "easeInOut" }}
           />
         </svg>
-        <span className="absolute left-2 top-2 rounded bg-[#e9ff65] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#171f1b]">
+        <span className="absolute left-2 top-2 rounded bg-pg-accent px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-pg-ink">
           Never seen before
         </span>
         <motion.span
-          className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-black/70 px-2 py-1 text-[11px] font-semibold text-[#f5f5ee]"
+          className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-black/70 px-2 py-1 text-[11px] font-semibold text-pg-text"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: stage >= 4 ? 1 : 0, y: stage >= 4 ? 0 : 6 }}
           transition={{ duration: reduced ? 0 : 0.35 }}
@@ -579,7 +579,7 @@ const TestRevealRun: React.FC<{ datasetId: string; found: { fileId: string; box:
           {content}
           {/* The locked test group, opening once training is over */}
           <motion.div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#171f1b] text-center"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-pg-ink text-center"
             initial={{ opacity: 1 }}
             animate={{ opacity: stage >= 2 ? 0 : 1 }}
             transition={{ duration: reduced ? 0 : 0.5 }}
@@ -589,10 +589,10 @@ const TestRevealRun: React.FC<{ datasetId: string; found: { fileId: string; box:
               animate={{ borderColor: stage >= 1 ? LIME : "rgba(255,255,255,0.25)", scale: stage === 1 ? 1.1 : 1 }}
               transition={{ duration: reduced ? 0 : 0.3 }}
             >
-              {stage >= 1 ? <LockOpen className="h-6 w-6 text-[#e9ff65]" aria-hidden="true" /> : <Lock className="h-6 w-6 text-[#bec9b0]" aria-hidden="true" />}
+              {stage >= 1 ? <LockOpen className="h-6 w-6 text-pg-accent" aria-hidden="true" /> : <Lock className="h-6 w-6 text-pg-muted" aria-hidden="true" />}
             </motion.div>
-            <p className="text-sm font-semibold text-[#f5f5ee]">{stage >= 1 ? "Training is over" : "Test photos · locked"}</p>
-            <p className="text-xs text-[#bec9b0]">{stage >= 1 ? "Time for the final exam" : ready ? "Kept away while the model learns" : ""}</p>
+            <p className="text-sm font-semibold text-pg-text">{stage >= 1 ? "Training is over" : "Test photos · locked"}</p>
+            <p className="text-xs text-pg-muted">{stage >= 1 ? "Time for the final exam" : ready ? "Kept away while the model learns" : ""}</p>
           </motion.div>
         </>
       )}

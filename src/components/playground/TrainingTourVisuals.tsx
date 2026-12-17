@@ -15,15 +15,15 @@ import { LIME, MUTED, biggest, cropAround, usePhoto, useStages, type TourExample
 
 const GREEN = "#22c55e";
 const RED = "#ef4444";
-const BLUE = "#8ab4f8";
+const BLUE = "var(--pg-second-c)";
 
 const Frame: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   // Room at the top for the Replay button
-  <div className={cn("relative overflow-hidden rounded-lg border border-[#485840] bg-black/30 p-2 pt-10", className)}>{children}</div>
+  <div className={cn("relative overflow-hidden rounded-lg border border-pg-line bg-black/30 p-2 pt-10", className)}>{children}</div>
 );
 
 const ExampleTag: React.FC = () => (
-  <span className="absolute left-2 top-2 z-10 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#bec9b0]">
+  <span className="absolute left-2 top-2 z-10 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-pg-muted">
     Example
   </span>
 );
@@ -49,7 +49,7 @@ const StageScene: React.FC<{ stage: number; reduced: boolean }> = ({ stage, redu
         {cards.map((i) => (
           <motion.div
             key={i}
-            className="relative h-12 w-14 rounded-md border border-white/20 bg-[#2a3a2f]"
+            className="relative h-12 w-14 rounded-md border border-white/20 bg-pg-tile"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: t(reduced, i * 0.12) }}
@@ -75,15 +75,15 @@ const StageScene: React.FC<{ stage: number; reduced: boolean }> = ({ stage, redu
         {cards.map((i) => (
           <motion.div
             key={i}
-            className="absolute top-3 h-10 w-12 rounded-md border border-white/20 bg-[#2a3a2f]"
+            className="absolute top-3 h-10 w-12 rounded-md border border-white/20 bg-pg-tile"
             initial={{ left: "0%", opacity: 0 }}
             animate={{ left: ["0%", "62%"], opacity: [0, 1, 1, 0] }}
             transition={{ delay: t(reduced, i * 0.35), duration: t(reduced, 1.1), repeat: reduced ? 0 : 1, repeatDelay: 0.3 }}
           />
         ))}
         <div className="absolute right-0 top-0 flex h-16 w-24 flex-col items-center justify-center rounded-xl border-2" style={{ borderColor: LIME }}>
-          <GraduationCap className="h-6 w-6 text-[#e9ff65]" aria-hidden="true" />
-          <span className="text-[10px] font-semibold text-[#f5f5ee]">Model</span>
+          <GraduationCap className="h-6 w-6 text-pg-accent" aria-hidden="true" />
+          <span className="text-[10px] font-semibold text-pg-text">Model</span>
         </div>
       </div>
     );
@@ -91,9 +91,9 @@ const StageScene: React.FC<{ stage: number; reduced: boolean }> = ({ stage, redu
   if (stage === 2) {
     return (
       <div className="mx-auto w-full max-w-[300px] space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] text-[#bec9b0]">
+        <div className="flex items-center justify-between text-[11px] text-pg-muted">
           <span>Score on validation photos</span>
-          <motion.span className="font-semibold text-[#f5f5ee]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t(reduced, 0.9) }}>
+          <motion.span className="font-semibold text-pg-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: t(reduced, 0.9) }}>
             78%
           </motion.span>
         </div>
@@ -106,7 +106,7 @@ const StageScene: React.FC<{ stage: number; reduced: boolean }> = ({ stage, redu
             transition={{ duration: t(reduced, 1), ease: "easeOut" }}
           />
         </div>
-        <p className="text-center text-[11px] text-[#bec9b0]">It doesn&apos;t learn from these: it only checks itself</p>
+        <p className="text-center text-[11px] text-pg-muted">It doesn&apos;t learn from these: it only checks itself</p>
       </div>
     );
   }
@@ -119,11 +119,11 @@ const StageScene: React.FC<{ stage: number; reduced: boolean }> = ({ stage, redu
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 260, damping: 14 }}
       >
-        <Star className="h-7 w-7 text-[#171f1b]" aria-hidden="true" />
+        <Star className="h-7 w-7 text-pg-ink" aria-hidden="true" />
       </motion.span>
       <div className="text-left">
-        <p className="text-sm font-semibold text-[#f5f5ee]">Best version saved</p>
-        <p className="text-[11px] text-[#bec9b0]">Ready to test on the held-out photos</p>
+        <p className="text-sm font-semibold text-pg-text">Best version saved</p>
+        <p className="text-[11px] text-pg-muted">Ready to test on the held-out photos</p>
       </div>
     </div>
   );
@@ -158,15 +158,15 @@ const TrainingStagesRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
             <motion.span
               className="flex h-11 w-11 items-center justify-center rounded-full border-2"
               animate={{
-                backgroundColor: i <= active ? LIME : "#171f1b",
+                backgroundColor: i <= active ? LIME : "var(--pg-ink-c)",
                 borderColor: i <= active ? LIME : "rgba(255,255,255,0.25)",
                 scale: i === active ? 1.12 : 1,
               }}
               transition={{ duration: t(reduced, 0.3) }}
             >
-              <Icon className={cn("h-5 w-5", i <= active ? "text-[#171f1b]" : "text-[#bec9b0]")} aria-hidden="true" />
+              <Icon className={cn("h-5 w-5", i <= active ? "text-pg-ink" : "text-pg-muted")} aria-hidden="true" />
             </motion.span>
-            <span className={cn("text-[11px] font-semibold", i <= active ? "text-[#f5f5ee]" : "text-[#bec9b0]")}>
+            <span className={cn("text-[11px] font-semibold", i <= active ? "text-pg-text" : "text-pg-muted")}>
               {i + 1}. {title}
             </span>
           </div>
@@ -183,7 +183,7 @@ const TrainingStagesRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
             className="space-y-2"
           >
             <StageScene stage={active} reduced={reduced} />
-            <p className="text-center text-xs font-medium text-[#f5f5ee]">{STAGES[active].text}</p>
+            <p className="text-center text-xs font-medium text-pg-text">{STAGES[active].text}</p>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -240,7 +240,7 @@ const Network: React.FC<{ layers: number[]; reduced: boolean; delay: number }> =
 
 const Bar: React.FC<{ label: string; value: number; color: string; reduced: boolean; delay: number }> = ({ label, value, color, reduced, delay }) => (
   <div>
-    <p className="text-[10px] text-[#bec9b0]">{label}</p>
+    <p className="text-[10px] text-pg-muted">{label}</p>
     <div className="mt-0.5 h-2 overflow-hidden rounded-full bg-white/10">
       <motion.div
         className="h-full rounded-full"
@@ -266,13 +266,13 @@ export const ModelSizeCompare: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             {sizes.map((s, i) => (
               <div key={s.name} className="rounded-md bg-black/25 p-2">
-                <p className="text-sm font-semibold text-[#f5f5ee]">{s.name}</p>
+                <p className="text-sm font-semibold text-pg-text">{s.name}</p>
                 <Network layers={s.layers} reduced={reduced} delay={i * 0.6} />
                 <div className="space-y-1.5">
                   <Bar label="Training speed" value={s.speed} color={BLUE} reduced={reduced} delay={1.4} />
                   <Bar label="Spots defects" value={s.spots} color={LIME} reduced={reduced} delay={1.7} />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#bec9b0]">{s.note}</p>
+                <p className="mt-1.5 text-[11px] text-pg-muted">{s.note}</p>
               </div>
             ))}
           </div>
@@ -317,7 +317,7 @@ const EpochsChartRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
   return (
     <Frame>
       <ExampleTag />
-      <span className="absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded bg-black/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#f5f5ee]">
+      <span className="absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded bg-black/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-pg-text">
         Epoch {Math.max(shown, 1)} of {n}
       </span>
       <svg viewBox="0 0 400 190" className="h-auto w-full" aria-hidden>
@@ -366,7 +366,7 @@ const EpochsChartRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
           </text>
         </motion.g>
       </svg>
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-[#bec9b0]">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-pg-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4" style={{ background: LIME }} /> Score on training photos
         </span>
@@ -406,7 +406,7 @@ const BatchAnimationRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
               <motion.div
                 key={i}
                 className="h-7 rounded border border-white/20"
-                style={{ background: ["#3a4f42", "#41523f", "#4a4f3a"][batch] }}
+                style={{ background: ["var(--pg-tile1-c)", "var(--pg-tile2-c)", "var(--pg-tile3-c)"][batch] }}
                 animate={{ x: gone ? 140 : 0, opacity: gone ? 0 : 1, scale: stage === batch + 1 ? 0.9 : 1 }}
                 transition={{ duration: t(reduced, 0.6), delay: t(reduced, (i % SIZE) * 0.05) }}
               />
@@ -414,13 +414,13 @@ const BatchAnimationRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
           })}
         </div>
         <div className="relative flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-xl border-2" style={{ borderColor: LIME }}>
-          <GraduationCap className="h-6 w-6 text-[#e9ff65]" aria-hidden="true" />
-          <span className="text-[10px] font-semibold text-[#f5f5ee]">Model</span>
+          <GraduationCap className="h-6 w-6 text-pg-accent" aria-hidden="true" />
+          <span className="text-[10px] font-semibold text-pg-text">Model</span>
           <AnimatePresence>
             {stage > 0 && (
               <motion.span
                 key={stage}
-                className="absolute -bottom-2.5 rounded-full px-2 py-0.5 text-[10px] font-bold text-[#171f1b]"
+                className="absolute -bottom-2.5 rounded-full px-2 py-0.5 text-[10px] font-bold text-pg-ink"
                 style={{ background: LIME }}
                 initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -444,13 +444,13 @@ const BatchAnimationRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
           )}
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-between text-[11px] text-[#bec9b0]">
+      <div className="mt-3 flex items-center justify-between text-[11px] text-pg-muted">
         <span>
-          Batch size 4 · batch <span className="font-semibold tabular-nums text-[#f5f5ee]">{Math.min(Math.max(stage, 1), BATCHES)}</span> of {BATCHES}
+          Batch size 4 · batch <span className="font-semibold tabular-nums text-pg-text">{Math.min(Math.max(stage, 1), BATCHES)}</span> of {BATCHES}
         </span>
         <span>Bigger batch = more memory</span>
       </div>
-      <div className="mt-1 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-[10px] text-[#bec9b0]">
+      <div className="mt-1 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-[10px] text-pg-muted">
         <span>Batch 4</span>
         <div className="h-2 overflow-hidden rounded-full bg-white/10">
           <motion.div className="h-full rounded-full" style={{ background: BLUE }} initial={{ width: 0 }} animate={{ width: "35%" }} transition={{ duration: t(reduced, 0.8) }} />
@@ -534,7 +534,7 @@ const ImageSizeRun: React.FC<{
     <div className="grid grid-cols-2 gap-2">
       {panels.map((p, i) => (
         <div key={i} className="space-y-1">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-[#485840] bg-black">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-pg-line bg-black">
             <ResizedCrop src={photo.src} W={photo.w} view={view} size={p.size} />
             <span
               className="pointer-events-none absolute rounded-sm border-2 border-dashed"
@@ -547,8 +547,8 @@ const ImageSizeRun: React.FC<{
               }}
             />
           </div>
-          <p className={cn("text-xs font-semibold", i === 1 && p.size <= 160 ? "text-[#fca5a5]" : "text-[#f5f5ee]")}>{p.label}</p>
-          <motion.p key={p.note} className="text-[11px] text-[#bec9b0]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: t(reduced, 0.3) }}>
+          <p className={cn("text-xs font-semibold", i === 1 && p.size <= 160 ? "text-[#fca5a5]" : "text-pg-text")}>{p.label}</p>
+          <motion.p key={p.note} className="text-[11px] text-pg-muted" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: t(reduced, 0.3) }}>
             {p.note}
           </motion.p>
         </div>
@@ -589,7 +589,7 @@ const LearningRateRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
   }).join(" ");
   return (
     <Frame>
-      <p className="mb-1 text-center text-[11px] text-[#bec9b0]">The bottom of the valley is the best answer. Each jump is one correction.</p>
+      <p className="mb-1 text-center text-[11px] text-pg-muted">The bottom of the valley is the best answer. Each jump is one correction.</p>
       <div className="grid grid-cols-3 gap-2">
         {LANES.map((lane) => {
           const u = lane.path[Math.min(stage, steps - 1)];
@@ -613,7 +613,7 @@ const LearningRateRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
               <p className="text-xs font-semibold" style={{ color: lane.color }}>
                 {lane.name}
               </p>
-              <p className="text-[10px] text-[#bec9b0]">{lane.note}</p>
+              <p className="text-[10px] text-pg-muted">{lane.note}</p>
             </div>
           );
         })}
@@ -647,7 +647,7 @@ export const AugmentFan: React.FC<{ example: TourExample }> = ({ example }) => {
                 <div className="aspect-[4/3] overflow-hidden rounded-md border-2" style={{ borderColor: LIME }}>
                   <img src={photo.src} alt="" className="h-full w-full object-cover" />
                 </div>
-                <p className="mt-1 text-center text-[11px] font-semibold text-[#f5f5ee]">Your labelled photo</p>
+                <p className="mt-1 text-center text-[11px] font-semibold text-pg-text">Your labelled photo</p>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
                 {COPIES.map((c, i) => (
@@ -660,12 +660,12 @@ export const AugmentFan: React.FC<{ example: TourExample }> = ({ example }) => {
                     <div className="aspect-[4/3] overflow-hidden rounded-md border border-white/20 bg-black">
                       <img src={photo.src} alt="" className="h-full w-full object-cover" style={c.style} />
                     </div>
-                    <p className="mt-0.5 text-center text-[10px] text-[#bec9b0]">{c.label}</p>
+                    <p className="mt-0.5 text-center text-[10px] text-pg-muted">{c.label}</p>
                   </motion.div>
                 ))}
               </div>
               <motion.p
-                className="text-center text-xs font-semibold text-[#e9ff65]"
+                className="text-center text-xs font-semibold text-pg-accent"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: t(reduced, 2.2) }}
@@ -717,11 +717,11 @@ export const ModelScoresCard: React.FC<{ model: SampleModel }> = ({ model }) => 
         <Frame>
           <div className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg" style={{ background: LIME }}>
-              <Sparkles className="h-5 w-5 text-[#171f1b]" aria-hidden="true" />
+              <Sparkles className="h-5 w-5 text-pg-ink" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-[#f5f5ee]">GSN&apos;s model {model.modelVersion}</p>
-              <p className="text-[11px] text-[#bec9b0]">Trained on photos like the ones you&apos;ve seen</p>
+              <p className="text-sm font-semibold text-pg-text">GSN&apos;s model {model.modelVersion}</p>
+              <p className="text-[11px] text-pg-muted">Trained on photos like the ones you&apos;ve seen</p>
             </div>
           </div>
           <div className="mt-3 space-y-2">
@@ -730,8 +730,8 @@ export const ModelScoresCard: React.FC<{ model: SampleModel }> = ({ model }) => 
               return (
                 <div key={name}>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#bec9b0]">{name}</span>
-                    <span className="font-semibold tabular-nums text-[#f5f5ee]">
+                    <span className="text-pg-muted">{name}</span>
+                    <span className="font-semibold tabular-nums text-pg-text">
                       {pct === null ? "–" : <CountUp value={pct} reduced={reduced} delay={0.3 + i * 0.3} />}
                     </span>
                   </div>
@@ -816,12 +816,12 @@ const OverlapRun: React.FC<{
             transition={{ duration: t(reduced, 0.7), ease: "easeInOut" }}
           />
         </svg>
-        <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-[#f5f5ee]">
+        <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-pg-text">
           <span className="text-white">- - -</span> GSN&apos;s label · <span style={{ color: hit ? GREEN : "#f59e0b" }}>■</span> model&apos;s box
         </span>
       </PhotoFrame>
       <div className="flex items-center gap-2 text-xs">
-        <span className="w-24 shrink-0 text-[#bec9b0]">Overlap {Math.round((stage >= 1 ? overlap : 0) * 100)}%</span>
+        <span className="w-24 shrink-0 text-pg-muted">Overlap {Math.round((stage >= 1 ? overlap : 0) * 100)}%</span>
         <div className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
           <motion.div
             className="h-full rounded-full"
@@ -834,7 +834,7 @@ const OverlapRun: React.FC<{
           {stage === 0 ? "" : hit ? "Found ✓" : "Not yet"}
         </span>
       </div>
-      <p className="text-center text-[11px] text-[#bec9b0]">Half or more overlapping (the white line) counts as found: that&apos;s the 50 in mAP50</p>
+      <p className="text-center text-[11px] text-pg-muted">Half or more overlapping (the white line) counts as found: that&apos;s the 50 in mAP50</p>
     </div>
   );
 };
@@ -844,10 +844,10 @@ const OverlapRun: React.FC<{
 
 /** A part on the line, drawn simply; a defect is a crack across it */
 const Part: React.FC<{ crack: boolean; children?: React.ReactNode; dim?: boolean }> = ({ crack, children, dim }) => (
-  <div className={cn("relative aspect-square rounded-lg border border-white/15 bg-[#2a3a2f] transition-opacity", dim && "opacity-40")}>
+  <div className={cn("relative aspect-square rounded-lg border border-white/15 bg-pg-tile transition-opacity", dim && "opacity-40")}>
     <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full" aria-hidden>
-      <circle cx={20} cy={20} r={13} fill="#4a5d50" stroke="#6b7f71" strokeWidth={1.5} />
-      <circle cx={20} cy={20} r={4} fill="#2a3a2f" />
+      <circle cx={20} cy={20} r={13} fill="var(--pg-part-c)" stroke="var(--pg-part-line-c)" strokeWidth={1.5} />
+      <circle cx={20} cy={20} r={4} fill="var(--pg-tile-c)" />
       {crack && <path d="M11,13 L16,18 L13,21 L19,26 L17,29" fill="none" stroke="#1a1a1a" strokeWidth={2} strokeLinecap="round" />}
     </svg>
     {children}
@@ -886,7 +886,7 @@ export const PrecisionExample: React.FC = () => {
       {() => (
         <Frame>
           <ExampleTag />
-          <p className="mb-2 text-center text-[11px] text-[#bec9b0]">The model says these 5 parts have a defect</p>
+          <p className="mb-2 text-center text-[11px] text-pg-muted">The model says these 5 parts have a defect</p>
           <div className="grid grid-cols-5 gap-2">
             {marked.map((real, i) => (
               <div key={i} className="space-y-1">
@@ -906,15 +906,15 @@ export const PrecisionExample: React.FC = () => {
             ))}
           </div>
           <motion.p
-            className="mt-2 text-center text-sm font-semibold text-[#f5f5ee]"
+            className="mt-2 text-center text-sm font-semibold text-pg-text"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: t(reduced, 2.6) }}
           >
-            4 of 5 right = <span className="text-[#e9ff65]">80% precision</span>
+            4 of 5 right = <span className="text-pg-accent">80% precision</span>
           </motion.p>
           <motion.p
-            className="text-center text-[11px] text-[#bec9b0]"
+            className="text-center text-[11px] text-pg-muted"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: t(reduced, 2.9) }}
@@ -937,7 +937,7 @@ export const RecallExample: React.FC = () => {
       {() => (
         <Frame>
           <ExampleTag />
-          <p className="mb-2 text-center text-[11px] text-[#bec9b0]">These 5 parts really have a defect</p>
+          <p className="mb-2 text-center text-[11px] text-pg-muted">These 5 parts really have a defect</p>
           <div className="grid grid-cols-5 gap-2">
             {found.map((ok, i) => (
               <div key={i} className="space-y-1">
@@ -957,15 +957,15 @@ export const RecallExample: React.FC = () => {
             ))}
           </div>
           <motion.p
-            className="mt-2 text-center text-sm font-semibold text-[#f5f5ee]"
+            className="mt-2 text-center text-sm font-semibold text-pg-text"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: t(reduced, 2.6) }}
           >
-            Found 4 of 5 = <span className="text-[#e9ff65]">80% recall</span>
+            Found 4 of 5 = <span className="text-pg-accent">80% recall</span>
           </motion.p>
           <motion.p
-            className="text-center text-[11px] text-[#bec9b0]"
+            className="text-center text-[11px] text-pg-muted"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: t(reduced, 2.9) }}

@@ -125,7 +125,7 @@ export const PlaygroundReportStep: React.FC<{ projectId: string; onGoToTest: () 
             {reports.map((r, i) => (
               <li key={r.id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#171f1b] text-[#e9ff65]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-pg-ink text-pg-accent">
                     <FileText className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">

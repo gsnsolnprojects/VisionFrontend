@@ -12,9 +12,9 @@ export interface TourExample {
   classNames: string[];
 }
 
-export const LIME = "#e9ff65";
-export const INK = "#f5f5ee";
-export const MUTED = "#bec9b0";
+export const LIME = "var(--pg-accent-c)";
+export const INK = "var(--pg-text-c)";
+export const MUTED = "var(--pg-muted-c)";
 
 export const colorOf = (c: number) => BOX_COLORS[c % BOX_COLORS.length];
 

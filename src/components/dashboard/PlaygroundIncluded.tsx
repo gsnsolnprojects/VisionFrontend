@@ -61,7 +61,7 @@ export const PlaygroundIncluded: React.FC<{ plan: Plan | null; onChoosePlan: () 
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map(({ Icon, title, text }) => (
           <li key={title} className="flex gap-3 rounded-xl border bg-background/40 p-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#171f1b] text-[#e9ff65]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pg-ink text-pg-accent">
               <Icon className="h-4 w-4" aria-hidden="true" />
             </span>
             <span>

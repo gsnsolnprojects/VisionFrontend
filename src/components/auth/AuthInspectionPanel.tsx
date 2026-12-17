@@ -49,7 +49,7 @@ export const AuthInspectionPanel: React.FC = () => {
   }, [index, paused]);
 
   return (
-    <aside className="auth-panel order-first flex flex-col px-6 py-5 lg:order-last lg:min-h-screen lg:px-14 lg:py-10">
+    <aside className="auth-panel pg-brand order-first flex flex-col px-6 py-5 lg:order-last lg:min-h-screen lg:px-14 lg:py-10">
       <style>{CSS}</style>
       <Link to="/" className="text-2xl font-extrabold tracking-tight" aria-label="Vision-M home">
         Vision-M<span className="ml-1 inline-block h-2 w-2 bg-[#88a530]" />

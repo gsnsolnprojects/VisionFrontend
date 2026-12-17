@@ -58,7 +58,7 @@ const formatDate = (iso: string | null | undefined) =>
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   unlimited: { label: "Unlimited (internal)", className: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30" },
-  trial: { label: "Free trial", className: "bg-[#e9ff65]/30 text-[#4d6314] dark:text-[#e9ff65] border-[#9ab51f]/40" },
+  trial: { label: "Free trial", className: "bg-pg-accent/30 text-pg-accent-dark dark:text-pg-accent border-pg-accent-mid/40" },
   trial_ended: { label: "Trial ended", className: "bg-destructive/15 text-destructive border-destructive/30" },
   active: { label: "Active", className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
   past_due: { label: "Payment due", className: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" },
@@ -105,8 +105,8 @@ const PayButton: React.FC<{ action: PlanAction; big?: boolean; light?: boolean }
         "group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl font-semibold transition-colors disabled:cursor-not-allowed",
         big ? "h-14 text-base" : "h-11 text-sm",
         light
-          ? "bg-[#e9ff65] text-[#171f1b] disabled:bg-white/15 disabled:text-white/60"
-          : "bg-[#171f1b] text-white shadow-[0_10px_30px_-12px_rgba(23,31,27,0.8)] disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
+          ? "bg-pg-accent text-pg-ink disabled:bg-white/15 disabled:text-white/60"
+          : "bg-pg-ink text-white shadow-[0_10px_30px_-12px_rgb(var(--pg-ink)/0.8)] disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
       )}
     >
       {live && (
@@ -114,7 +114,7 @@ const PayButton: React.FC<{ action: PlanAction; big?: boolean; light?: boolean }
           aria-hidden="true"
           className={cn(
             "absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent to-transparent",
-            light ? "via-white/60" : "via-[#e9ff65]/25"
+            light ? "via-white/60" : "via-pg-accent/25"
           )}
           initial={{ left: "-40%" }}
           animate={{ left: "120%" }}
@@ -123,7 +123,7 @@ const PayButton: React.FC<{ action: PlanAction; big?: boolean; light?: boolean }
       )}
       {action.loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
       <span className="relative">{action.label}</span>
-      {live && <ArrowRight className={cn("relative h-4 w-4 transition-transform group-hover:translate-x-1", light ? "" : "text-[#e9ff65]")} aria-hidden="true" />}
+      {live && <ArrowRight className={cn("relative h-4 w-4 transition-transform group-hover:translate-x-1", light ? "" : "text-pg-accent")} aria-hidden="true" />}
     </motion.button>
   );
 };
@@ -146,7 +146,7 @@ const FeaturedPlan: React.FC<{ plan: Plan; action: PlanAction; fromSignup: boole
   const reduced = useReducedMotion();
   return (
     <motion.section
-      className="relative overflow-hidden rounded-3xl bg-[#171f1b] text-[#f5f5ee] shadow-[0_30px_80px_-30px_rgba(23,31,27,0.7)]"
+      className="relative overflow-hidden rounded-3xl bg-pg-ink text-pg-text shadow-[0_30px_80px_-30px_rgb(var(--pg-ink)/0.7)]"
       initial={reduced ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
@@ -157,7 +157,7 @@ const FeaturedPlan: React.FC<{ plan: Plan; action: PlanAction; fromSignup: boole
         <motion.div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(233,255,101,0.18), transparent 65%)" }}
+          style={{ background: "radial-gradient(circle, rgb(var(--pg-accent)/0.18), transparent 65%)" }}
           animate={{ x: [0, -50, 0], y: [0, 40, 0] }}
           transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -165,26 +165,26 @@ const FeaturedPlan: React.FC<{ plan: Plan; action: PlanAction; fromSignup: boole
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{ backgroundImage: "radial-gradient(#e9ff65 1px, transparent 1px)", backgroundSize: "22px 22px" }}
+        style={{ backgroundImage: "radial-gradient(rgb(var(--pg-accent)) 1px, transparent 1px)", backgroundSize: "22px 22px" }}
       />
 
       <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
         {/* What you get and the price */}
         <div className="flex flex-col">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9ff65] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#171f1b]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-pg-accent px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-pg-ink">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {fromSignup ? "Your pick" : "Best place to start"}
             </span>
-            <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#a4b797]">{plan.tagline}</span>
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-pg-soft">{plan.tagline}</span>
           </div>
           <h2 id="featured-plan" className="mt-4 text-4xl font-normal tracking-tight sm:text-5xl">
             {plan.name.replace(" Edition", "")}
           </h2>
-          <p className="mt-2 text-[15px] text-[#b9c7b2]">Best for {plan.bestFor.toLowerCase()}.</p>
+          <p className="mt-2 text-[15px] text-pg-soft2">Best for {plan.bestFor.toLowerCase()}.</p>
 
           <div className="mt-6 flex items-end gap-2">
-            <span className="text-5xl font-bold tracking-tight text-[#e9ff65] sm:text-6xl">{formatInr(plan.priceMonthlyInr)}</span>
-            <span className="pb-2 text-sm text-[#a4b797]">/ month</span>
+            <span className="text-5xl font-bold tracking-tight text-pg-accent sm:text-6xl">{formatInr(plan.priceMonthlyInr)}</span>
+            <span className="pb-2 text-sm text-pg-soft">/ month</span>
           </div>
 
           <ul className="mt-6 space-y-2.5">
@@ -196,8 +196,8 @@ const FeaturedPlan: React.FC<{ plan: Plan; action: PlanAction; fromSignup: boole
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.25 + i * 0.07, duration: 0.35 }}
               >
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e9ff65]/15">
-                  <Check className="h-3.5 w-3.5 text-[#e9ff65]" aria-hidden="true" />
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pg-accent/15">
+                  <Check className="h-3.5 w-3.5 text-pg-accent" aria-hidden="true" />
                 </span>
                 {item}
               </motion.li>
@@ -207,21 +207,21 @@ const FeaturedPlan: React.FC<{ plan: Plan; action: PlanAction; fromSignup: boole
           <div className="mt-8">
             <PayButton action={action} big light />
           </div>
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#a4b797]">
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-pg-soft">
             {TRUST.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-1.5">
-                <Icon className="h-3.5 w-3.5 text-[#88a530]" aria-hidden="true" /> {text}
+                <Icon className="h-3.5 w-3.5 text-pg-accent-leaf" aria-hidden="true" /> {text}
               </li>
             ))}
           </ul>
         </div>
 
         {/* The first week, as a timeline */}
-        <div className="rounded-2xl border border-[#33433a] bg-[#1c2620]/80 p-5 sm:p-6">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#e9ff65]">Your first week</p>
-          <p className="mt-1 text-sm text-[#b9c7b2]">Everything happens in your browser. No code needed.</p>
+        <div className="rounded-2xl border border-pg-line2 bg-pg-ink2/80 p-5 sm:p-6">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-pg-accent">Your first week</p>
+          <p className="mt-1 text-sm text-pg-soft2">Everything happens in your browser. No code needed.</p>
           <ol className="relative mt-5 space-y-5">
-            <span aria-hidden="true" className="absolute bottom-3 left-[17px] top-3 w-px bg-[#33433a]" />
+            <span aria-hidden="true" className="absolute bottom-3 left-[17px] top-3 w-px bg-pg-line2" />
             {FIRST_WEEK.map(({ icon: Icon, title, text }, i) => (
               <motion.li
                 key={title}
@@ -230,15 +230,15 @@ const FeaturedPlan: React.FC<{ plan: Plan; action: PlanAction; fromSignup: boole
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.35 + i * 0.12, duration: 0.4 }}
               >
-                <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#425140] bg-[#171f1b]">
-                  <Icon className="h-4 w-4 text-[#e9ff65]" aria-hidden="true" />
+                <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-pg-line3 bg-pg-ink">
+                  <Icon className="h-4 w-4 text-pg-accent" aria-hidden="true" />
                 </span>
                 <div className="pt-1">
-                  <p className="text-sm font-semibold text-[#f5f5ee]">
-                    <span className="mr-1.5 font-mono text-xs text-[#7f927a]">0{i + 1}</span>
+                  <p className="text-sm font-semibold text-pg-text">
+                    <span className="mr-1.5 font-mono text-xs text-pg-dim">0{i + 1}</span>
                     {title}
                   </p>
-                  <p className="mt-0.5 text-[13px] leading-relaxed text-[#a4b797]">{text}</p>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-pg-soft">{text}</p>
                 </div>
               </motion.li>
             ))}
@@ -256,7 +256,7 @@ const PlanCard: React.FC<{ plan: Plan; isCurrent: boolean; action: PlanAction; i
     <motion.div
       className={cn(
         "flex flex-col rounded-2xl border bg-card p-6 transition-shadow hover:shadow-lg",
-        isCurrent && "border-[#9ab51f] ring-2 ring-[#e9ff65]/50"
+        isCurrent && "border-pg-accent-mid ring-2 ring-pg-accent/50"
       )}
       initial={reduced ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
@@ -264,7 +264,7 @@ const PlanCard: React.FC<{ plan: Plan; isCurrent: boolean; action: PlanAction; i
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-lg font-semibold">{plan.name}</h3>
-        {isCurrent && <Badge className="bg-[#171f1b] text-[#e9ff65] hover:bg-[#171f1b]">Current</Badge>}
+        {isCurrent && <Badge className="bg-pg-ink text-pg-accent hover:bg-pg-ink">Current</Badge>}
       </div>
       <p className="mt-1 text-sm text-muted-foreground">{plan.tagline}</p>
       <div className="mt-4">
@@ -275,7 +275,7 @@ const PlanCard: React.FC<{ plan: Plan; isCurrent: boolean; action: PlanAction; i
       <ul className="mb-6 mt-5 flex-1 space-y-2">
         {plan.highlights.map((item) => (
           <li key={item} className="flex items-start gap-2 text-sm">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6f8f1d]" aria-hidden="true" />
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-pg-accent-strong" aria-hidden="true" />
             {item}
           </li>
         ))}

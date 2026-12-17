@@ -45,31 +45,31 @@ export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onC
   <motion.section
     variants={fadeInUpVariants}
     aria-labelledby="welcome-heading"
-    className="overflow-hidden rounded-2xl bg-[#171f1b] text-[#f5f5ee]"
+    className="overflow-hidden rounded-2xl bg-pg-ink text-pg-text"
   >
     <div className="grid items-center gap-8 p-6 md:p-10 lg:grid-cols-[1.1fr_1fr]">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#bec9b0]">You&apos;re in Vision-M Playground</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">You&apos;re in Vision-M Playground</p>
         <h2 id="welcome-heading" className="mt-4 text-3xl font-bold leading-[1.05] tracking-tight sm:text-4xl md:text-5xl">
           Learn how factories use AI to catch defects,{" "}
-          <span className="text-[#e9ff65]">by building it yourself.</span>
+          <span className="text-pg-accent">by building it yourself.</span>
         </h2>
-        <p className="mt-5 max-w-md text-sm leading-relaxed text-[#bec9b0] md:text-base">
+        <p className="mt-5 max-w-md text-sm leading-relaxed text-pg-muted md:text-base">
           No coding needed. By the end, you&apos;ll have built and tested your own AI inspection model.
         </p>
-        <Button className="mt-7 gap-1.5 bg-[#e9ff65] text-[#171f1b] hover:bg-[#e9ff65]/90" onClick={onChoosePlan ?? goToLevels}>
+        <Button className="mt-7 gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90" onClick={onChoosePlan ?? goToLevels}>
           {onChoosePlan ? "Choose Playground" : "Start Level 1"}
           {onChoosePlan ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : <ArrowDown className="h-4 w-4" aria-hidden="true" />}
         </Button>
       </div>
-      <div className="relative hidden overflow-hidden rounded-xl border border-[#485840] p-2 sm:block">
+      <div className="relative hidden overflow-hidden rounded-xl border border-pg-line p-2 sm:block">
         <IndustryArt index={1} highlight="labelled" />
         {/* Scanner line sweeping over the picture, like an inspection camera */}
         <div aria-hidden className="scan-line pointer-events-none absolute inset-x-2" />
       </div>
     </div>
-    <div className="border-t border-[#485840] p-6 md:px-10 md:py-8">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#bec9b0]">What you&apos;ll learn</h3>
+    <div className="border-t border-pg-line p-6 md:px-10 md:py-8">
+      <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">What you&apos;ll learn</h3>
       <motion.ul
         className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         variants={staggerContainerVariants}
@@ -81,13 +81,13 @@ export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onC
             key={title}
             variants={fadeInUpVariants}
             whileHover={{ y: -4 }}
-            className="rounded-xl border border-[#485840] p-4 transition-colors hover:border-[#e9ff65]"
+            className="rounded-xl border border-pg-line p-4 transition-colors hover:border-pg-accent"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e9ff65] text-[#171f1b]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-pg-accent text-pg-ink">
               <Icon className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className="mt-3 text-sm font-semibold">{title}</p>
-            <p className="mt-1 text-sm text-[#bec9b0]">{text}</p>
+            <p className="mt-1 text-sm text-pg-muted">{text}</p>
           </motion.li>
         ))}
       </motion.ul>
@@ -246,26 +246,26 @@ export const LevelCompleteCard: React.FC<{ level: LevelProgress; onNext: () => v
     <motion.section
       variants={fadeInUpVariants}
       aria-labelledby="level-complete-heading"
-      className="relative overflow-hidden rounded-2xl bg-[#171f1b] p-6 text-[#f5f5ee] md:p-8"
+      className="relative overflow-hidden rounded-2xl bg-pg-ink p-6 text-pg-text md:p-8"
     >
       <button
         type="button"
         onClick={close}
         aria-label="Close"
-        className="absolute right-3 top-3 rounded-md p-1.5 text-[#bec9b0] transition-colors hover:bg-white/10 hover:text-[#f5f5ee]"
+        className="absolute right-3 top-3 rounded-md p-1.5 text-pg-muted transition-colors hover:bg-white/10 hover:text-pg-text"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
       <div className="flex flex-wrap items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e9ff65] text-[#171f1b]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pg-accent text-pg-ink">
           <Trophy className="h-6 w-6" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#bec9b0]">{level.mission}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">{level.mission}</p>
           <h2 id="level-complete-heading" className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">
             Level {level.level} complete!
           </h2>
-          <p className="mt-2 max-w-2xl text-sm text-[#bec9b0] md:text-base">
+          <p className="mt-2 max-w-2xl text-sm text-pg-muted md:text-base">
             {isTwo
               ? "You built, trained and tested your own AI model. That's the same path a real inspection project follows."
               : "You've seen how AI inspection works on real factory photos. Now you're ready to build your own."}
@@ -274,13 +274,13 @@ export const LevelCompleteCard: React.FC<{ level: LevelProgress; onNext: () => v
             <dl className="mt-4 flex flex-wrap gap-6">
               {numbers.photos !== null && (
                 <div>
-                  <dt className="text-xs text-[#bec9b0]">Photos in your dataset</dt>
+                  <dt className="text-xs text-pg-muted">Photos in your dataset</dt>
                   <dd className="text-2xl font-bold">{numbers.photos}</dd>
                 </div>
               )}
               {numbers.score !== null && (
                 <div>
-                  <dt className="flex items-center gap-1 text-xs text-[#bec9b0]">
+                  <dt className="flex items-center gap-1 text-xs text-pg-muted">
                     <BarChart3 className="h-3 w-3" aria-hidden="true" /> Best model score
                   </dt>
                   <dd className="text-2xl font-bold">{Math.round(numbers.score * 100)}%</dd>
@@ -289,7 +289,7 @@ export const LevelCompleteCard: React.FC<{ level: LevelProgress; onNext: () => v
             </dl>
           )}
           <Button
-            className="mt-5 gap-1.5 bg-[#e9ff65] text-[#171f1b] hover:bg-[#e9ff65]/90"
+            className="mt-5 gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90"
             onClick={() => (isTwo && level.projectId ? navigate(`/dataset/${level.projectId}`) : onNext())}
           >
             {isTwo ? "Make it better: label more photos" : "Go to Level 2"}
