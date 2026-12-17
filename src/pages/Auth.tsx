@@ -575,13 +575,14 @@ useEffect(() => {
 
       // Detect the email rate limit for verification emails
       const lower = rawMessage.toLowerCase();
-      const isRateLimit =
+      // The daily cap has its own message: waiting a minute wouldn't help
+      const isRateLimit = error?.code !== "over_daily_limit" && (
         error?.status === 429 ||
         error?.code === "over_email_send_rate_limit" ||
         lower.includes("rate limit") ||
         lower.includes("only request this") ||
         lower.includes("security purposes") ||
-        lower.includes("after") && lower.includes("seconds");
+        (lower.includes("after") && lower.includes("seconds")));
 
       let description = friendlyMessage || "Something went wrong";
 
