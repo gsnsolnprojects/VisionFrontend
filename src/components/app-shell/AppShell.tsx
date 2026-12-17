@@ -60,7 +60,7 @@ const AppShellContent = () => {
   const { data: planData } = usePlanAccess();
 
   // Restore route after session is ready and user is authenticated. Playground students land on the overview.
-  useRoutePersistence(sessionReady, user, planData ? workspaceKind !== "standard" : null);
+  useRoutePersistence(sessionReady, user, planData && workspaceKind !== "loading" ? workspaceKind !== "standard" : null);
   const location = useLocation();
   useEffect(() => {
     if (workspaceKind === "preview" && !isPreviewPath(location.pathname, location.search)) {

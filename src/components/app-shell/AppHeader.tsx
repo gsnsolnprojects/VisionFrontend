@@ -31,7 +31,12 @@ export const AppHeader: React.FC = () => {
   const { profile, isAdmin, company, loading, sessionReady, hasPermission, user, userRole } = useProfile();
   const planAccess = usePlanAccess();
   // Playground workspaces, and companies previewing it before choosing a plan
-  const isPlaygroundWorkspace = useWorkspaceKind() !== "standard";
+  const workspaceKind = useWorkspaceKind();
+  const isPlaygroundWorkspace = workspaceKind === "playground" || workspaceKind === "preview";
+  // Plan not known yet: leave out the logo and bell, which differ between the two apps
+  const planLoading = workspaceKind === "loading";
+  // First login, no organisation yet: already GSN's logo, as in the Playground they are about to get
+  const isSetup = workspaceKind === "setup";
   const [hasPendingJoinRequest, setHasPendingJoinRequest] = useState(false);
   const { isOnline, isLoading: backendStatusLoading } = useBackendStatus();
   const { theme, toggleTheme } = useTheme();
@@ -208,7 +213,7 @@ export const AppHeader: React.FC = () => {
         <div
           className={cn(
             "flex h-16 items-center justify-between",
-            isPlaygroundWorkspace ? "w-full px-5" : "container px-4"
+            isPlaygroundWorkspace || isSetup || planLoading ? "w-full px-5" : "container px-4"
           )}
         >
           {/* Left: Mobile Menu + Logo */}
@@ -230,7 +235,7 @@ export const AppHeader: React.FC = () => {
               className="flex items-center gap-2 cursor-pointer"
               onClick={() => navigate("/dashboard")}
             >
-              {isPlaygroundWorkspace ? (
+              {planLoading ? null : isPlaygroundWorkspace || isSetup ? (
                 // Playground: GSN's logo here; the sidebar names the product (Vision-M · Playground edition)
                 <span className="rounded-md dark:bg-white dark:px-1">
                   <img src="/demo/gsn-logo.png" alt="GSN" className="h-10 w-auto" />
@@ -336,7 +341,7 @@ export const AppHeader: React.FC = () => {
               )}
 
               {/* Notification Bell Icon - Workspace Admin Only */}
-              {sessionReady && !loading && !isPlaygroundWorkspace && hasPermission("manageWorkspaceUsers") && profile?.email && (
+              {sessionReady && !loading && !isPlaygroundWorkspace && !planLoading && hasPermission("manageWorkspaceUsers") && profile?.email && (
                 <Button
                   variant="ghost"
                   size="icon"

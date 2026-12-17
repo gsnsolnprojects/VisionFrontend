@@ -181,6 +181,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ onNavigate }) => {
   // Playground workspaces (never GSN) get their own step-by-step menu; before a plan, a short one
   if (isPlaygroundWorkspace) return <PlaygroundSidebar onNavigate={onNavigate} />;
   if (workspaceKind === "preview") return <PlaygroundSidebar onNavigate={onNavigate} preview />;
+  // No organisation, or plan not known yet: an empty menu, not one that is about to change
+  if (workspaceKind === "setup" || workspaceKind === "loading") {
+    return <aside aria-busy={workspaceKind === "loading"} className={cn("h-full min-h-[calc(100vh-4rem)] border-r bg-muted/25", isOpen ? "w-64" : "w-16")} />;
+  }
 
   return (
     <>

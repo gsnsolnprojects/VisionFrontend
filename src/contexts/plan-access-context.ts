@@ -5,6 +5,8 @@ export type PlanAccessContextType = {
   /** GET /api/subscription result for the user's company, or null before it loads / without a company */
   data: SubscriptionResponse | null;
   loading: boolean;
+  /** The plan couldn't be loaded and none is known from before */
+  failed: boolean;
   /** true when the company has no active plan: viewing only, no creating or running */
   isViewOnly: boolean;
   refresh: () => Promise<void>;
@@ -13,6 +15,7 @@ export type PlanAccessContextType = {
 export const PlanAccessContext = createContext<PlanAccessContextType>({
   data: null,
   loading: false,
+  failed: false,
   isViewOnly: false,
   refresh: async () => {},
 });

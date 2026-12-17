@@ -16,21 +16,26 @@ export const PlanAccessProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const companyId: string | null = profile?.company_id ?? null;
   const [data, setData] = useState<SubscriptionResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const requestSeq = useRef(0);
 
   const refresh = useCallback(async () => {
     if (!sessionReady || !user || !companyId) {
       setData(null);
+      setFailed(false);
       return;
     }
     const seq = ++requestSeq.current;
     setLoading(true);
+    setFailed(false);
     try {
-      const res = await getSubscription();
+      // One more try: the first request after a long break can fail while the session renews itself
+      const res = await getSubscription().catch(() => getSubscription());
       if (seq === requestSeq.current) setData(res);
     } catch (err) {
       // Keep the last known state; the backend still enforces access
       console.warn("[PlanAccess] Could not load plan access:", err);
+      if (seq === requestSeq.current) setFailed(true);
     } finally {
       if (seq === requestSeq.current) setLoading(false);
     }
@@ -50,10 +55,11 @@ export const PlanAccessProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     () => ({
       data,
       loading,
+      failed: failed && !data,
       isViewOnly: !!companyId && data?.access?.mode === "view_only",
       refresh,
     }),
-    [data, loading, companyId, refresh]
+    [data, loading, failed, companyId, refresh]
   );
 
   return <PlanAccessContext.Provider value={value}>{children}</PlanAccessContext.Provider>;

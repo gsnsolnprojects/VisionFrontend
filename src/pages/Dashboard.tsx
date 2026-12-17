@@ -39,6 +39,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { PageHeader } from "@/components/pages/PageHeader";
 import { EmptyState } from "@/components/pages/EmptyState";
 import { LoadingState } from "@/components/pages/LoadingState";
+import { ErrorState } from "@/components/pages/ErrorState";
 import { FolderKanban } from "lucide-react";
 import ProfileCompletionDialog from "@/components/ProfileCompletionDialog";
 import { SimulationView } from "@/components/SimulationView";
@@ -67,6 +68,8 @@ const Dashboard = () => {
   const isPlaygroundWorkspace =
     isPlaygroundPlan(planAccess.data?.access?.plan) && (company?.name ?? "").trim().toLowerCase() !== "gsn";
   const workspaceKind = useWorkspaceKind();
+  // The overview depends on the plan; until it's known, show neither version
+  const planLoading = workspaceKind === "loading";
 
   // Came through the sign-up link (/start): once the organisation exists and has no plan and no
   // free trial, open the subscription page with the picked plan
@@ -142,15 +145,13 @@ const Dashboard = () => {
       ]);
     } else {
       // Default: just show Dashboard (Playground calls it Overview, as its sidebar does)
-      setBreadcrumbs([
-        { label: isPlaygroundWorkspace ? "Overview" : "Dashboard", href: "/dashboard" },
-      ]);
+      setBreadcrumbs(planLoading || workspaceKind === "setup" ? [] : [{ label: isPlaygroundWorkspace ? "Overview" : "Dashboard", href: "/dashboard" }]);
     }
 
     return () => {
       setBreadcrumbs(null);
     };
-  }, [activeView, setBreadcrumbs, isPlaygroundWorkspace]);
+  }, [activeView, setBreadcrumbs, isPlaygroundWorkspace, planLoading, workspaceKind]);
 
   // Handle invite token from URL (only after session is ready)
   useEffect(() => {
@@ -1065,7 +1066,7 @@ const Dashboard = () => {
 
   return (
     <div>
-      {activeView !== "simulation" && (
+      {activeView !== "simulation" && !planLoading && (
         <motion.div
           variants={fadeInUpVariants}
           initial="hidden"
@@ -1073,9 +1074,11 @@ const Dashboard = () => {
         >
           <PageHeader
             title={`Welcome, ${displayName}`}
-            titleBadge={userRole ? <RoleBadge role={userRole} /> : null}
+            titleBadge={userRole && workspaceKind !== "setup" ? <RoleBadge role={userRole} /> : null}
             description={
-              isPlaygroundWorkspace
+              workspaceKind === "setup"
+                ? "Name your organisation, or join one, to get started."
+                : isPlaygroundWorkspace
                 ? "Carry on where you left off, or pick a level to learn AI inspection step by step."
                 : "Manage your projects, datasets, and simulation workspace from this dashboard."
             }
@@ -1114,7 +1117,17 @@ const Dashboard = () => {
 
       {/* Dashboard Overview - shown when user has a company */}
       {activeView === "overview" && profile?.company_id && (
-        isPlaygroundWorkspace ? (
+        planLoading ? (
+          planAccess.failed ? (
+            <ErrorState
+              title="Couldn't load your workspace"
+              message="Please check your internet connection and try again."
+              onRetry={planAccess.refresh}
+            />
+          ) : (
+            <LoadingState message="Loading dashboard..." />
+          )
+        ) : isPlaygroundWorkspace ? (
           <PlaygroundOverview projects={projects} projectsLoaded={projectsLoaded} onCreateProject={openCreateProject} onStartMission={startMission} />
         ) : workspaceKind === "preview" ? (
           <PlaygroundOverview projects={projects} preview />
