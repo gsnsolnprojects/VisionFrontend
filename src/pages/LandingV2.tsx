@@ -413,7 +413,7 @@ const LandingV2 = () => {
                   Grow with purpose.
                 </h2>
               </div>
-              <p>Three monthly plans. From individual exploration to a focused business conversation.</p>
+              <p>Start with Playground today. Two more plans are on the way.</p>
             </div>
             <div className="prices">
               <article className="price" id="playground">
@@ -432,32 +432,13 @@ const LandingV2 = () => {
                   Explore Playground ↗
                 </Link>
               </article>
-              <article className="price featured">
-                <div className="badge">For use-case evaluation</div>
-                <h3>Pilot</h3>
-                <div className="amount">
-                  ₹9,999 <span>/ month</span>
-                </div>
-                <p>For engineers and teams investigating a defined inspection problem.</p>
-                <ul className="checks">
-                  <li>Focus on a specific use case</li>
-                  <li>Define sample and defect criteria</li>
-                  <li>Discuss your evaluation requirements</li>
-                </ul>
-              </article>
-              <article className="price">
-                <div className="badge">For business teams</div>
-                <h3>Production</h3>
-                <div className="amount">
-                  ₹19,999 <span>/ month</span>
-                </div>
-                <p>For businesses exploring a broader inspection workflow.</p>
-                <ul className="checks">
-                  <li>Map operational requirements</li>
-                  <li>Discuss the inspection environment</li>
-                  <li>Explore a deployment roadmap</li>
-                </ul>
-              </article>
+              {["Playground Plus", "Playground Pro"].map((name) => (
+                <article className="price" key={name}>
+                  <div className="badge">Coming soon</div>
+                  <h3>{name}</h3>
+                  <p>We're working on this plan. Its price and what's included will be shown here when it's ready.</p>
+                </article>
+              ))}
             </div>
             <p className="pricing-note">
               Monthly prices per company. Cameras, lighting, installation and integration are scoped separately for
