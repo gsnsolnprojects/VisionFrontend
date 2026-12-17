@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { MoreHorizontal, Search, ShieldCheck, UserX, UserCheck, UserPlus, Trash2, CheckCircle2, CircleAlert } from "lucide-react";
+import { MoreHorizontal, Pencil, Search, ShieldCheck, UserX, UserCheck, UserPlus, Trash2, CheckCircle2, CircleAlert } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -17,9 +17,10 @@ import { LoadingState } from "@/components/pages/LoadingState";
 import { ErrorState } from "@/components/pages/ErrorState";
 import { RoleBadge } from "@/components/RoleBadge";
 import { useToast } from "@/hooks/use-toast";
-import { deleteAdminUser, getAdminUsers, setAdminUserStatus, type AdminUser } from "@/lib/api/admin";
+import { deleteAdminUser, getAdminUsers, setAdminUserStatus, type AdminUser, type UpdatedAdminUser } from "@/lib/api/admin";
 import { AddUserDialog } from "./AddUserDialog";
 import { ConfirmByTypingDialog } from "./ConfirmByTypingDialog";
+import { EditUserDialog } from "./EditUserDialog";
 import { errorMessage, formatDate, timeAgo } from "./adminFormat";
 
 const NO_COMPANY = "__none__";
@@ -36,6 +37,7 @@ export const AdminUsersTab: React.FC = () => {
   const [deleting, setDeleting] = useState<AdminUser | null>(null);
 
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<AdminUser | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -93,6 +95,17 @@ export const AdminUsersTab: React.FC = () => {
     } finally {
       setBusyUserId(null);
     }
+  };
+
+  const onEdited = ({ user, emailChanged }: UpdatedAdminUser) => {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === user.id ? { ...u, ...user, emailVerified: u.emailVerified || emailChanged } : u))
+    );
+    setEditing(null);
+    toast({
+      title: "User updated",
+      description: emailChanged ? `They now log in with ${user.email} and the same password.` : `${user.name}'s details were saved.`,
+    });
   };
 
   const confirmDelete = async (typedEmail: string) => {
@@ -234,6 +247,9 @@ export const AdminUsersTab: React.FC = () => {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => setEditing(u)}>
+                                <Pencil className="mr-2 h-4 w-4" /> Edit user
+                              </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => toggleActive(u)}>
                                 {u.isActive ? (
                                   <>
@@ -266,6 +282,8 @@ export const AdminUsersTab: React.FC = () => {
       </Card>
 
       <AddUserDialog open={adding} onOpenChange={setAdding} onCreated={refreshAfterAdd} />
+
+      <EditUserDialog user={editing} onClose={() => setEditing(null)} onSaved={onEdited} />
 
       <ConfirmByTypingDialog
         open={!!deleting}

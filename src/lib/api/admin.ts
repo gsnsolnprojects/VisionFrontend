@@ -130,6 +130,19 @@ export const createAdminUser = (body: { name: string; email: string; phone?: str
     maxRetries: 1,
   });
 
+export interface UpdatedAdminUser {
+  emailChanged: boolean;
+  user: { id: string; name: string; email: string; phone: string | null };
+}
+
+/** Correct someone's details; a new email works for login at once, no email sent */
+export const updateAdminUser = (userId: string, body: { name: string; email: string; phone: string }) =>
+  apiRequest<UpdatedAdminUser>(`/admin/users/${userId}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+    maxRetries: 1,
+  });
+
 export const setAdminUserStatus = (userId: string, active: boolean) =>
   apiRequest<{ success: boolean }>(`/admin/users/${userId}/status`, {
     method: "POST",
