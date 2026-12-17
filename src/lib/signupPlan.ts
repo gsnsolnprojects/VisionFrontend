@@ -5,7 +5,7 @@ import type { PlanId } from "@/lib/api/subscription";
  * this browser through sign-up and company creation so the Billing page can highlight it.
  */
 const KEY = "visionm.signupPlan";
-const PLAN_IDS: PlanId[] = ["playground", "pilot", "production"];
+const PLAN_IDS: PlanId[] = ["playground"]; // the plans on offer (see SettingsBillingPage)
 
 export const rememberSignupPlan = (plan: string | null) => {
   if (!plan || !PLAN_IDS.includes(plan as PlanId)) return;

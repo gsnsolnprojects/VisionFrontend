@@ -285,6 +285,30 @@ const PlanCard: React.FC<{ plan: Plan; isCurrent: boolean; action: PlanAction; i
   );
 };
 
+/** Plans on sale here. The API still knows Pilot and Production, but they aren't offered for now. */
+const OFFERED_PLANS: PlanId[] = ["playground"];
+
+/** Announced, not built yet: no price or contents until they are decided */
+const COMING_SOON_PLANS = ["Playground Plus", "Playground Pro"];
+
+const ComingSoonCard: React.FC<{ name: string; index: number }> = ({ name, index }) => {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className="flex flex-col rounded-2xl border border-dashed bg-card p-6"
+      initial={reduced ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.15 + index * 0.1, duration: 0.4 }}
+    >
+      <h3 className="text-lg font-semibold">{name}</h3>
+      <p className="mb-6 mt-2 flex-1 text-sm text-muted-foreground">
+        We're working on this plan. Its price and what's included will be shown here when it's ready.
+      </p>
+      <PayButton action={{ label: "Coming soon", disabled: true }} />
+    </motion.div>
+  );
+};
+
 interface BillingContentProps {
   data: SubscriptionResponse;
   busyPlan: PlanId | null;
@@ -308,7 +332,8 @@ const BillingContent: React.FC<BillingContentProps> = ({ data, busyPlan, cancell
   const choosing = (viewOnly && access.reason === "no_plan") || onTrial;
   // The plan shown big: the one picked at sign-up, else Playground
   const featured = choosing ? plans.find((p) => p.id === (pickedPlan ?? "playground")) ?? null : null;
-  const others = featured ? plans.filter((p) => p.id !== featured.id) : plans;
+  // A plan no longer on offer still shows for an organisation that is on it
+  const others = plans.filter((p) => p.id !== featured?.id && (OFFERED_PLANS.includes(p.id) || p.id === currentPlan?.id));
 
   const actionFor = (plan: Plan): PlanAction => {
     const isCurrent = currentPlan?.id === plan.id && hasActivePaidPlan;
@@ -427,18 +452,21 @@ const BillingContent: React.FC<BillingContentProps> = ({ data, busyPlan, cancell
       )}
 
       <div>
-        <h3 className="text-lg font-semibold">{featured ? "Ready for your production line?" : "Plans"}</h3>
+        <h3 className="text-lg font-semibold">{featured ? "More Playground plans" : "Plans"}</h3>
         <p className="mb-4 mt-1 text-sm text-muted-foreground">
           {featured
-            ? "When you're ready to inspect live on your line, move up to a bigger plan."
+            ? "Two more plans are on the way."
             : "Billed monthly per organisation through Razorpay (UPI, cards, netbanking). Everyone in your organisation shares the plan."}{" "}
           <Link to="/refunds" className="underline">
             Refund &amp; cancellation policy
           </Link>
         </p>
-        <div className={cn("grid gap-4", others.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+        <div className={cn("grid gap-4", others.length + COMING_SOON_PLANS.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
           {others.map((plan, i) => (
             <PlanCard key={plan.id} plan={plan} index={i} isCurrent={currentPlan?.id === plan.id && hasActivePaidPlan} action={actionFor(plan)} />
+          ))}
+          {COMING_SOON_PLANS.map((name, i) => (
+            <ComingSoonCard key={name} name={name} index={others.length + i} />
           ))}
         </div>
       </div>
