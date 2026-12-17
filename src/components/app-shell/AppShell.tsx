@@ -210,12 +210,13 @@ const AppShellContent = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background transition-colors duration-300 ease-in-out">
       <AppHeader />
-      <div className="flex flex-1 overflow-hidden relative transition-colors duration-300 ease-in-out">
+      {/* overflow-clip, not hidden: hidden would stop the sidebar's plan card from sticking to the screen */}
+      <div className="flex flex-1 overflow-clip relative transition-colors duration-300 ease-in-out">
         {/* Desktop Sidebar */}
         {!isMobile && (
           <div
             className={cn(
-              "transition-all duration-300 ease-in-out overflow-hidden border-r bg-background",
+              "transition-all duration-300 ease-in-out overflow-clip border-r bg-background",
               "shadow-sm dark:shadow-none",
               isOpen ? "w-64" : "w-16"
             )}

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { fadeInUpVariants } from "@/utils/animations";
 import { cn } from "@/lib/utils";
-import type { PlanLimits } from "@/lib/api/subscription";
+import { ownImageLimit, type PlanLimits } from "@/lib/api/subscription";
 
 /**
  * "Your playground allowance" meters at the bottom of the Playground overview. Every limit
@@ -32,8 +32,7 @@ export const AllowanceMeters: React.FC<{
 }> = ({ limits, projectsUsed, storedImages, trainingRunsThisMonth, predictionsThisMonth, onTrial = false }) => {
   const period = onTrial ? "For your free trial" : "Monthly allowance";
   const projectLimit = limits?.projects ?? null;
-  const imageLimit =
-    typeof limits?.imagesPerDataset === "number" ? limits.imagesPerDataset * (limits.ownDatasets ?? 1) : null;
+  const imageLimit = ownImageLimit(limits);
   const navigate = useNavigate();
 
   const meters: Meter[] = [

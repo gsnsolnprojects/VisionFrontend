@@ -22,6 +22,10 @@ export interface PlanLimits {
   modelSizes?: string[];
 }
 
+/** Images the company may store in its own datasets altogether (null = no limit) */
+export const ownImageLimit = (limits: PlanLimits | null | undefined): number | null =>
+  typeof limits?.imagesPerDataset === "number" ? limits.imagesPerDataset * (limits.ownDatasets ?? 1) : null;
+
 export interface Plan {
   id: PlanId;
   name: string;

@@ -11,6 +11,7 @@ import { guidedMissionForSample } from "@/components/dashboard/IndustryPicker";
 import { getLevels, type LevelProgress } from "@/lib/api/levels";
 import { getSamples, type SampleDataset } from "@/lib/api/samples";
 import { cn } from "@/lib/utils";
+import { PlanUsageCard } from "./PlanUsageCard";
 
 /**
  * Sidebar for Playground workspaces: the overview, Level 1 (the samples the student has started) and
@@ -301,12 +302,13 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
   return (
     <aside
       className={cn(
-        "h-full min-h-[calc(100vh-4rem)] border-r bg-muted/25 transition-all duration-300 ease-in-out",
+        "h-full border-r bg-muted/25 transition-all duration-300 ease-in-out",
+        isMobile ? "overflow-y-auto" : "min-h-[calc(100vh-4rem)]",
         isOpen ? "w-64" : "w-16"
       )}
     >
       <TooltipProvider>
-        <nav className={cn("flex h-full flex-col", isOpen ? "p-4" : "p-3")} aria-label="Playground">
+        <nav className={cn("flex flex-col", isMobile ? "min-h-full" : "h-full", isOpen ? "p-4" : "p-3")} aria-label="Playground">
           {/* Product name (the header shows GSN's logo) and the collapse button */}
           <div className={cn("mb-5 flex shrink-0 items-start", isOpen ? "justify-between gap-2" : "justify-center")}>
             {isOpen && (
@@ -329,7 +331,7 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
             )}
           </div>
 
-          <div className="flex-1 space-y-6 overflow-y-auto">
+          <div className="shrink-0 space-y-6">
             <div className="space-y-1">
               {isOpen && (
                 <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Workspace</p>
@@ -347,20 +349,28 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
             </div>
           </div>
 
+          {/* Stays in view at the bottom of the screen while the page scrolls. It can only move within the
+              space left under the menu, so a long menu pushes it down instead of being covered by it. */}
           {isOpen && (
-            <div className="mt-4 rounded-xl border bg-card p-4">
-              <p className="text-sm font-semibold text-foreground">{preview ? "Unlock the Playground" : "Playground subscription"}</p>
-              <p className="mt-1 text-2xl font-bold text-foreground">
-                ₹999 <span className="text-xs font-normal text-muted-foreground">/ month</span>
-              </p>
-              <p className="text-[11px] text-muted-foreground">+ applicable taxes</p>
-              <button
-                type="button"
-                onClick={() => go("/dashboard/settings/billing")}
-                className="mt-3 text-sm font-medium text-foreground underline-offset-4 hover:underline"
-              >
-                {preview ? "Choose Playground →" : "Explore your plan →"}
-              </button>
+            <div className="flex flex-1 flex-col justify-end">
+              {preview ? (
+                <div className="sticky bottom-4 mt-4 rounded-xl border bg-card p-4">
+                  <p className="text-sm font-semibold text-foreground">Unlock the Playground</p>
+                  <p className="mt-1 text-2xl font-bold text-foreground">
+                    ₹999 <span className="text-xs font-normal text-muted-foreground">/ month</span>
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">+ applicable taxes</p>
+                  <button
+                    type="button"
+                    onClick={() => go("/dashboard/settings/billing")}
+                    className="mt-3 text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                  >
+                    Choose Playground →
+                  </button>
+                </div>
+              ) : (
+                <PlanUsageCard className="sticky bottom-4 mt-4" onOpenPlan={() => go("/dashboard/settings/billing")} />
+              )}
             </div>
           )}
         </nav>

@@ -7,13 +7,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
 import { getLevels, type LevelProgress } from "@/lib/api/levels";
-import { onProgressSaved } from "@/lib/api/badges";
+import { getBadges, onBadgesLoaded, onProgressSaved, type EarnedBadge } from "@/lib/api/badges";
+import { BadgeMedal, TIER_LABEL, badgeInfo } from "@/components/playground/badges";
 
 /**
  * The bell for Playground students: the state of their Level 2 training run (waiting for a GPU,
  * training, done or failed), so they don't have to keep the Train page open. When the run starts or
- * ends while they're in the app, a message pops up too. A workspace admin also finds join requests
- * here. Checked every minute; what they've already seen is remembered in this browser.
+ * ends while they're in the app, a message pops up too. Badges they earned are listed here as well,
+ * after the award card has gone. A workspace admin also finds join requests here. Training is
+ * checked every minute; what they've already seen is remembered in this browser.
  */
 
 const POLL_MS = 60 * 1000;
@@ -36,6 +38,39 @@ const remember = (userId: string | undefined, value: Remembered) => {
   } catch {
     // a convenience only
   }
+};
+
+/** The latest badges listed here; the achievements page has them all */
+const BADGES_SHOWN = 5;
+const badgesReadKey = (userId?: string) => `visionm_badges_read_${userId ?? "anon"}`;
+
+/** When a badge was earned, or last went up a tier */
+const badgeTime = (b: EarnedBadge) => b.upgradedAt ?? b.earnedAt;
+const badgeMs = (b: EarnedBadge) => new Date(badgeTime(b)).getTime() || 0;
+
+/** Badges up to this time have been read; null the first time in this browser */
+const readBadgesRead = (userId?: string): number | null => {
+  try {
+    const raw = localStorage.getItem(badgesReadKey(userId));
+    return raw === null ? null : Number(raw) || 0;
+  } catch {
+    return null;
+  }
+};
+
+const rememberBadgesRead = (userId: string | undefined, time: number) => {
+  try {
+    localStorage.setItem(badgesReadKey(userId), String(time));
+  } catch {
+    // a convenience only
+  }
+};
+
+const badgeTitle = (b: EarnedBadge) => {
+  const info = badgeInfo(b.id);
+  if (info?.milestone) return `Level complete: ${info.name}`;
+  if (b.tier && b.upgradedFrom) return `${info?.name} upgraded to ${TIER_LABEL[b.tier]}`;
+  return `${b.tier ? `${TIER_LABEL[b.tier]} badge` : "Badge"} earned: ${info?.name}`;
 };
 
 /** The student's latest training run, from their levels */
@@ -92,6 +127,11 @@ export const PlaygroundBell: React.FC<{
   const [run, setRun] = useState<LevelProgress | null>(null);
   const [unread, setUnread] = useState(false);
   const [open, setOpen] = useState(false);
+  /** Newest first */
+  const [badges, setBadges] = useState<EarnedBadge[]>([]);
+  const [badgesReadUpTo, setBadgesReadUpTo] = useState(0);
+  /** Where "read" stood when the list was opened, so the new ones keep their dot while it's open */
+  const [dotsAfter, setDotsAfter] = useState(0);
   const toastRef = useRef(toast);
   toastRef.current = toast;
 
@@ -132,8 +172,37 @@ export const PlaygroundBell: React.FC<{
     };
   }, [check]);
 
+  // The award card looks for new badges on every page change and saved step; this hears about them too
+  useEffect(() => {
+    setBadges([]);
+    if (!user?.id) return;
+    return onBadgesLoaded((all) => {
+      const list = all.filter((b) => badgeInfo(b.id)).sort((a, b) => badgeMs(b) - badgeMs(a));
+      setBadges(list);
+      let readUpTo = readBadgesRead(user.id);
+      if (readUpTo === null) {
+        // First time in this browser: the badges they already have aren't news
+        readUpTo = list.length ? badgeMs(list[0]) : 0;
+        rememberBadgesRead(user.id, readUpTo);
+      }
+      setBadgesReadUpTo(readUpTo);
+    });
+  }, [user?.id]);
+
+  // Opened: what's listed has been read, also if a badge arrives while it's open
+  const newestBadge = badges.length ? badgeMs(badges[0]) : 0;
+  useEffect(() => {
+    if (!open || newestBadge <= badgesReadUpTo) return;
+    rememberBadgesRead(user?.id, newestBadge);
+    setBadgesReadUpTo(newestBadge);
+  }, [open, newestBadge, badgesReadUpTo, user?.id]);
+
   const onOpenChange = (next: boolean) => {
     setOpen(next);
+    if (next) {
+      setDotsAfter(badgesReadUpTo);
+      getBadges().catch(() => undefined);
+    }
     if (next && run?.trainingJobId && run.training) {
       remember(user?.id, { jobId: run.trainingJobId, status: run.training.status, read: true });
       setUnread(false);
@@ -152,11 +221,17 @@ export const PlaygroundBell: React.FC<{
             : t.queuedAt
       )
     : null;
-  const badge = (unread && notice ? 1 : 0) + joinRequestCount;
+  const newBadges = badges.filter((b) => badgeMs(b) > badgesReadUpTo).length;
+  const badge = (unread && notice ? 1 : 0) + joinRequestCount + newBadges;
   const openRun = () => {
     if (!run?.projectId) return;
     setOpen(false);
     navigate(`/dataset/${run.projectId}?step=${run.training?.status === "completed" ? "test" : "train"}`);
+  };
+
+  const openAchievements = () => {
+    setOpen(false);
+    navigate("/achievements");
   };
 
   return (
@@ -179,7 +254,7 @@ export const PlaygroundBell: React.FC<{
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <p className="border-b px-4 py-3 text-sm font-semibold text-foreground">Notifications</p>
-        <div className="divide-y">
+        <div className="max-h-[min(26rem,70vh)] divide-y overflow-y-auto [scrollbar-width:thin] dark:[color-scheme:dark]">
           {notice && (
             <button type="button" onClick={openRun} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-muted">
               <notice.Icon
@@ -213,10 +288,44 @@ export const PlaygroundBell: React.FC<{
               </span>
             </button>
           )}
-          {!notice && joinRequestCount === 0 && (
-            <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nothing new. Training updates show up here.</p>
+          {badges.slice(0, BADGES_SHOWN).map((b) => {
+            const time = arrivedAt(badgeTime(b));
+            return (
+              <button key={b.id} type="button" onClick={openAchievements} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-muted">
+                <BadgeMedal badge={badgeInfo(b.id)!} tier={b.tier} size={32} className="-ml-1 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground">{badgeTitle(b)}</span>
+                  {(b.mission || b.detail) && (
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{[b.mission, b.detail].filter(Boolean).join(" · ")}</span>
+                  )}
+                  {time && (
+                    <span className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground/80">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {time}
+                    </span>
+                  )}
+                </span>
+                {badgeMs(b) > dotsAfter && (
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-ring">
+                    <span className="sr-only">New</span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          {!notice && joinRequestCount === 0 && badges.length === 0 && (
+            <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nothing new. Training updates and badges show up here.</p>
           )}
         </div>
+        {badges.length > 0 && (
+          <button
+            type="button"
+            onClick={openAchievements}
+            className="w-full border-t px-4 py-2.5 text-center text-xs font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            View all achievements
+          </button>
+        )}
       </PopoverContent>
     </Popover>
   );

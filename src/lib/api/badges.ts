@@ -15,12 +15,28 @@ export interface EarnedBadge {
   /** What to do for the next tier, for example "Label 9 more practice photos for Silver" */
   next: string | null;
   earnedAt: string;
+  /** When it last went up a tier; missing on older backends */
+  upgradedAt?: string | null;
   /** Its award card has been shown */
   seen: boolean;
 }
 
 /** GET /api/playground/badges - the student's badges, with any newly earned saved */
-export const getBadges = () => apiRequest<{ badges: EarnedBadge[] }>("/playground/badges", { maxRetries: 1 });
+export const getBadges = async () => {
+  const result = await apiRequest<{ badges: EarnedBadge[] }>("/playground/badges", { maxRetries: 1 });
+  badgeListeners.forEach((listener) => listener(result.badges));
+  return result;
+};
+
+const badgeListeners = new Set<(badges: EarnedBadge[]) => void>();
+
+/** Hear about the student's badges whenever any part of the app loads them */
+export const onBadgesLoaded = (listener: (badges: EarnedBadge[]) => void) => {
+  badgeListeners.add(listener);
+  return () => {
+    badgeListeners.delete(listener);
+  };
+};
 
 /** POST /api/playground/badges/seen - their award cards have been shown */
 export const markBadgesSeen = (ids: string[]) =>
