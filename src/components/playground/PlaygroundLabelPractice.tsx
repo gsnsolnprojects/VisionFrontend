@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Eye,
   Hand,
   HelpCircle,
   Lightbulb,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GuidedTour, useFirstTimeTour, type TourStep } from "./GuidedTour";
+import { closeUpsOf, DefectRing, LabelExample } from "./LabelExample";
 import { apiRequest, apiUrl, getAuthHeaders } from "@/lib/api/config";
 import { markPracticeDone } from "@/lib/api/dashboard";
 import { firstLevelStart, getLevels } from "@/lib/api/levels";
@@ -109,7 +111,7 @@ const LABELLING_TOUR: TourStep[] = [
   {
     target: "practice-labels",
     title: "1. Pick a label",
-    text: "Each label is one class, with a line on what it looks like. Your box takes its name and colour. A wrong name teaches the model the wrong thing, even if the box is perfect.",
+    text: "Each label is one class, with a line on what it looks like. Not sure? Click its eye to see an example. Your box takes its name and colour. A wrong name teaches the model the wrong thing, even if the box is perfect.",
   },
   {
     target: "practice-photo",
@@ -190,6 +192,8 @@ interface SavedPractice {
 const SAVED_DAYS = 14;
 /** A photo labelled at least this well without a hint counts towards the No Hints Used badge */
 const CLEAN_PHOTO_SCORE = 0.5;
+/** Set once the student has used or closed the line about the eye on each label */
+const eyeHintKey = (userId: string) => `vm.labelEyeHint.v1.${userId}`;
 const savedKey = (userId: string, datasetId: string, attempt: string) => `vm.labelPractice.v2.${userId}.${datasetId}.${attempt}`;
 
 function loadSaved(key: string, photoIds: string[]): SavedPractice | null {
@@ -370,6 +374,31 @@ function usePhoto(datasetId: string, fileId: string | null, thumbnail = false) {
   }, [datasetId, fileId, thumbnail]);
   return { photo, failed };
 }
+
+/** A photo of this sample as a label's example: zoomed in on one box with a ring around it, or the whole photo */
+const SampleExample: React.FC<{ datasetId: string; fileId: string; box?: Box; alt: string }> = ({ datasetId, fileId, box, alt }) => {
+  const { photo, failed } = usePhoto(datasetId, fileId);
+  if (failed) return <p className="p-3 text-xs text-muted-foreground">Couldn&apos;t load this photo.</p>;
+  if (!photo) return <Loader2 className="absolute inset-0 m-auto h-5 w-5 animate-spin text-muted-foreground" />;
+  if (!box) return <img src={photo.src} alt={alt} className="h-full w-full object-contain" />;
+  const size = Math.max(box.w * photo.w, box.h * photo.h);
+  // A square around the box, no bigger than the photo's longer side
+  const side = Math.min(size * 2.4, Math.max(photo.w, photo.h));
+  const start = (centre: number, length: number) =>
+    side >= length ? (length - side) / 2 : Math.max(0, Math.min(length - side, centre - side / 2));
+  const cx = (box.x + box.w / 2) * photo.w;
+  const cy = (box.y + box.h / 2) * photo.h;
+  const x = start(cx, photo.w);
+  const y = start(cy, photo.h);
+  return (
+    <>
+      <svg viewBox={`${x} ${y} ${side} ${side}`} className="h-full w-full" role="img" aria-label={alt}>
+        <image href={photo.src} width={photo.w} height={photo.h} />
+      </svg>
+      <DefectRing x={(cx - x) / side} y={(cy - y) / side} r={Math.min(0.48, (size / side) * 0.62)} />
+    </>
+  );
+};
 
 /** Boxes drawn over a photo in its own pixel space, so they stay aligned at any size */
 const BoxLayer: React.FC<{
@@ -960,6 +989,24 @@ export const PlaygroundLabelPractice: React.FC<{
   const [showGsnOnAuto, setShowGsnOnAuto] = useState(true);
   const [showTour, setShowTour] = useFirstTimeTour("labelling", phase === "practice" && practice.length > 0);
 
+  const [showEyeHint, setShowEyeHint] = useState(false);
+  useEffect(() => {
+    if (!user?.id) return;
+    try {
+      setShowEyeHint(!localStorage.getItem(eyeHintKey(user.id)));
+    } catch {
+      // Storage blocked: skip the line, the eyes still work
+    }
+  }, [user?.id]);
+  const dismissEyeHint = () => {
+    setShowEyeHint(false);
+    try {
+      if (user?.id) localStorage.setItem(eyeHintKey(user.id), "1");
+    } catch {
+      // Storage blocked: the line comes back next time
+    }
+  };
+
   // ---- Pick the practice photos and the auto-label photos, with GSN's labels for both ----
   useEffect(() => {
     if (!files.length || !storageKey) return;
@@ -1023,6 +1070,22 @@ export const PlaygroundLabelPractice: React.FC<{
       // Storage full or blocked: practice still works, it just won't survive a reload
     }
   }, [storageKey, phase, practice, states, index, autoRun?.id]);
+
+  /**
+   * For labels without ready close-ups: a photo of this sample with that defect (the fewest boxes
+   * first), and one with no defects. Never a practice photo, so no answers are given away.
+   */
+  const sampleExamples = useMemo(() => {
+    const practiceIds = new Set(practice.map((f) => f.id));
+    const others = Object.entries(truth)
+      .filter(([id]) => !practiceIds.has(id))
+      .sort((a, b) => a[1].length - b[1].length);
+    const defects = new Map<number, { fileId: string; box: Box }>();
+    for (const [fileId, boxes] of others) {
+      for (const box of boxes) if (!defects.has(box.c)) defects.set(box.c, { fileId, box });
+    }
+    return { defects, goodId: others.find(([, boxes]) => boxes.length === 0)?.[0] ?? null };
+  }, [practice, truth]);
 
   const current = practice[index] ?? null;
   const state = current ? states[current.id] ?? emptyPhoto() : emptyPhoto();
@@ -1417,6 +1480,15 @@ export const PlaygroundLabelPractice: React.FC<{
             {selected !== null && (
               <p className="mt-1 text-xs text-muted-foreground">Click a label to change the selected box to it.</p>
             )}
+            {showEyeHint && (
+              <p className="mt-2 flex items-center gap-2 rounded-lg border border-ring/60 bg-secondary px-3 py-2 text-xs text-foreground">
+                <Eye className="h-4 w-4 shrink-0 text-ring" aria-hidden="true" />
+                <span className="flex-1">Not sure what a defect looks like? Click the eye.</span>
+                <button type="button" aria-label="Close tip" className="text-muted-foreground hover:text-foreground" onClick={dismissEyeHint}>
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </p>
+            )}
             <div
               key={nudge}
               className={cn(
@@ -1428,30 +1500,61 @@ export const PlaygroundLabelPractice: React.FC<{
             >
               {labelOptions.map((i) => {
                 const hint = hintOf(classNames[i] ?? "");
+                const name = nice(classNames[i] ?? "");
+                const closeUps = closeUpsOf(classNames[i] ?? "");
+                const sample = sampleExamples.defects.get(i);
+                const goodId = sampleExamples.goodId;
                 return (
-                  <button
-                    key={i}
-                    type="button"
-                    role="radio"
-                    aria-checked={drawClass === i}
-                    onClick={() => {
-                      setDrawClass(i);
-                      // A selected box takes the new label (fixes a wrong pick without redrawing)
-                      if (selected !== null && state.boxes[selected] && state.boxes[selected].c !== i) {
-                        setBoxes(state.boxes.map((b, bi) => (bi === selected ? { ...b, c: i } : b)));
-                      }
-                    }}
-                    className={cn(
-                      "flex items-start gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
-                      drawClass === i ? "border-ring bg-secondary text-foreground" : "text-muted-foreground hover:border-ring/60"
+                  <div key={i} className="relative">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={drawClass === i}
+                      onClick={() => {
+                        setDrawClass(i);
+                        // A selected box takes the new label (fixes a wrong pick without redrawing)
+                        if (selected !== null && state.boxes[selected] && state.boxes[selected].c !== i) {
+                          setBoxes(state.boxes.map((b, bi) => (bi === selected ? { ...b, c: i } : b)));
+                        }
+                      }}
+                      className={cn(
+                        "flex w-full items-start gap-2 rounded-lg border py-2 pl-3 pr-10 text-left text-sm transition-colors",
+                        drawClass === i ? "border-ring bg-secondary text-foreground" : "text-muted-foreground hover:border-ring/60"
+                      )}
+                    >
+                      <span className="mt-1 h-3 w-3 shrink-0 rounded-sm" style={{ background: colorOf(i) }} />
+                      <span className="min-w-0">
+                        <span className={cn("block", drawClass === i && "font-medium")}>{name}</span>
+                        {hint && <span className="block text-xs font-normal text-muted-foreground">{hint}</span>}
+                      </span>
+                    </button>
+                    {(closeUps || sample) && (
+                      <LabelExample
+                        name={name}
+                        hint={hint}
+                        color={colorOf(i)}
+                        className="absolute right-1.5 top-1.5"
+                        onUsed={dismissEyeHint}
+                        defect={() =>
+                          closeUps ? (
+                            <>
+                              <img src={closeUps.defect} alt={`Close-up of ${name}`} className="h-full w-full object-cover" />
+                              <DefectRing />
+                            </>
+                          ) : (
+                            <SampleExample datasetId={datasetId} fileId={sample!.fileId} box={sample!.box} alt={`Example of ${name}`} />
+                          )
+                        }
+                        good={
+                          closeUps
+                            ? () => <img src={closeUps.good} alt="The same spot on a good board" className="h-full w-full object-cover" />
+                            : goodId
+                              ? () => <SampleExample datasetId={datasetId} fileId={goodId} alt="A photo with no defects" />
+                              : undefined
+                        }
+                      />
                     )}
-                  >
-                    <span className="mt-1 h-3 w-3 shrink-0 rounded-sm" style={{ background: colorOf(i) }} />
-                    <span className="min-w-0">
-                      <span className={cn("block", drawClass === i && "font-medium")}>{nice(classNames[i] ?? "")}</span>
-                      {hint && <span className="block text-xs font-normal text-muted-foreground">{hint}</span>}
-                    </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>
