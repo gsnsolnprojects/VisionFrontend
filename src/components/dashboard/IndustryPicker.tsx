@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -28,7 +27,7 @@ import type { LevelProgress } from "@/lib/api/levels";
 import { cn } from "@/lib/utils";
 
 /**
- * Top of the Playground overview: "Pick a world" hero, the six industry cards and the picked
+ * Top of the Playground overview: "Pick a world" hero (only before a plan is chosen), the six industry cards and the picked
  * industry's levels (Level 1 on a GSN sample, Level 2 on the student's own photos, in a project they
  * name themselves). Either can be started first; Level 2 only suggests Level 1 to someone who hasn't done one.
  * The picked industry is remembered per user in this browser and drives the drawings (same
@@ -228,40 +227,36 @@ export const IndustryPicker: React.FC<{
   const artIndex = INDUSTRIES.find((i) => i.id === selected)?.art ?? INDUSTRIES[0].art;
   const industry = INDUSTRIES.find((i) => i.id === selected);
 
-  /** Down to the picked industry's levels, or to the industries while none is picked */
-  const goToLevels = () =>
-    document.getElementById(industry ? "pick-level" : "pick-industry")?.scrollIntoView({ behavior: "smooth", block: "start" });
-
   return (
     <>
-      {/* Hero */}
-      <motion.section
-        variants={fadeInUpVariants}
-        aria-label="Vision-M Playground"
-        className="overflow-hidden rounded-2xl bg-pg-ink text-pg-text"
-      >
-        <div className="grid items-center gap-8 p-6 md:p-10 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">
-              GSN · Vision-M Playground
-            </p>
-            <h2 className="mt-4 text-3xl font-bold leading-[1.05] tracking-tight sm:text-4xl md:text-5xl">
-              Pick a world.
-              <br />
-              <span className="text-pg-accent">Teach AI to see it.</span>
-            </h2>
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-pg-muted md:text-base">
-              From the circuit board in your phone to the parts in a car. Turn your curiosity into an inspection
-              project.
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-2 text-xs">
-              {["6 industry worlds", "No code needed", "Learn by experimenting"].map((chip) => (
-                <li key={chip} className="rounded-full border border-pg-line px-3 py-1.5 text-pg-text">
-                  {chip}
-                </li>
-              ))}
-            </ul>
-            {onChoosePlan && (
+      {/* Hero: only before a plan is chosen. With a plan or trial the industries come first */}
+      {onChoosePlan && (
+        <motion.section
+          variants={fadeInUpVariants}
+          aria-label="Vision-M Playground"
+          className="overflow-hidden rounded-2xl bg-pg-ink text-pg-text"
+        >
+          <div className="grid items-center gap-8 p-6 md:p-10 lg:grid-cols-[1.1fr_1fr]">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">
+                GSN · Vision-M Playground
+              </p>
+              <h2 className="mt-4 text-3xl font-bold leading-[1.05] tracking-tight sm:text-4xl md:text-5xl">
+                Pick a world.
+                <br />
+                <span className="text-pg-accent">Teach AI to see it.</span>
+              </h2>
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-pg-muted md:text-base">
+                From the circuit board in your phone to the parts in a car. Turn your curiosity into an inspection
+                project.
+              </p>
+              <ul className="mt-6 flex flex-wrap gap-2 text-xs">
+                {["6 industry worlds", "No code needed", "Learn by experimenting"].map((chip) => (
+                  <li key={chip} className="rounded-full border border-pg-line px-3 py-1.5 text-pg-text">
+                    {chip}
+                  </li>
+                ))}
+              </ul>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Button onClick={onChoosePlan} className="gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90">
                   Choose Playground · ₹999/month
@@ -269,21 +264,15 @@ export const IndustryPicker: React.FC<{
                 </Button>
                 <span className="text-xs text-pg-muted">Look around first: pick a world below to see its challenges.</span>
               </div>
-            )}
-            {!onChoosePlan && (
-              <Button onClick={goToLevels} className="mt-7 gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90">
-                Start guided mission
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            )}
+            </div>
+            <div className="relative hidden overflow-hidden rounded-xl border border-pg-line p-2 sm:block">
+              <IndustryArt index={artIndex} />
+              {/* Scanner line sweeping over the picture, like an inspection camera */}
+              <div aria-hidden className="scan-line pointer-events-none absolute inset-x-2" />
+            </div>
           </div>
-          <div className="relative hidden overflow-hidden rounded-xl border border-pg-line p-2 sm:block">
-            <IndustryArt index={artIndex} />
-            {/* Scanner line sweeping over the picture, like an inspection camera */}
-            <div aria-hidden className="scan-line pointer-events-none absolute inset-x-2" />
-          </div>
-        </div>
-      </motion.section>
+        </motion.section>
+      )}
 
       {/* Industry cards */}
       <motion.section id="pick-industry" variants={fadeInUpVariants} aria-labelledby="industry-heading" className="scroll-mt-4">
