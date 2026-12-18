@@ -19,6 +19,7 @@ import ProjectDatasetRoute from "@/pages/ProjectDatasetRoute";
 import ResetPassword from "@/pages/ResetPassword";
 import SetPasswordPage from "@/pages/SetPasswordPage";
 import VerifyEmail from "@/pages/VerifyEmail";
+import JoinClassPage from "@/pages/JoinClassPage";
 import AuthLink from "@/pages/AuthLink";
 import SignUpWithInvite from "@/pages/SignUpWithInvite";
 import NotFound from "@/pages/NotFound";
@@ -34,6 +35,7 @@ import { LoadingState } from "@/components/pages/LoadingState";
 // New pages
 import { ProjectsPage } from "@/pages/ProjectsPage";
 import { TeamMembersPage } from "@/pages/TeamMembersPage";
+import StudentsPage from "@/pages/StudentsPage";
 import { TeamInvitationsPage } from "@/pages/TeamInvitationsPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import PredictionPage from "@/pages/PredictionPage";
@@ -55,6 +57,8 @@ const APP_PATHS = [
   "/project/corrosion-dashboard",
   "/annotation/:datasetId",
   "/demo/extinguisher-ocr",
+  "/students",
+  "/students/:id",
   "/dashboard/team",
   "/dashboard/team/members",
   "/dashboard/team/invitations",
@@ -154,6 +158,8 @@ const ProtectedRoutes = () => {
         />
         
         {/* Team */}
+        <Route path="/students" element={<StudentsPage />} />
+        <Route path="/students/:id" element={<StudentsPage />} />
         <Route path="/dashboard/team" element={<TeamMembersPage />} />
         <Route path="/dashboard/team/members" element={<TeamMembersPage />} />
         <Route path="/dashboard/team/invitations" element={<TeamInvitationsPage />} />
@@ -203,6 +209,9 @@ function App() {
           {/* Emailed one-time sign-in link, and sign-up for people invited to an organisation */}
           <Route path="/auth/link" element={<AuthLink />} />
           <Route path="/auth/invite-signup" element={<SignUpWithInvite />} />
+          {/* Class link from an organisation's admin, and the box to type its code */}
+          <Route path="/join" element={<JoinClassPage />} />
+          <Route path="/join/:code" element={<JoinClassPage />} />
           {/* Sign-up link for clients: sign up, then the Playground subscription page */}
           <Route path="/start" element={<Navigate to="/auth?mode=signup&plan=playground" replace />} />
           <Route path="/reset-password" element={<ResetPassword />} />

@@ -150,10 +150,11 @@ export const setAdminUserStatus = (userId: string, active: boolean) =>
     maxRetries: 1,
   });
 
-export const deleteAdminUser = (userId: string, confirmEmail: string) =>
-  apiRequest<{ success: boolean }>(`/admin/users/${userId}`, {
+/** deleteOrganisation: the person is the last member, so their organisation and its data go too */
+export const deleteAdminUser = (userId: string, confirmEmail: string, deleteOrganisation: boolean) =>
+  apiRequest<{ success: boolean; deletedOrganisation: string | null }>(`/admin/users/${userId}`, {
     method: "DELETE",
-    body: JSON.stringify({ confirmEmail }),
+    body: JSON.stringify({ confirmEmail, deleteOrganisation }),
     maxRetries: 1,
   });
 

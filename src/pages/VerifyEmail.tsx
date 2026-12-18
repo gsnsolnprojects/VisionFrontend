@@ -7,6 +7,7 @@ import { fadeInUpVariants } from "@/utils/animations";
 import { auth } from "@/lib/auth/authClient";
 import { ResendVerification } from "@/components/auth/ResendVerification";
 import { rememberSignupPlan } from "@/lib/signupPlan";
+import { afterSignInPath, rememberClassCode } from "@/lib/classCode";
 
 type VerificationStatus = "loading" | "verified" | "already_verified" | "invalid";
 
@@ -27,9 +28,11 @@ const VerifyEmail = () => {
     };
   }, []);
 
-  // The plan picked at sign-up comes back in the email link, so it also works on another device
+  // The plan (and class code) picked at sign-up comes back in the email link, so it also works on another device
   useEffect(() => {
-    rememberSignupPlan(new URLSearchParams(window.location.search).get("plan"));
+    const params = new URLSearchParams(window.location.search);
+    rememberSignupPlan(params.get("plan"));
+    rememberClassCode(params.get("class"));
   }, []);
 
   // The token from the link, read once when the page opens
@@ -76,7 +79,7 @@ const VerifyEmail = () => {
   useEffect(() => {
     if (status === "verified") {
       const timer = setTimeout(() => {
-        navigate("/dashboard");
+        navigate(afterSignInPath());
       }, 3000); // 3 seconds
 
       return () => clearTimeout(timer);
@@ -144,7 +147,7 @@ const VerifyEmail = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" onClick={() => navigate("/dashboard")}>
+              <Button className="w-full" onClick={() => navigate(afterSignInPath())}>
                 Continue now
               </Button>
             </CardContent>

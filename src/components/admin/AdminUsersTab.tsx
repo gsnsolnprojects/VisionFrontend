@@ -108,13 +108,26 @@ export const AdminUsersTab: React.FC = () => {
     });
   };
 
+  /** The company that goes too, because the person being deleted is its last member (GSN always stays) */
+  const lastMemberOf =
+    deleting?.companyId &&
+    (deleting.companyName ?? "").trim().toLowerCase() !== "gsn" &&
+    !users.some((u) => u.companyId === deleting.companyId && u.id !== deleting.id)
+      ? deleting.companyName
+      : null;
+
   const confirmDelete = async (typedEmail: string) => {
     if (!deleting) return;
     setBusyUserId(deleting.id);
     try {
-      await deleteAdminUser(deleting.id, typedEmail);
+      const { deletedOrganisation } = await deleteAdminUser(deleting.id, typedEmail, !!lastMemberOf);
       setUsers((prev) => prev.filter((u) => u.id !== deleting.id));
-      toast({ title: "User deleted", description: `${deleting.email} was permanently deleted.` });
+      toast({
+        title: deletedOrganisation ? "User and company deleted" : "User deleted",
+        description: deletedOrganisation
+          ? `${deleting.email}, ${deletedOrganisation} and all its data were permanently deleted.`
+          : `${deleting.email} was permanently deleted.`,
+      });
       setDeleting(null);
     } catch (err) {
       toast({ title: "Couldn't delete user", description: errorMessage(err), variant: "destructive" });
@@ -289,13 +302,21 @@ export const AdminUsersTab: React.FC = () => {
         open={!!deleting}
         onOpenChange={(open) => !open && setDeleting(null)}
         title={`Delete ${deleting?.email ?? "user"}?`}
-        consequences={[
-          "Permanently delete this user's account and login",
-          "Remove them from their company",
-          "Keep the company, projects and datasets they created",
-        ]}
+        consequences={
+          lastMemberOf
+            ? [
+                "Permanently delete this user's account and login",
+                `Delete the company ${lastMemberOf} too, because this is its last member`,
+                "Delete all its projects, photos, labels, models, tests and reports",
+                "Cancel its subscription, if it has one",
+              ]
+            : [
+                "Permanently delete this user's account and login",
+                ...(deleting?.companyId ? ["Remove them from their company", "Keep the company, projects and datasets they created"] : []),
+              ]
+        }
         confirmText={deleting?.email ?? ""}
-        confirmLabel="Delete user"
+        confirmLabel={lastMemberOf ? "Delete user and company" : "Delete user"}
         busy={!!deleting && busyUserId === deleting.id}
         onConfirm={confirmDelete}
       />

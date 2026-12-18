@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams, matchPath } from "react-router-dom";
-import { Award, BookOpen, ChevronDown, CreditCard, FileBarChart, FlaskConical, FolderOpen, GraduationCap, Images, LayoutDashboard, Menu, Settings, Sparkles, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, ChevronDown, CreditCard, FileBarChart, FlaskConical, FolderOpen, GraduationCap, Images, LayoutDashboard, Menu, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { listProjects } from "@/lib/api/account";
 import { useProfile } from "@/hooks/useProfile";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useHasStudents } from "@/hooks/useHasStudents";
 import { useSidebar } from "./sidebar-context";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -53,6 +54,7 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
   const { profile, user } = useProfile();
   const { isOpen, toggleSidebar } = useSidebar();
   const isMobile = useIsMobile();
+  const hasStudents = useHasStudents();
   const [projects, setProjects] = useState<Project[]>([]);
   const [levels, setLevels] = useState<LevelProgress[]>([]);
   const [samples, setSamples] = useState<SampleDataset[]>([]);
@@ -161,6 +163,7 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
   }, [activeKey, activeLevel]);
 
   const overview: Item = { label: "Overview", Icon: LayoutDashboard, active: onOverview, onClick: () => go("/dashboard") };
+  const students: Item = { label: "My Students", Icon: Users, active: location.pathname.startsWith("/students"), onClick: () => go("/students") };
   const resources: Item[] = [
     ...(preview
       ? []
@@ -337,6 +340,7 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
                 <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Workspace</p>
               )}
               {renderItem(overview)}
+              {hasStudents && renderItem(students)}
               {renderLevel(1, Sparkles)}
               {renderLevel(2, FolderOpen)}
             </div>

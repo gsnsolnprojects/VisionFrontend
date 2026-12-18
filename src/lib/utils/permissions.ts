@@ -109,6 +109,30 @@ export const getRolePermissions = (role: UserRole): RolePermissions => {
         approveActions: true,
       };
     }
+    case "user": {
+      return {
+        ...base,
+        manageProjects: true,
+        deleteProjects: true,
+        uploadDatasets: true,
+        deleteDatasets: true,
+        viewRawDatasetImages: true,
+        annotateDatasets: true,
+        startTraining: true,
+        tuneHyperparameters: true,
+        viewTrainingMetrics: true,
+        runInference: true,
+        monitorInference: true,
+        viewInferenceResults: true,
+        deleteOwnInference: true,
+        viewProjects: true,
+        viewDatasets: true,
+        viewModels: true,
+        viewInference: true,
+        viewActions: true,
+        manageActions: true,
+      };
+    }
     case "ml_engineer": {
       return {
         ...base,

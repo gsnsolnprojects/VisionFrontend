@@ -1,4 +1,5 @@
 import type { PlanId } from "@/lib/api/subscription";
+import { getClassCode } from "@/lib/classCode";
 
 /**
  * The plan a visitor picked on the landing page (/auth?plan=playground). Remembered in
@@ -33,10 +34,15 @@ export const clearSignupPlan = () => {
   }
 };
 
-/** Where the verification email's link goes; carries the picked plan for another device */
+/** Where the verification email's link goes; carries the picked plan and class code for another device */
 export const verifyEmailUrl = () => {
+  const params = new URLSearchParams();
   const plan = getSignupPlan();
-  return `${window.location.origin.replace(/\/+$/, "")}/verify-email${plan ? `?plan=${plan}` : ""}`;
+  const classCode = getClassCode();
+  if (plan) params.set("plan", plan);
+  if (classCode) params.set("class", classCode);
+  const query = params.toString();
+  return `${window.location.origin.replace(/\/+$/, "")}/verify-email${query ? `?${query}` : ""}`;
 };
 
 /**

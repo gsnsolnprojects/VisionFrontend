@@ -170,7 +170,7 @@ const mailboxFor = (email: string): { name: string; url: string } | null => {
 };
 
 /** Shown after signing up: the email has been sent, open it, or send it again */
-export const CheckEmail: React.FC<{ email: string; onBack: () => void; onSignIn: () => void }> = ({ email, onBack, onSignIn }) => {
+export const CheckEmail: React.FC<{ email: string; joiningClass?: boolean; onBack: () => void; onSignIn: () => void }> = ({ email, joiningClass, onBack, onSignIn }) => {
   const reduced = useReducedMotion();
   const mailbox = mailboxFor(email);
   return (
@@ -199,7 +199,7 @@ export const CheckEmail: React.FC<{ email: string; onBack: () => void; onSignIn:
         <h1 className="text-3xl font-bold tracking-tight text-[#171f1b]">Check your inbox</h1>
         <p className="text-[15px] leading-relaxed text-[#5d675e]">
           We sent a verification link to <span className="font-semibold text-[#171f1b]">{email}</span>. Click it to confirm your email, then
-          name your organisation to start your 1-day free trial.
+          {joiningClass ? "join your class." : "name your organisation to start your 1-day free trial."}
         </p>
       </div>
 

@@ -7,6 +7,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { ProtectedComponent } from "@/components/permissions/ProtectedComponent";
 import {
   LayoutDashboard,
+  GraduationCap,
   FolderKanban,
   Users,
   Settings,
@@ -27,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { usePlanAccess } from "@/contexts/plan-access-context";
 import { useWorkspaceKind, isPlaygroundPlan } from "@/lib/workspaceKind";
+import { useHasStudents } from "@/hooks/useHasStudents";
 import { PlaygroundSidebar } from "./PlaygroundSidebar";
 import {
   Tooltip,
@@ -51,6 +53,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ onNavigate }) => {
   const isPlaygroundWorkspace =
     isPlaygroundPlan(planAccess.data?.access?.plan) && (company?.name ?? "").trim().toLowerCase() !== "gsn";
   const workspaceKind = useWorkspaceKind();
+  // GSN's team shares its projects, so it has no students
+  const hasStudents = useHasStudents() && (company?.name ?? "").trim().toLowerCase() !== "gsn";
   
   // Debug admin status in development (only when profile loading is complete)
   useEffect(() => {
@@ -148,6 +152,9 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ onNavigate }) => {
         active: location.pathname === `/dataset/${p.id}`,
       })) : [],
     },
+    ...(hasStudents
+      ? [{ label: "My Students", icon: GraduationCap, href: "/students", active: isActiveStartsWith("/students") }]
+      : []),
     ...(hasPermission("manageWorkspaceUsers") && companyId
       ? [
           {

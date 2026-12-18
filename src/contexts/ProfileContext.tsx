@@ -1,4 +1,5 @@
 // src/contexts/ProfileContext.tsx
+import { normalizeRole } from "@/lib/utils/roleUtils";
 import React, { useState, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { auth, type AuthChangeEvent, type Session } from "@/lib/auth/authClient";
 import { isUserAdmin } from "@/lib/utils/adminUtils";
@@ -145,17 +146,7 @@ export function ProfileProvider({ children }: ProfileProviderProps) {
           // Prefer explicit profile.role if present.
           const rawRole = (profileData as any).role as string | undefined;
           
-          // Check for new role system values first
-          if (rawRole === "platform_admin" || rawRole === "workspace_admin" || 
-              rawRole === "ml_engineer" || rawRole === "operator" || rawRole === "viewer") {
-            derivedRole = rawRole as UserRole;
-          } else if (rawRole === "admin") {
-            // Legacy role - map to workspace_admin
-            derivedRole = "workspace_admin";
-          } else if (rawRole === "member") {
-            // Legacy role - map to viewer
-            derivedRole = "viewer";
-          }
+          derivedRole = normalizeRole(rawRole);
 
           if (profileData.company_id) {
             // Came with the profile from /api/auth/me

@@ -32,10 +32,8 @@ import { Loader2 } from "lucide-react";
 
 // Roles an admin can give a new member when approving (platform_admin is never offered)
 const APPROVAL_ROLES = [
-  { value: "viewer", description: "Can only view projects, datasets, models and results." },
-  { value: "operator", description: "Can run and monitor inference, and view results." },
-  { value: "ml_engineer", description: "Can upload datasets and train models." },
-  { value: "workspace_admin", description: "Full control of the organisation, including members and roles." },
+  { value: "user", description: "Can work on their own projects: label, train, test and make reports." },
+  { value: "workspace_admin", description: "Everything a user can, plus members, roles and billing." },
 ] as const;
 
 type ApprovalRole = (typeof APPROVAL_ROLES)[number]["value"];
@@ -75,7 +73,7 @@ export const JoinRequestsSidePanel: React.FC<JoinRequestsSidePanelProps> = ({
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   // Request waiting for the admin to pick a role before it is approved
   const [approvalRequest, setApprovalRequest] = useState<JoinRequest | null>(null);
-  const [approvalRole, setApprovalRole] = useState<ApprovalRole>("viewer");
+  const [approvalRole, setApprovalRole] = useState<ApprovalRole>("user");
 
   const fetchPendingRequests = async () => {
     if (!adminEmail) return;
@@ -120,7 +118,7 @@ export const JoinRequestsSidePanel: React.FC<JoinRequestsSidePanelProps> = ({
   const handleOpenApproval = (requestId: string) => {
     const request = requests.find((r) => r.id === requestId);
     if (!request) return;
-    setApprovalRole("viewer");
+    setApprovalRole("user");
     setApprovalRequest(request);
   };
 

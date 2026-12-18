@@ -38,6 +38,7 @@ import {
 } from "@/lib/validations/authSchemas";
 import { fadeInUpVariants } from "@/utils/animations";
 import { getSignupPlan, rememberSignupPlan, verifyEmailUrl } from "@/lib/signupPlan";
+import { afterSignInPath, clearClassCode, getClassCode } from "@/lib/classCode";
 import { AuthInspectionPanel } from "@/components/auth/AuthInspectionPanel";
 import { SignupJourneyPanel } from "@/components/auth/SignupJourneyPanel";
 import { CheckEmail, IconField, PasswordRules, SignupSteps, fieldMotion, inputClass } from "@/components/auth/SignupFormParts";
@@ -79,11 +80,16 @@ const Auth = () => {
   // Get invite token from URL if present
   const inviteToken = searchParams.get("invite") ?? searchParams.get("project_invite");
 
+  // An emailed invite decides the organisation, so an earlier class code no longer counts
+  useEffect(() => {
+    if (inviteToken) clearClassCode();
+  }, [inviteToken]);
+
   // Already signed in (e.g. reopened the sign-in link): go to the app instead of showing the form.
   // Invite links stay here, they finish accepting the invite on this page.
   useEffect(() => {
     if (sessionReady && signedInUser && !inviteToken) {
-      navigate("/dashboard", { replace: true });
+      navigate(afterSignInPath(), { replace: true });
     }
   }, [sessionReady, signedInUser, inviteToken, navigate]);
 
@@ -265,7 +271,7 @@ useEffect(() => {
           description: "You have been added to the organisation. Redirecting to dashboard...",
         });
         setTimeout(() => {
-          navigate("/dashboard");
+          navigate(afterSignInPath());
         }, 1500);
       } else {
         console.error("Invite acceptance from metadata failed:", acceptJson?.error);
@@ -346,7 +352,7 @@ useEffect(() => {
 
       // Wait a moment for profile to update, then redirect to dashboard
       setTimeout(() => {
-        navigate("/dashboard");
+        navigate(afterSignInPath());
       }, 1500);
     } else {
       console.error("Invite acceptance failed:", acceptJson);
@@ -683,7 +689,7 @@ useEffect(() => {
         }
       }
 
-      navigate("/dashboard");
+      navigate(afterSignInPath());
     } catch (error: any) {
       console.error("Sign in error:", error);
       if (!inviteToken && /email not confirmed/i.test(error?.message || "")) {
@@ -788,6 +794,7 @@ useEffect(() => {
 
   const showSignup = mode === "signup" && !inviteToken;
   const forPlayground = getSignupPlan() === "playground";
+  const classCode = inviteToken ? null : getClassCode();
   const signupReady = isSignupFormValid() && !loading && resendCooldown <= 0;
   const touchedError = (field: "name" | "email") =>
     signupForm.isFieldTouched(field) ? signupForm.getFieldError(field) : null;
@@ -836,12 +843,13 @@ useEffect(() => {
         {showSignup ? (
           <div className="rounded-3xl border border-[#e4e7dc] bg-white/90 p-6 shadow-[0_24px_70px_-30px_rgba(23,31,27,0.45)] backdrop-blur sm:px-8 sm:py-6">
             <div className="mb-4">
-              <SignupSteps current={sentTo ? 1 : 0} />
+              <SignupSteps current={sentTo ? 1 : 0} lastStep={classCode ? "Join class" : undefined} />
             </div>
 
             {sentTo ? (
               <CheckEmail
                 email={sentTo}
+                joiningClass={!!classCode}
                 onBack={() => setSentTo(null)}
                 onSignIn={() => {
                   setSentTo(null);
@@ -859,12 +867,22 @@ useEffect(() => {
                     {forPlayground ? "Start your Playground" : "Create your account"}
                   </h1>
                   <p className="mt-1 text-sm text-[#5d675e]">
-                    New here? Your first organisation gets a 1-day free trial, no payment needed.{" "}
+                    {classCode
+                      ? `You're joining your class with the code ${classCode}.`
+                      : "New here? Your first organisation gets a 1-day free trial, no payment needed."}{" "}
                     Have an account?{" "}
                     <button type="button" onClick={() => setMode("signin")} className="font-semibold text-[#171f1b] underline-offset-4 hover:underline">
                       Sign in
                     </button>
                   </p>
+                  {!classCode && (
+                    <p className="mt-1 text-sm text-[#5d675e]">
+                      Joining a class?{" "}
+                      <Link to="/join" className="font-semibold text-[#171f1b] underline-offset-4 hover:underline">
+                        Enter your class code
+                      </Link>
+                    </p>
+                  )}
                 </motion.div>
 
                 <motion.div custom={1} variants={fieldMotion} initial="hidden" animate="visible" className="space-y-3">

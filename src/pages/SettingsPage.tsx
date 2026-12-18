@@ -10,6 +10,7 @@ import { ProfileSettings } from "@/components/settings/ProfileSettings";
 import { PasswordSettings } from "@/components/settings/PasswordSettings";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { CompanySettings } from "@/components/settings/CompanySettings";
+import { ClassCodeCard } from "@/components/team/ClassCodeCard";
 import { ShortcutSettings } from "@/components/settings/ShortcutSettings";
 import { SettingsBillingPage } from "@/pages/SettingsBillingPage";
 import { SettingsMobileInspectPage } from "@/pages/SettingsMobileInspectPage";
@@ -44,6 +45,14 @@ const SECTIONS: SectionDef[] = [
   { path: `${BASE}/mobile-inspect`, label: "Mobile Inspect", Icon: Smartphone, group: "Organisation", gsnOnly: true },
 ];
 
+/** An organisation's admin gets the class link here even before anyone has joined */
+function ClassCodeSettings() {
+  const { profile, company, userRole } = useProfile();
+  const isGsn = (company?.name ?? "").trim().toLowerCase() === "gsn";
+  if (userRole !== "workspace_admin" || !profile?.company_id || isGsn) return null;
+  return <ClassCodeCard companyId={profile.company_id} />;
+}
+
 function SectionBody({ path }: { path: string }) {
   switch (path) {
     case `${BASE}/password`:
@@ -53,7 +62,12 @@ function SectionBody({ path }: { path: string }) {
     case `${BASE}/shortcuts`:
       return <ShortcutSettings />;
     case `${BASE}/company`:
-      return <CompanySettings />;
+      return (
+        <div className="space-y-6">
+          <CompanySettings />
+          <ClassCodeSettings />
+        </div>
+      );
     case `${BASE}/billing`:
       return (
         <SettingsSection
