@@ -149,6 +149,41 @@ export async function acceptInvite(token: string): Promise<{ ok: boolean; error?
   return r.body && typeof r.body.ok === "boolean" ? r.body : { ok: false, error: errorMessage(r.body) };
 }
 
+// ---- class code ------------------------------------------------------------------------------
+
+export interface ClassCode {
+  /** null until the admin makes one */
+  code: string | null;
+  active: boolean;
+  /** People in the organisation, and how many its plan allows (null = no limit) */
+  seats: { used: number; limit: number | null };
+}
+
+export const getOrganisationClassCode = () => apiRequest<ClassCode>("account/class-code", { maxRetries: 1 });
+
+/** Make the code, or replace it with a new one (the old one stops working) */
+export const createOrganisationClassCode = () => apiRequest<ClassCode>("account/class-code", { method: "POST", maxRetries: 1 });
+
+export const setOrganisationClassCodeActive = (active: boolean) =>
+  apiRequest<ClassCode>("account/class-code", { method: "PATCH", ...json({ active }), maxRetries: 1 });
+
+/** Whose class code is it? (works signed out) */
+export async function findClass(code: string): Promise<{ companyName: string | null; error: string | null }> {
+  try {
+    const res = await fetch(apiUrl(`invites/code/${encodeURIComponent(code)}`), { credentials: "include" });
+    const body = await res.json().catch(() => ({}));
+    return res.ok ? { companyName: body.company_name, error: null } : { companyName: null, error: errorMessage(body, "Could not check the class code.") };
+  } catch {
+    return { companyName: null, error: "Can't reach the server. Check your connection and try again." };
+  }
+}
+
+/** Join the class as a user (signed in) */
+export async function joinClass(code: string): Promise<{ ok: boolean; error: string | null }> {
+  const r = await accountCall(`invites/code/${encodeURIComponent(code)}/join`, { method: "POST" });
+  return { ok: r.ok, error: r.ok ? null : errorMessage(r.body) };
+}
+
 // ---- projects --------------------------------------------------------------------------------
 
 export async function listProjects(opts: { type?: string; order?: "name" | "created"; liveOnly?: boolean } = {}): Promise<Project[]> {

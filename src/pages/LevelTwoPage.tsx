@@ -108,7 +108,7 @@ const LevelTwoPage: React.FC = () => {
   const problem = nameProblem(projectName, projects.map((p) => p.name.trim().toLowerCase()));
 
   /** Makes the project, puts the first work in it, and opens it; without that work there is no project */
-  const startProject = async (kind: "upload" | "sample", addWork: () => Promise<void>) => {
+  const startProject = async (kind: "upload" | "sample", addWork: (project: string) => Promise<void>) => {
     if (!user || !profile?.company_id || problem) return;
     setBusy(kind);
     let created: { id: string; name: string } | null = null;
@@ -116,7 +116,8 @@ const LevelTwoPage: React.FC = () => {
       const data = await createProject({ name: projectName, description: null, project_type: "generic" });
       if (!data) throw new Error("Failed to create the project");
       created = data;
-      await addWork();
+      // In a class, a name a classmate already uses gets a number, so use the name it was saved under
+      await addWork(created.name);
     } catch (err) {
       if (created) await deleteProject(companyName, created.name).catch(() => undefined);
       toast({
@@ -127,22 +128,22 @@ const LevelTwoPage: React.FC = () => {
       setBusy(null);
       return;
     }
-    await startLevel({ level: 2, mission: projectName, projectId: created.id }).catch(() => undefined);
+    await startLevel({ level: 2, mission: created.name, projectId: created.id }).catch(() => undefined);
     planAccess.refresh().catch(() => undefined);
     navigate(`/dataset/${created.id}`, { replace: true });
   };
 
   const uploadPhotos = (images: File[]) =>
-    startProject("upload", async () => {
-      await uploadUnlabelledDataset(companyName, projectName, "my-images", images);
+    startProject("upload", async (project) => {
+      await uploadUnlabelledDataset(companyName, project, "my-images", images);
       toast({ title: "Images uploaded", description: `${images.length} image(s) added. Now label them to teach your model.` });
     });
 
   const labelGsnPhotos = () =>
-    startProject("sample", async () => {
+    startProject("sample", async (project) => {
       await apiRequest(`/samples/datasets/${encodeURIComponent(sampleId)}/label-yourself`, {
         method: "POST",
-        body: JSON.stringify({ project: projectName }),
+        body: JSON.stringify({ project }),
         maxRetries: 1,
       });
       toast({ title: "GSN's photos added", description: "They're being prepared. Then label them." });

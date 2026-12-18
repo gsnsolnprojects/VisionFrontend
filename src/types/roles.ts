@@ -1,6 +1,7 @@
 export type UserRole =
   | "platform_admin"
   | "workspace_admin"
+  | "user"
   | "ml_engineer"
   | "operator"
   | "viewer";

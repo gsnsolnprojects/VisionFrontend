@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { createCompany, findCompanyByName } from "@/lib/api/account";
+import { Link } from "react-router-dom";
 
 /**
  * First step after signing up: just the organisation's name. Names must be unique (the database
@@ -75,7 +76,10 @@ export const OrganisationNameDialog: React.FC<{
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </span>
           <DialogTitle className="text-xl">Name your organisation</DialogTitle>
-          <DialogDescription>Your plan and projects belong to your organisation. You can invite your team later.</DialogDescription>
+          <DialogDescription>
+            Your plan and projects belong to your organisation. You can invite your team later. Joining a class instead?{" "}
+            <Link to="/join" className="font-semibold text-foreground underline-offset-4 hover:underline">Enter your class code</Link>
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={save} className="space-y-4">
           <div className="space-y-1.5">

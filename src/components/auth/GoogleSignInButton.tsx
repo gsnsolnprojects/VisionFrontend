@@ -3,10 +3,11 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth/authClient";
 import { cn } from "@/lib/utils";
+import { afterSignInPath } from "@/lib/classCode";
 
 /**
  * "Continue with Google" for the sign-in and sign-up pages. Google sends the person back to
- * /dashboard signed in; first-time users then complete their profile and create or join a
+ * /dashboard (or the class they are joining) signed in; first-time users then complete their profile and create or join a
  * company like any new sign-up. Our API handles the Google round trip (/api/auth/google).
  */
 export const GoogleSignInButton: React.FC<{ onError: (message: string) => void; className?: string }> = ({ onError, className }) => {
@@ -24,7 +25,7 @@ export const GoogleSignInButton: React.FC<{ onError: (message: string) => void; 
     setRedirecting(true);
     const { error } = await auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: "/dashboard" },
+      options: { redirectTo: afterSignInPath() },
     });
     if (error) {
       setRedirecting(false);

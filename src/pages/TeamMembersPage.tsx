@@ -7,6 +7,7 @@ import { LoadingState } from "@/components/pages/LoadingState";
 import { CompanyMembers } from "@/components/CompanyMembers";
 import { Users } from "lucide-react";
 import { fadeInUpVariants } from "@/utils/animations";
+import { ClassCodeCard } from "@/components/team/ClassCodeCard";
 
 export const TeamMembersPage: React.FC = () => {
   const { sessionReady, user, profile, isAdmin, loading, hasPermission } = useProfile();
@@ -52,6 +53,11 @@ export const TeamMembersPage: React.FC = () => {
         description="View and manage members of your workspace"
       />
       <motion.div variants={fadeInUpVariants} initial="hidden" animate="visible">
+        {(profile.companies?.name ?? "").trim().toLowerCase() !== "gsn" && (
+          <div className="mb-6">
+            <ClassCodeCard companyId={profile.company_id} />
+          </div>
+        )}
         <CompanyMembers
           companyId={profile.company_id}
           company={profile.companies}

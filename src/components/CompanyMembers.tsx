@@ -1,4 +1,5 @@
 // src/components/CompanyMembers.tsx
+import { getRoleDisplayName as roleLabel, normalizeRole } from "@/lib/utils/roleUtils";
 import { useEffect, useState, useRef } from "react";
 import { auth } from "@/lib/auth/authClient";
 import { getLatestInvite, listMembers } from "@/lib/api/account";
@@ -212,44 +213,14 @@ export const CompanyMembers: React.FC<CompanyMembersProps> = ({
 
   // Map database role to display name
   const getRoleDisplayName = (role: string | undefined | null, memberEmail?: string): string => {
-    if (!role) {
-      // Fallback to email-based check (backward compatibility)
-      if (company && memberEmail === company.admin_email) {
-        return "Workspace Admin";
-      }
-      return "Viewer";
-    }
-
-    const roleMap: Record<string, string> = {
-      platform_admin: "Platform Admin",
-      workspace_admin: "Workspace Admin",
-      ml_engineer: "ML Engineer",
-      operator: "Operator",
-      viewer: "Viewer",
-      // Legacy roles (for backward compatibility)
-      admin: "Workspace Admin",
-      member: "Viewer",
-    };
-
-    return roleMap[role] || role;
+    if (!role && company && memberEmail === company.admin_email) return "Admin";
+    return roleLabel(role);
   };
 
   // Get current user's role as UserRole type (for API calls)
   const getMemberRoleValue = (member: MemberProfile): UserRole => {
-    if (!member.role) {
-      // Fallback to email-based check
-      if (company && member.email === company.admin_email) {
-        return "workspace_admin";
-      }
-      return "viewer";
-    }
-
-    // Map legacy roles to new roles
-    if (member.role === "admin") return "workspace_admin";
-    if (member.role === "member") return "viewer";
-
-    // Return as-is if it's already one of the 5 roles
-    return member.role as UserRole;
+    if (!member.role && company && member.email === company.admin_email) return "workspace_admin";
+    return normalizeRole(member.role) ?? "user";
   };
 
   // Check if current user can assign roles
@@ -487,12 +458,8 @@ export const CompanyMembers: React.FC<CompanyMembersProps> = ({
                             </SelectTrigger>
                             <SelectContent>
                               {/* platform_admin is never offered: there is exactly one superadmin (GSN), set in the database */}
-                              <SelectItem value="workspace_admin">
-                                Workspace Admin
-                              </SelectItem>
-                              <SelectItem value="ml_engineer">ML Engineer</SelectItem>
-                              <SelectItem value="operator">Operator</SelectItem>
-                              <SelectItem value="viewer">Viewer</SelectItem>
+                              <SelectItem value="workspace_admin">Admin</SelectItem>
+                              <SelectItem value="user">User</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>

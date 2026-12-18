@@ -915,7 +915,11 @@ const Dashboard = () => {
       await importSampleDataset(sample.id, projectName);
     };
 
-    const existing = projects.find((p) => String(p.name).trim().toLowerCase() === mission.title.toLowerCase());
+    // In a class the name can have a number added ("PCB Inspection-2"); the description stays the same
+    const description = `${industryName} · ${mission.title}`;
+    const existing =
+      projects.find((p) => String(p.name).trim().toLowerCase() === mission.title.toLowerCase()) ??
+      projects.find((p) => p.description === description && String(p.name).toLowerCase().startsWith(`${mission.title.toLowerCase()}-`));
     if (existing) {
       if (mode === "try") {
         setLoading(true);
@@ -936,7 +940,7 @@ const Dashboard = () => {
     try {
       const project = await createProject({
         name: mission.title,
-        description: `${industryName} · ${mission.title}`,
+        description,
         project_type: "generic",
       });
       if (!project) throw new Error("Failed to create project");
@@ -1113,6 +1117,14 @@ const Dashboard = () => {
             onClick: () => setShowCompanyChoiceDialog(true),
           }}
         />
+      )}
+      {activeView === "overview" && !profile?.company_id && (
+        <p className="mt-3 text-center text-sm text-muted-foreground">
+          Joining a class?{" "}
+          <button type="button" onClick={() => navigate("/join")} className="font-semibold text-foreground underline-offset-4 hover:underline">
+            Enter your class code
+          </button>
+        </p>
       )}
 
       {/* Dashboard Overview - shown when user has a company */}
