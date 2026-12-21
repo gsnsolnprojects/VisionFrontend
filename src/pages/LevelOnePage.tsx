@@ -256,7 +256,7 @@ const DatasetStep: React.FC<{
           <h2 id="dataset-heading" className="text-xl font-semibold text-foreground">
             See the data
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">{files.length} real inspection photos.</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{files.length} inspection photos.</p>
         </div>
         <Button variant="outline" size="sm" className="gap-1.5" onClick={onShowGuide}>
           <HelpCircle className="h-4 w-4" aria-hidden="true" /> Show guide

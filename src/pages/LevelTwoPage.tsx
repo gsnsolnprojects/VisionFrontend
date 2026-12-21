@@ -16,11 +16,11 @@ import { BILLING_ROUTE, usePlanAccess } from "@/contexts/plan-access-context";
 import { useToast } from "@/hooks/use-toast";
 import { useProfile } from "@/hooks/useProfile";
 import { createProject, listProjects } from "@/lib/api/account";
-import { apiRequest } from "@/lib/api/config";
 import { deleteProject } from "@/lib/api/dashboard";
 import { uploadUnlabelledDataset } from "@/lib/api/datasets";
 import { getLevels, startLevel } from "@/lib/api/levels";
-import { getSamples, type SampleDataset } from "@/lib/api/samples";
+import { getSamples, labelSampleYourself, type SampleDataset } from "@/lib/api/samples";
+import { PhotoCountSelect, photoCountsFor } from "@/components/samples/PhotoCountSelect";
 
 /**
  * Level 2's first screen (/level-2): the student names their project and adds their photos. The
@@ -52,6 +52,7 @@ const LevelTwoPage: React.FC = () => {
   const [typedName, setTypedName] = useState("");
   const [samples, setSamples] = useState<SampleDataset[]>([]);
   const [sampleId, setSampleId] = useState("");
+  const [pickedCount, setPickedCount] = useState<number | null>(null);
 
   useEffect(() => {
     if (!profile?.company_id) return;
@@ -133,6 +134,11 @@ const LevelTwoPage: React.FC = () => {
     navigate(`/dataset/${created.id}`, { replace: true });
   };
 
+  // The count carries over to another sample when that one has enough photos; the fewest otherwise
+  const available = samples.find((s) => s.id === sampleId)?.photosToLabel ?? 0;
+  const counts = photoCountsFor(available);
+  const photoCount = pickedCount && counts.includes(pickedCount) ? pickedCount : counts[0] ?? null;
+
   const uploadPhotos = (images: File[]) =>
     startProject("upload", async (project) => {
       await uploadUnlabelledDataset(companyName, project, "my-images", images);
@@ -141,12 +147,8 @@ const LevelTwoPage: React.FC = () => {
 
   const labelGsnPhotos = () =>
     startProject("sample", async (project) => {
-      await apiRequest(`/samples/datasets/${encodeURIComponent(sampleId)}/label-yourself`, {
-        method: "POST",
-        body: JSON.stringify({ project }),
-        maxRetries: 1,
-      });
-      toast({ title: "GSN's photos added", description: "They're being prepared. Then label them." });
+      const { images } = await labelSampleYourself(sampleId, project, photoCount);
+      toast({ title: "GSN's photos added", description: `${images} photos are being prepared. Then label them.` });
     });
 
   return (
@@ -259,7 +261,8 @@ const LevelTwoPage: React.FC = () => {
             <div data-tour="l2-gsn" className="rounded-xl border bg-secondary/30 p-4">
               <p className="text-sm font-medium text-foreground">No photos of your own?</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Use GSN&apos;s photos and label them yourself. This counts as your project too.
+                Use GSN&apos;s photos and label them yourself. This counts as your project too. Start with a few: after
+                labelling, you can turn them into up to 500 training photos.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <select
@@ -275,11 +278,17 @@ const LevelTwoPage: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                {photoCount && <PhotoCountSelect available={available} value={photoCount} onChange={setPickedCount} disabled={!!busy} />}
                 <Button variant="outline" size="sm" className="gap-1.5" disabled={!!busy || !!problem || !sampleId} onClick={() => void labelGsnPhotos()}>
                   {busy === "sample" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" />}
                   Label GSN&apos;s photos
                 </Button>
               </div>
+              {counts.length > 1 && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Each type of part is shared out as evenly as possible, and your labelled photos are split into training, validation and test.
+                </p>
+              )}
             </div>
           )}
         </section>

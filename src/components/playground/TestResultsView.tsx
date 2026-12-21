@@ -46,6 +46,8 @@ const RED = "#ef4444";
 const FOUND_OVERLAP = 0.5;
 
 const nice = (name: string) => name.replace(/_/g, " ");
+/** A label for a good part ("good_nail"): found and missed boxes are then not all defects */
+const isGoodPart = (name: string) => /^good( |$)/i.test(nice(name));
 const kindKey = (name: string) => name.trim().toLowerCase().replace(/[\s_-]+/g, " ");
 
 function overlap(a: NamedBox, b: NamedBox) {
@@ -319,14 +321,16 @@ function summarise(compared: (Compared | null)[]) {
   let missed = 0;
   let extra = 0;
   let photos = 0;
+  let goodParts = false;
   for (const c of compared) {
     if (!c) continue;
     photos += 1;
     found += c.found.length;
     missed += c.missed.length;
     extra += c.extra.length;
+    goodParts ||= [...c.found.map((f) => f.truth), ...c.missed].some((b) => isGoodPart(b.name));
   }
-  return { found, missed, extra, total: found + missed, photos };
+  return { found, missed, extra, total: found + missed, photos, goodParts };
 }
 
 const verdictOf = (c: Compared | null): Verdict => (!c ? "unknown" : c.missed.length ? "missed" : c.extra.length ? "extra" : "perfect");
@@ -340,11 +344,11 @@ const Summary: React.FC<{ totals: ReturnType<typeof summarise> }> = ({ totals })
       Icon: Check,
       color: GREEN,
       big: `${totals.found} of ${totals.total}`,
-      title: "defects found",
-      text: `${pct}% of the real defects`,
+      title: totals.goodParts ? "parts found" : "defects found",
+      text: totals.goodParts ? `${pct}% found and named right` : `${pct}% of the real defects`,
     },
-    { Icon: X, color: RED, big: String(totals.missed), title: "missed", text: "A bad part would slip through" },
-    { Icon: AlertTriangle, color: AMBER, big: String(totals.extra), title: "extra boxes", text: "A good part would be thrown away" },
+    { Icon: X, color: RED, big: String(totals.missed), title: "missed", text: totals.goodParts ? "Not found, or given the wrong name" : "A bad part would slip through" },
+    { Icon: AlertTriangle, color: AMBER, big: String(totals.extra), title: "extra boxes", text: totals.goodParts ? "A wrong name, or nothing there" : "A good part would be thrown away" },
   ];
   return (
     <div data-tour="result-summary" className="mt-4 grid gap-3 sm:grid-cols-3">

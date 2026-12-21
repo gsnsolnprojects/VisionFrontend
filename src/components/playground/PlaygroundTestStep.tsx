@@ -53,7 +53,7 @@ const RESULTS_TOUR: TourStep[] = [
   {
     target: "result-summary",
     title: "How did the model do?",
-    text: "Found: real defects it spotted. Missed: real defects it didn't see, so a bad part slips through (this lowers recall). Extra: boxes where nothing's wrong, so a good part gets thrown away (this lowers precision).",
+    text: "Found: boxes that match the right answer. Missed: right answers it didn't find, so a bad part can slip through (this lowers recall). Extra: boxes that shouldn't be there, so a good part can get thrown away (this lowers precision).",
   },
   {
     target: "result-first",

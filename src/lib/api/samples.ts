@@ -10,6 +10,7 @@ export const INDUSTRY_COVERS: Record<string, string> = {
   Automotive: "/industry/automobile.png",
   Electronics: "/industry/pcb.png",
   "Marine & Corrosion": "/industry/port.png",
+  "Steel & Metal": "/industry/steel.jpg",
   General: "/industry/consumer.png",
 };
 
@@ -27,6 +28,8 @@ export interface SampleDataset {
   project: string;
   version: string;
   totalImages: number;
+  /** Its own photos without copies: what a student can label themselves */
+  photosToLabel?: number;
   trainCount: number;
   valCount: number;
   testCount: number;
@@ -53,6 +56,13 @@ export const importSampleDataset = (datasetId: string, project: string) =>
   apiRequest<{ success: boolean; datasetId: string; version: string; images: number }>(
     `/samples/datasets/${encodeURIComponent(datasetId)}/import`,
     { method: "POST", body: JSON.stringify({ project }), maxRetries: 1 }
+  );
+
+/** A GSN sample's photos without GSN's labels, in the student's project; `count` of them, or all */
+export const labelSampleYourself = (datasetId: string, project: string, count: number | null) =>
+  apiRequest<{ success: boolean; datasetId: string; version: string; images: number }>(
+    `/samples/datasets/${encodeURIComponent(datasetId)}/label-yourself`,
+    { method: "POST", body: JSON.stringify(count ? { project, count } : { project }), maxRetries: 1 }
   );
 
 export const importSampleModel = (modelId: string, project: string) =>

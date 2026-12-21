@@ -238,6 +238,28 @@ const Textiles = () => {
   );
 };
 
+/** A nail standing on its point, its shaft at x */
+const nailBody = (x: number, top: number) => `M${x - 6} ${top}V206L${x} 222L${x + 6} 206V${top}`;
+
+const Steel = () => (
+  <g transform="translate(0 24)">
+    <g fill={FILL} stroke={PART} strokeWidth="4" strokeLinejoin="round">
+      {[90, 170, 330, 410].map((x) => (
+        <g key={x}>
+          <path d={nailBody(x, 60)} />
+          <rect x={x - 20} y={50} width={40} height={10} rx={4} />
+          <path d={`M${x - 6} 72h12M${x - 6} 80h12`} stroke={DETAIL} strokeWidth="1.5" />
+        </g>
+      ))}
+      <path d={nailBody(250, 96)} />
+    </g>
+    {/* middle nail: the head end hammered flat */}
+    <path d="M244 98C236 88 235 66 240 54L261 50C266 66 264 88 256 98Z" fill={FILL} stroke={LIME} strokeWidth="2.5" strokeLinejoin="round" />
+    <path d="M247 88C243 78 244 68 247 60" fill="none" stroke={DETAIL} strokeWidth="1.5" />
+    <Callout x={226} y={70} w={48} h={34} />
+  </g>
+);
+
 const ART: { label: string; Drawing: React.FC }[] = [
   { label: "Automotive nuts, one with a surface scratch highlighted", Drawing: Automotive },
   { label: "Circuit board with one missing component highlighted", Drawing: Electronics },
@@ -245,6 +267,7 @@ const ART: { label: string; Drawing: React.FC }[] = [
   { label: "Row of bottles, one with a crooked label highlighted", Drawing: Food },
   { label: "Moulded plastic parts, one with a chipped corner highlighted", Drawing: Plastics },
   { label: "Woven fabric with a pulled thread and a hole highlighted", Drawing: Textiles },
+  { label: "Row of nails, one with a flattened head highlighted", Drawing: Steel },
 ];
 
 export const IndustryArt: React.FC<{ index: number; highlight?: Highlight }> = ({ index, highlight = "roi" }) => {

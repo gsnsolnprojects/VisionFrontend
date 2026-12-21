@@ -7,10 +7,10 @@ import {
   Clock,
   Cpu,
   CupSoda,
+  Hammer,
   Hexagon,
   Lock,
   Pill,
-  Plug,
   Shirt,
   Sparkles,
   type LucideIcon,
@@ -93,19 +93,18 @@ const INDUSTRIES: Industry[] = [
     own: { example: "a crooked label or a dented can" },
   },
   {
-    // id kept as "automotive" so browsers that remembered this card still pick it
-    id: "automotive",
-    name: "Electrical Components",
-    tagline: "Terminals, connectors and switchgear.",
-    Icon: Plug,
-    art: 0,
+    id: "steel",
+    name: "Steel & Metal Parts",
+    tagline: "Nails, screws and other everyday metal parts.",
+    Icon: Hammer,
+    art: 6,
     guided: {
-      title: "Terminal Block Inspection",
-      sample: "Terminals",
-      finds: "missing screws, missing bars and blackened parts",
-      photoNoun: "terminal",
+      title: "Nail Inspection",
+      sample: "Nails",
+      finds: "nails with a bad head or no head",
+      photoNoun: "nail",
     },
-    own: { example: "a missing screw or a cracked housing" },
+    own: { example: "a bent nail or a damaged screw head" },
   },
   {
     id: "pharma",
@@ -508,7 +507,7 @@ const Challenges: React.FC<{
         >
           {guided && sample ? (
             <>
-              Learn how AI inspection works on {sample.totalImages} real {guided.photoNoun} photos that GSN has already
+              Learn how AI inspection works on {sample.totalImages} {guided.photoNoun} photos that GSN has already
               labelled.
               <LevelSteps
                 steps={[

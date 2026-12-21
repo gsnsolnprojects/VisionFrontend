@@ -43,6 +43,7 @@ import { PhotoDropZone } from "@/components/playground/PhotoDropZone";
 import { photoRulesFrom } from "@/lib/imageRules";
 import { StepGuide } from "@/components/playground/StepGuide";
 import { getSamples } from "@/lib/api/samples";
+import { PhotoCountSelect, photoCountsFor } from "@/components/samples/PhotoCountSelect";
 import { useBreadcrumbs } from "@/components/app-shell/breadcrumb-context";
 import { DeleteProjectModal } from "@/components/dashboard/DeleteProjectModal";
 
@@ -156,6 +157,9 @@ export const PlaygroundProjectPage: React.FC = () => {
   const [hasModel, setHasModel] = useState(false);
   const [hasPrediction, setHasPrediction] = useState(false);
   const [sampleProject, setSampleProject] = useState<string | null>(null);
+  /** Photos of that sample the student can label themselves, and how many they chose */
+  const [photosToLabel, setPhotosToLabel] = useState(0);
+  const [labelCount, setLabelCount] = useState<number | null>(null);
   /** This project's Level 2, if it has one */
   const [level, setLevel] = useState<LevelProgress | null>(null);
   /** Steps done on this visit that the last read of the level may not show yet */
@@ -175,9 +179,15 @@ export const PlaygroundProjectPage: React.FC = () => {
   // Which GSN sample this dataset links to (Test offers that sample's ready-made model)
   useEffect(() => {
     setSampleProject(null);
+    setPhotosToLabel(0);
     if (!dataset?.linkedFrom) return;
     getSamples()
-      .then(({ datasets }) => setSampleProject(datasets.find((d) => d.id === dataset.linkedFrom)?.project ?? null))
+      .then(({ datasets }) => {
+        const sample = datasets.find((d) => d.id === dataset.linkedFrom);
+        setSampleProject(sample?.project ?? null);
+        setPhotosToLabel(sample?.photosToLabel ?? 0);
+        setLabelCount(photoCountsFor(sample?.photosToLabel ?? 0)[0] ?? null);
+      })
       .catch(() => undefined);
   }, [dataset?.linkedFrom]);
 
@@ -562,7 +572,7 @@ export const PlaygroundProjectPage: React.FC = () => {
       const res = await fetch(apiUrl(`/samples/datasets/${encodeURIComponent(dataset.linkedFrom)}/label-yourself`), {
         method: "POST",
         headers: { ...(await getAuthHeaders()), "Content-Type": "application/json" },
-        body: JSON.stringify({ project: project.name }),
+        body: JSON.stringify(labelCount ? { project: project.name, count: labelCount } : { project: project.name }),
       });
       const json = await res.json().catch(() => ({}));
       // Already labelling it: open that one
@@ -957,10 +967,13 @@ export const PlaygroundProjectPage: React.FC = () => {
               <>
                 {" "}
                 To train your own model, label these photos yourself.
-                <Button size="sm" className="mt-3 flex gap-1.5" disabled={labelling} onClick={() => void labelSampleYourself()}>
-                  {labelling ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" />}
-                  Label this sample myself
-                </Button>
+                <span className="mt-3 flex flex-wrap items-center gap-2">
+                  {labelCount && <PhotoCountSelect available={photosToLabel} value={labelCount} onChange={setLabelCount} disabled={labelling} />}
+                  <Button size="sm" className="gap-1.5" disabled={labelling} onClick={() => void labelSampleYourself()}>
+                    {labelling ? <Loader2 className="h-4 w-4 animate-spin" /> : <PenLine className="h-4 w-4" />}
+                    Label this sample myself
+                  </Button>
+                </span>
               </>
             )}
           </p>
