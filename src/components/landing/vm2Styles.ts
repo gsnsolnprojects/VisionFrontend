@@ -218,6 +218,14 @@ export const VM2_CSS = `
 .vm2 .post-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .vm2 .post-faq { margin-top: 48px; }
 .vm2 .post-faq h2 { margin-bottom: 6px; }
+.vm2 .post-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.vm2 .post-share { margin-top: 44px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-weight: 600; }
+.vm2 .share { position: relative; }
+.vm2 .share-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 17px; border: 1px solid var(--ink); border-radius: 3px; background: transparent; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+.vm2 .share-btn:hover, .vm2 .share-btn[aria-expanded="true"] { background: var(--yellow); }
+.vm2 .share-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: 190px; padding: 6px; background: white; border: 1px solid var(--line); border-radius: 6px; box-shadow: rgba(0, 0, 0, 0.14) 0 10px 28px; }
+.vm2 .share-menu a, .vm2 .share-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+.vm2 .share-menu a:hover, .vm2 .share-menu button:hover { background: var(--paper); }
 .vm2 .post-cta { margin: 50px 0 10px; background: rgb(23, 31, 27); color: var(--paper); border-radius: 6px; padding: 34px; }
 .vm2 .post-cta h3 { margin: 0 0 8px; font-size: 26px; }
 .vm2 .post-cta p { color: rgb(165, 176, 165); margin: 0 0 22px; }
@@ -233,6 +241,7 @@ export const VM2_CSS = `
   .vm2 .post-body .post-flow { grid-template-columns: 1fr; }
   .vm2 .post-body .post-flow li:not(:last-child)::after { display: block; content: "↓"; right: 50%; top: auto; bottom: -29px; transform: translateX(50%); }
   .vm2 .post-cta { padding: 26px; }
+  .vm2 .share-menu { right: auto; left: 0; }
 }
 /* ---------- WhatsApp button (bottom right) ---------- */
 .vm2 .whatsapp-fab { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: 58px; height: 58px; border-radius: 50%; background: #25d366; color: white; display: grid; place-items: center; box-shadow: rgba(0, 0, 0, 0.22) 0 8px 24px; transition: transform 0.2s, box-shadow 0.2s; }

@@ -4,6 +4,7 @@ import type { BlogAudience, BlogBlock } from "@/content/blog/types";
 import { BLOG_POSTS, BLOG_REDIRECTS, audienceLabel, getBlogPost } from "@/content/blog/posts";
 import { PostCover } from "@/components/blog/BlogCover";
 import { BlogGrid, formatBlogDate } from "@/components/blog/BlogCard";
+import { ShareButton } from "@/components/blog/ShareButton";
 import { PublicPageLayout, siteUrl, usePageMeta } from "@/components/blog/PublicPageLayout";
 
 /** Call to action at the end of a post, by reader */
@@ -187,9 +188,12 @@ const BlogPostPage = () => {
           <span>{audienceLabel(post.audience)}</span>
         </div>
         <h1>{post.title}</h1>
-        <span className="blog-meta">
-          For {audienceLabel(post.audience)} · {formatBlogDate(post.date)} · {post.readMinutes} min read
-        </span>
+        <div className="post-meta-row">
+          <span className="blog-meta">
+            For {audienceLabel(post.audience)} · {formatBlogDate(post.date)} · {post.readMinutes} min read
+          </span>
+          <ShareButton key={post.slug} slug={post.slug} title={post.title} />
+        </div>
         <PostCover post={post} className="post-cover" eager />
 
         <div className="post-body">
@@ -209,6 +213,11 @@ const BlogPostPage = () => {
             ))}
           </div>
         )}
+
+        <div className="post-share">
+          <span>Found this useful? Pass it on.</span>
+          <ShareButton key={post.slug} slug={post.slug} title={post.title} label="Share this blog" />
+        </div>
 
         <div className="post-cta">
           <h3>{cta.title}</h3>

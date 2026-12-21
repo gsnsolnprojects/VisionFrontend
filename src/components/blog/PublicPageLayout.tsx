@@ -18,24 +18,32 @@ interface PageMeta {
   image?: string;
 }
 
+/** The site's own title and tags, as in index.html. Blog pages are built with their own (see vite.config.ts),
+ *  so leaving one must put these back instead of whatever the page was loaded with. */
+const DEFAULT_TITLE = "Vision-M Studio";
+const DEFAULT_DESCRIPTION = "Vision-M Studio: label images, train AI models and run visual quality inspection.";
+const DEFAULT_META: Record<string, string> = {
+  description: DEFAULT_DESCRIPTION,
+  "og:title": DEFAULT_TITLE,
+  "og:description": DEFAULT_DESCRIPTION,
+  "og:type": "website",
+};
+
 const setMeta = (attr: "name" | "property", key: string, value: string) => {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
-  const created = !el;
   if (!el) {
     el = document.createElement("meta");
     el.setAttribute(attr, key);
     document.head.appendChild(el);
   }
-  const prev = el.content;
   el.content = value;
-  return () => (created ? el!.remove() : (el!.content = prev));
+  return () => (key in DEFAULT_META ? (el!.content = DEFAULT_META[key]) : el!.remove());
 };
 
 /** Sets the page title, description, social tags, canonical link and JSON-LD; restores them on leave */
 export const usePageMeta = ({ title, description, path, jsonLd, ogType = "website", image }: PageMeta) => {
   const json = jsonLd ? JSON.stringify(jsonLd) : "";
   useEffect(() => {
-    const prevTitle = document.title;
     document.title = title;
     const url = SITE + path;
     const undo = [
@@ -58,7 +66,7 @@ export const usePageMeta = ({ title, description, path, jsonLd, ogType = "websit
       document.head.appendChild(script);
     }
     return () => {
-      document.title = prevTitle;
+      document.title = DEFAULT_TITLE;
       undo.forEach((u) => u());
       canonical.remove();
       script?.remove();
