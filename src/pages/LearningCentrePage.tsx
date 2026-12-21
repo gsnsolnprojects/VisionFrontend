@@ -208,6 +208,21 @@ const LearningCentrePage: React.FC = () => {
         </div>
       </section>
 
+      {/* Introduction */}
+      <section aria-labelledby="introduction-heading" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-5">
+        <div className="min-w-0 flex-1 basis-72">
+          <h2 id="introduction-heading" className="font-semibold text-foreground">
+            Introduction: what can vision AI do?
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A few short screens to try: be the inspector, see where it&apos;s used, and meet the four types of AI model.
+          </p>
+        </div>
+        <Button variant="outline" className="gap-1.5" onClick={() => navigate("/introduction")}>
+          Open the Introduction <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </section>
+
       {/* Walkthrough */}
       <section aria-labelledby="walkthrough-heading">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Start here</p>

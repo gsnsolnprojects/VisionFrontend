@@ -33,4 +33,5 @@ export function useWorkspaceKind(): WorkspaceKind {
 export const isPreviewPath = (pathname: string, search: string) =>
   (pathname === "/dashboard" && !new URLSearchParams(search).get("view")) ||
   pathname === "/learn" ||
+  pathname === "/introduction" ||
   pathname.startsWith("/dashboard/settings");

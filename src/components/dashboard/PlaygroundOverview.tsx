@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { fadeInUpVariants, staggerContainerVariants } from "@/utils/animations";
 import { usePlanAccess, BILLING_ROUTE } from "@/contexts/plan-access-context";
@@ -25,7 +25,8 @@ interface PlaygroundOverviewProps {
 
 /**
  * Overview for Playground workspaces: a welcome for someone new, or where a returning student is
- * (with the card for a level just finished), their journey and badges, then pick an industry and a
+ * (with the card for a level just finished), their journey and badges (badges come lower down until
+ * the first step is done), then pick an industry and a
  * challenge, a quick spot-the-defect warm-up, and the workspace's allowance. Other plans keep the
  * regular DashboardOverview.
  * With `preview` (no plan yet) it is informative: the challenges can be browsed but not started,
@@ -33,6 +34,7 @@ interface PlaygroundOverviewProps {
  */
 export const PlaygroundOverview: React.FC<PlaygroundOverviewProps> = ({ projects, projectsLoaded = false, onCreateProject, onStartMission, preview = false }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const planAccess = usePlanAccess();
   const [progress, setProgress] = useState<LearningProgress | null>(null);
   const [levels, setLevels] = useState<LevelProgress[] | null>(null);
@@ -51,6 +53,15 @@ export const PlaygroundOverview: React.FC<PlaygroundOverviewProps> = ({ projects
   useEffect(() => {
     if (!preview) void load();
   }, [load, preview]);
+
+  // From the Introduction's "Pick another industry": straight to the industries, once the page has its final height
+  const toIndustries = !!(location.state as { pickIndustry?: boolean } | null)?.pickIndustry;
+  const ready = preview || (!!levels && projectsLoaded);
+  useEffect(() => {
+    if (!toIndustries || !ready) return;
+    document.getElementById("pick-industry")?.scrollIntoView({ block: "start" });
+    navigate("/dashboard", { replace: true });
+  }, [toIndustries, ready, navigate]);
 
   const choosePlan = () => navigate(BILLING_ROUTE);
 
@@ -83,7 +94,7 @@ export const PlaygroundOverview: React.FC<PlaygroundOverviewProps> = ({ projects
             <h2 className="mb-3 text-sm font-semibold text-foreground">Your journey</h2>
             <JourneyMap levels={liveLevels} />
           </div>
-          <BadgeShelf />
+          {!isNew && <BadgeShelf />}
         </motion.section>
       )}
 
@@ -102,6 +113,12 @@ export const PlaygroundOverview: React.FC<PlaygroundOverviewProps> = ({ projects
       />
 
       <SpotTheIssueQuiz />
+
+      {isNew && (
+        <motion.section variants={fadeInUpVariants} aria-label="Your badges" className="rounded-2xl border bg-card p-5 md:p-6">
+          <BadgeShelf />
+        </motion.section>
+      )}
 
       {preview ? (
         <PlaygroundIncluded

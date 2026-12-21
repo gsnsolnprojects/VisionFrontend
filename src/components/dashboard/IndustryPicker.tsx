@@ -158,6 +158,9 @@ export const guidedMissionForSample = (sampleProject: string): { industryName: s
     : null;
 };
 
+/** The GSN sample of the industry we suggest starting Level 1 with */
+export const RECOMMENDED_SAMPLE = INDUSTRIES.find((i) => i.recommended)?.guided?.sample ?? null;
+
 const storageKey = (userId?: string) => `visionm_playground_industry_${userId ?? "anon"}`;
 
 const readIndustry = (userId?: string): string | null => {

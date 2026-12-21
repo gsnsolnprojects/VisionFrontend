@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BarChart3,
   Check,
+  Eye,
   FileText,
   FlaskConical,
   GraduationCap,
@@ -19,6 +20,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { apiRequest } from "@/lib/api/config";
 import { getBadges, onProgressSaved, type EarnedBadge } from "@/lib/api/badges";
 import type { LevelProgress } from "@/lib/api/levels";
+import { isIntroDone } from "@/components/introduction/introProgress";
 import { IndustryArt } from "@/components/landing/IndustryArt";
 import { BADGES, BadgeMedal, badgeInfo } from "@/components/playground/badges";
 import { fadeInUpVariants, staggerContainerVariants } from "@/utils/animations";
@@ -40,75 +42,108 @@ const LEARN: { Icon: LucideIcon; title: string; text: string }[] = [
   { Icon: FileText, title: "Report", text: "Share the results the way a factory team does." },
 ];
 
-/** For someone who hasn't started anything yet. Before a plan, the button leads to choosing one. */
-export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onChoosePlan }) => (
-  <motion.section
-    variants={fadeInUpVariants}
-    aria-labelledby="welcome-heading"
-    className="overflow-hidden rounded-2xl bg-pg-ink text-pg-text"
-  >
-    <div className="grid items-center gap-8 p-6 md:p-10 lg:grid-cols-[1.1fr_1fr]">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">You&apos;re in Vision-M Playground</p>
-        <h2 id="welcome-heading" className="mt-4 text-3xl font-bold leading-[1.05] tracking-tight sm:text-4xl md:text-5xl">
-          Learn how factories use AI to catch defects,{" "}
-          <span className="text-pg-accent">by building it yourself.</span>
-        </h2>
-        <p className="mt-5 max-w-md text-sm leading-relaxed text-pg-muted md:text-base">
-          No coding needed. By the end, you&apos;ll have built and tested your own AI inspection model.
-        </p>
-        <Button className="mt-7 gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90" onClick={onChoosePlan ?? goToLevels}>
-          {onChoosePlan ? "Choose Playground" : "Start Level 1"}
-          {onChoosePlan ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : <ArrowDown className="h-4 w-4" aria-hidden="true" />}
-        </Button>
+/**
+ * For someone who hasn't started anything yet: the Introduction first, then Level 1. Before a plan,
+ * the main button leads to choosing one; the Introduction can be taken already.
+ */
+export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onChoosePlan }) => {
+  const navigate = useNavigate();
+  const { user } = useProfile();
+  const introDone = isIntroDone(user?.id);
+  const openIntro = () => navigate("/introduction");
+  const main = onChoosePlan
+    ? { label: "Choose Playground", onClick: onChoosePlan, Icon: ArrowRight }
+    : introDone
+      ? { label: "Start Level 1", onClick: goToLevels, Icon: ArrowDown }
+      : { label: "Start here: Introduction", onClick: openIntro, Icon: ArrowRight };
+  const other =
+    onChoosePlan || introDone
+      ? { label: introDone ? "See the Introduction again" : "Try the Introduction first", onClick: openIntro }
+      : { label: "Skip to Level 1", onClick: goToLevels };
+  return (
+    <motion.section
+      variants={fadeInUpVariants}
+      aria-labelledby="welcome-heading"
+      className="overflow-hidden rounded-2xl bg-pg-ink text-pg-text"
+    >
+      <div className="grid items-center gap-8 p-6 md:p-10 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">You&apos;re in Vision-M Playground</p>
+          <h2 id="welcome-heading" className="mt-4 text-3xl font-bold leading-[1.05] tracking-tight sm:text-4xl md:text-5xl">
+            Learn how factories use AI to catch defects,{" "}
+            <span className="text-pg-accent">by building it yourself.</span>
+          </h2>
+          <p className="mt-5 max-w-md text-sm leading-relaxed text-pg-muted md:text-base">
+            No coding needed. By the end, you&apos;ll have built and tested your own AI inspection model.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Button className="gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90" onClick={main.onClick}>
+              {main.label}
+              <main.Icon className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <button
+              type="button"
+              onClick={other.onClick}
+              className="rounded text-sm font-medium text-pg-muted underline-offset-4 hover:text-pg-text hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-pg-accent"
+            >
+              {other.label}
+            </button>
+          </div>
+        </div>
+        <div className="relative hidden overflow-hidden rounded-xl border border-pg-line p-2 sm:block">
+          <IndustryArt index={1} highlight="labelled" />
+          {/* Scanner line sweeping over the picture, like an inspection camera */}
+          <div aria-hidden className="scan-line pointer-events-none absolute inset-x-2" />
+        </div>
       </div>
-      <div className="relative hidden overflow-hidden rounded-xl border border-pg-line p-2 sm:block">
-        <IndustryArt index={1} highlight="labelled" />
-        {/* Scanner line sweeping over the picture, like an inspection camera */}
-        <div aria-hidden className="scan-line pointer-events-none absolute inset-x-2" />
+      <div className="border-t border-pg-line p-6 md:px-10 md:py-8">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">What you&apos;ll learn</h3>
+        <motion.ul
+          className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          variants={staggerContainerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {LEARN.map(({ Icon, title, text }) => (
+            <motion.li
+              key={title}
+              variants={fadeInUpVariants}
+              whileHover={{ y: -4 }}
+              className="rounded-xl border border-pg-line p-4 transition-colors hover:border-pg-accent"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-pg-accent text-pg-ink">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="mt-3 text-sm font-semibold">{title}</p>
+              <p className="mt-1 text-sm text-pg-muted">{text}</p>
+            </motion.li>
+          ))}
+        </motion.ul>
       </div>
-    </div>
-    <div className="border-t border-pg-line p-6 md:px-10 md:py-8">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">What you&apos;ll learn</h3>
-      <motion.ul
-        className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        variants={staggerContainerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {LEARN.map(({ Icon, title, text }) => (
-          <motion.li
-            key={title}
-            variants={fadeInUpVariants}
-            whileHover={{ y: -4 }}
-            className="rounded-xl border border-pg-line p-4 transition-colors hover:border-pg-accent"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-pg-accent text-pg-ink">
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <p className="mt-3 text-sm font-semibold">{title}</p>
-            <p className="mt-1 text-sm text-pg-muted">{text}</p>
-          </motion.li>
-        ))}
-      </motion.ul>
-    </div>
-  </motion.section>
-);
+    </motion.section>
+  );
+};
 
 type StopState = "done" | "now" | "later";
 
-/** Level 1, Level 2, done: where the student is on the way */
+/** Introduction, Level 1, Level 2, done: where the student is on the way */
 export const JourneyMap: React.FC<{ levels: LevelProgress[] }> = ({ levels }) => {
+  const navigate = useNavigate();
+  const { user } = useProfile();
+  const introDone = isIntroDone(user?.id);
+  const started = levels.some((l) => l.completedSteps.length > 0);
   const oneDone = levels.some((l) => l.level === 1 && l.finishedAt);
   const twoDone = levels.some((l) => l.level === 2 && l.finishedAt);
   const twoStarted = levels.some((l) => l.level === 2 && l.completedSteps.length > 0);
-  const stops: { title: string; text: string; state: StopState }[] = [
-    { title: "Level 1", text: "Learn on a real sample", state: oneDone ? "done" : twoStarted && !twoDone ? "later" : "now" },
+  // The Introduction is the next stop only for someone who hasn't started a level without it
+  const stops: { title: string; text: string; state: StopState; onOpen?: () => void }[] = [
+    { title: "Introduction", text: "See what vision AI can do", state: introDone ? "done" : started ? "later" : "now", onOpen: () => navigate("/introduction") },
+    { title: "Level 1", text: "Learn on a real sample", state: oneDone ? "done" : (twoStarted && !twoDone) || (!introDone && !started) ? "later" : "now" },
     { title: "Level 2", text: "Build your own model", state: twoDone ? "done" : oneDone || twoStarted ? "now" : "later" },
     { title: "Done", text: "Your own AI inspection model, built and tested", state: oneDone && twoDone ? "now" : "later" },
   ];
   return (
-    <ol className="grid gap-3 sm:grid-cols-3" aria-label="Your journey">
+    <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Your journey">
       {stops.map((stop) => (
         <li
           key={stop.title}
@@ -126,11 +161,20 @@ export const JourneyMap: React.FC<{ levels: LevelProgress[] }> = ({ levels }) =>
               stop.state === "now" && "border-transparent bg-foreground text-background"
             )}
           >
-            {stop.state === "done" ? <Check className="h-4 w-4" aria-label="Done" /> : stop.title === "Done" ? <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> : stop.title.slice(-1)}
+            {stop.state === "done" ? <Check className="h-4 w-4" aria-label="Done" /> : stop.title === "Done" ? <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> : stop.onOpen ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : stop.title.slice(-1)}
           </span>
           <span>
             <span className="block text-sm font-semibold text-foreground">{stop.title}</span>
             <span className="block text-sm text-muted-foreground">{stop.text}</span>
+            {stop.onOpen && (
+              <button
+                type="button"
+                onClick={stop.onOpen}
+                className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                {stop.state === "done" ? "See it again" : "Open"} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
           </span>
         </li>
       ))}

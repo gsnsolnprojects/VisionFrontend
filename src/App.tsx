@@ -13,6 +13,7 @@ import LearningCentrePage from "@/pages/LearningCentrePage";
 import AchievementsPage from "@/pages/AchievementsPage";
 import PlaygroundReportsPage from "@/pages/PlaygroundReportsPage";
 import LabelPracticePage from "@/pages/LabelPracticePage";
+import IntroductionPage from "@/pages/IntroductionPage";
 import LevelOnePage from "@/pages/LevelOnePage";
 import LevelTwoPage from "@/pages/LevelTwoPage";
 import ProjectDatasetRoute from "@/pages/ProjectDatasetRoute";
@@ -70,6 +71,7 @@ const APP_PATHS = [
   "/account/preferences",
   "/admin",
   "/learn",
+  "/introduction",
   "/achievements",
   "/reports",
   "/practice/:sampleId",
@@ -179,6 +181,7 @@ const ProtectedRoutes = () => {
         {/* Superadmin panel (GSN platform admin only) */}
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/learn" element={<LearningCentrePage />} />
+        <Route path="/introduction" element={<IntroductionPage />} />
         <Route path="/achievements" element={<AchievementsPage />} />
         <Route path="/reports" element={<PlaygroundReportsPage />} />
         <Route path="/practice/:sampleId" element={<LabelPracticePage />} />
