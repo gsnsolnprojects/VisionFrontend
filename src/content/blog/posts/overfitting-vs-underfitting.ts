@@ -1,0 +1,120 @@
+import type { BlogPost } from "../types";
+
+const post: BlogPost = {
+  slug: "overfitting-vs-underfitting-explained",
+  title: "Overfitting vs Underfitting: Meaning, Examples and How to Fix Them",
+  description:
+    "Overfitting and underfitting in machine learning explained simply: what they mean, how to spot them in training graphs, a worked example and practical fixes.",
+  excerpt: "Why a model can score 99% in training and fail on new images, how to spot it early, and what to change.",
+  audience: "students",
+  date: "2026-12-24",
+  readMinutes: 6,
+  cover: "metrics",
+  image: "/blog/overfitting-underfitting.webp",
+  imageAlt: "Student looking at a graph where one line keeps falling and the other turns back up",
+  body: [
+    { type: "p", text: "Two students prepare for an exam. One memorises last year’s answers word for word. The other barely opens the book. Both do badly when the questions change, but for opposite reasons." },
+    { type: "p", text: "Machine learning models fail in the same two ways. Memorising is **overfitting**. Not learning enough is **underfitting**. Knowing which one you have tells you what to fix." },
+    { type: "h2", text: "Overfitting vs underfitting at a glance" },
+    {
+      type: "table",
+      head: ["", "Underfitting", "Good fit", "Overfitting"],
+      rows: [
+        ["**What happened**", "Learned too little", "Learned the real pattern", "Memorised the training images"],
+        ["**Training score**", "Low", "High", "Very high"],
+        ["**Validation score**", "Low", "High, close to training", "Clearly lower than training"],
+        ["**The student**", "Didn’t study", "Understood the subject", "Memorised old answers"],
+        ["**Also called**", "High bias", "Balanced", "High variance"],
+      ],
+    },
+    { type: "h2", text: "What is overfitting?" },
+    { type: "p", text: "**Overfitting** happens when a model learns the training images too closely, including details that don’t matter. It does very well on those images and poorly on new ones." },
+    { type: "p", text: "Imagine all your photos of defective parts were taken in the evening and all your good parts in the morning. The model may learn “darker picture means defective”. The training score looks excellent, but the model never learned what a scratch looks like." },
+    { type: "p", text: "**Common causes:** too few images, images that all look alike, training for too long, or a model that is too large for the amount of data." },
+    { type: "h2", text: "What is underfitting?" },
+    { type: "p", text: "**Underfitting** happens when a model hasn’t learned the pattern at all. It does badly even on the images it was trained on." },
+    { type: "p", text: "**Common causes:** too little training, a model that is too simple, wrong or inconsistent labels, or images so small or blurred that the defect can’t be seen." },
+    { type: "h2", text: "First, split your data" },
+    { type: "p", text: "You can’t spot overfitting using only the training images. You need images the model hasn’t learned from:" },
+    {
+      type: "list",
+      items: [
+        "**Training set:** the images the model learns from.",
+        "**Validation set:** used during training to check progress and choose settings.",
+        "**Test set:** kept aside until the end for one final, honest check.",
+      ],
+    },
+    { type: "callout", text: "Keep near-identical photos in the same set. If one photo of a part is in training and the next, almost the same, is in validation, the score looks better than it really is. This is called data leakage." },
+    { type: "h2", text: "How to spot it in the training graph" },
+    { type: "p", text: "Most tools draw a graph of **loss** during training. Loss measures how wrong the model is, so lower is better. One full pass through the training images is called an **epoch**. Here is an illustrative example:" },
+    {
+      type: "table",
+      head: ["Epoch", "Training loss", "Validation loss", "What is happening"],
+      rows: [
+        ["5", "1.80", "1.85", "Both high: still underfitting"],
+        ["20", "0.90", "0.98", "Both falling: learning well"],
+        ["40", "0.50", "0.66", "**Best point: lowest validation loss**"],
+        ["70", "0.25", "0.81", "Validation rising: overfitting begins"],
+        ["100", "0.10", "1.10", "Large gap: clearly overfitting"],
+      ],
+    },
+    { type: "p", text: "The training loss keeps falling to the end, so on its own it looks like good news. The validation loss tells the truth: the best model was at epoch 40." },
+    {
+      type: "list",
+      items: [
+        "**Both lines high and flat:** underfitting.",
+        "**Both lines low and close together:** a good fit.",
+        "**Training falls while validation rises:** overfitting.",
+      ],
+    },
+    { type: "h2", text: "How to fix overfitting" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "**Add more varied images.** This is usually the best fix. Change the lighting, position, batch and background. See [how many images you need](/blogs/how-many-images-to-train-defect-detection-model).",
+        "**Use data augmentation.** Flips, small rotations and brightness changes create useful variety. Our [augmentation guide](/blogs/data-augmentation-explained-defect-detection) shows which ones are safe.",
+        "**Stop at the right time.** Early stopping ends training when the validation score stops improving.",
+        "**Try a smaller model.** With little data, a [nano or small model](/blogs/ai-model-sizes-explained-which-one-to-train) may do better than a large one.",
+        "**Use transfer learning.** Start from a model that already knows general shapes and edges.",
+        "**Use regularisation.** Weight decay and dropout discourage the model from relying on a few details.",
+      ],
+    },
+    { type: "h2", text: "How to fix underfitting" },
+    {
+      type: "list",
+      ordered: true,
+      items: [
+        "**Check your labels.** Missing or wrong labels confuse the model from the start.",
+        "**Look at the images.** If you can’t see the defect, the model can’t either.",
+        "**Train for longer** if both losses are still falling.",
+        "**Use a larger model or larger image size** so it can capture finer detail.",
+        "**Reduce regularisation or heavy augmentation** if the images have become too difficult.",
+      ],
+    },
+    { type: "callout", text: "Change one thing at a time. If you change the data, the model and the settings together, you won’t know which one helped." },
+    { type: "h2", text: "What is the bias-variance tradeoff?" },
+    { type: "p", text: "These are the textbook names for the same idea. **Bias** is error from a model that is too simple, which leads to underfitting. **Variance** is error from a model that reacts too strongly to its particular training data, which leads to overfitting. Reducing one often increases the other, so you look for the point where the total error on new data is lowest." },
+    { type: "h2", text: "A quick way to diagnose your model" },
+    {
+      type: "flow",
+      steps: [
+        { title: "1. Check training", text: "Is the training score poor? Then you are underfitting." },
+        { title: "2. Check validation", text: "Training good but validation poor? Then you are overfitting." },
+        { title: "3. Check real images", text: "Both good but real results poor? Your dataset doesn’t match real conditions." },
+      ],
+    },
+    { type: "p", text: "The third case catches many people. The model isn’t overfitting in the usual sense; the real camera, light or product is simply different from the photos you used." },
+    { type: "h2", text: "See it for yourself" },
+    { type: "p", text: "The easiest way to understand this is to train a model and test it on new images. Vision-M Playground guides you through labelling, training and testing on real inspection images in your browser. Try it with a handful of labelled photos, then with more, and compare the results." },
+  ],
+  faqs: [
+    { q: "What is overfitting in simple words?", a: "The model memorises its training examples instead of learning the general pattern, so it does well on them and badly on new data." },
+    { q: "What is underfitting in simple words?", a: "The model hasn’t learned enough, so it does badly on both the training data and new data." },
+    { q: "How do I know if my model is overfitting?", a: "Compare training and validation results. If training keeps improving while validation stops or gets worse, the model is overfitting." },
+    { q: "Does more data always fix overfitting?", a: "It usually helps, but only if the new data adds variety. A hundred nearly identical photos add very little." },
+    { q: "How many epochs should I train for?", a: "There is no fixed number. Watch the validation score and keep the model from the point where it was best." },
+  ],
+};
+
+export default post;

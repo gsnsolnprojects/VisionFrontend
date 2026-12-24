@@ -23,8 +23,18 @@ import cameraAndLighting from "./camera-and-lighting-guide";
 import packagingInspection from "./packaging-inspection";
 import aoiPcb from "./aoi-pcb-inspection";
 import pharmaInspection from "./pharma-visual-inspection";
+import sevenQcTools from "./seven-qc-tools";
+import weldingDefects from "./welding-defects";
+import classificationDetectionSegmentation from "./classification-detection-segmentation";
+import overfittingVsUnderfitting from "./overfitting-vs-underfitting";
+import interviewQuestions from "./computer-vision-interview-questions";
 
 const ALL: BlogPost[] = [
+  sevenQcTools,
+  weldingDefects,
+  classificationDetectionSegmentation,
+  overfittingVsUnderfitting,
+  interviewQuestions,
   machineVisionSystem,
   automatedVisualInspection,
   visionSystemPrice,
