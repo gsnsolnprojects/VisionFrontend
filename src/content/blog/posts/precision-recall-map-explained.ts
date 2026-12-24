@@ -2,9 +2,9 @@ import type { BlogPost } from "../types";
 
 const post: BlogPost = {
   slug: "precision-recall-map-explained-simply",
-  title: "Precision, Recall, F1 and mAP Explained Simply (With Worked Examples)",
+  title: "Confusion Matrix, Precision, Recall, F1 and mAP Explained Simply",
   description:
-    "What precision, recall, F1 score, IoU, mAP50 and mAP50-95 really mean for object detection and defect detection, explained with simple worked examples and real numbers.",
+    "What the confusion matrix, precision, recall, F1 score, IoU, mAP50 and mAP50-95 really mean for object detection and defect detection, explained with simple worked examples and real numbers.",
   excerpt: "Model reports are full of scores. Here is what each one tells you about missed defects and false alarms, with worked examples.",
   audience: "professionals",
   date: "2026-11-25",

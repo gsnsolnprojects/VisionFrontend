@@ -2,9 +2,9 @@ import type { BlogPost } from "../types";
 
 const post: BlogPost = {
   slug: "how-image-labelling-works",
-  title: "How Image Labelling Works: A Complete Guide to Annotating Images for AI",
+  title: "Image Annotation Explained: How Image Labelling Works for AI",
   description:
-    "A beginner's guide to image labelling (annotation) for computer vision: label types, drawing good bounding boxes, label formats, quality checks and common mistakes.",
+    "A beginner's guide to image annotation (labelling) for computer vision: label types, drawing good bounding boxes, label formats, quality checks and common mistakes.",
   excerpt: "Your model can only be as good as your labels. What labelling is, the different label types, how to draw them well and how to check them.",
   audience: "students",
   date: "2026-11-25",
