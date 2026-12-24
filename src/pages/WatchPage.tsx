@@ -63,7 +63,7 @@ const VIDEOS: StationVideo[] = [
 ];
 
 const PHONE = "+91 77388 63939";
-const WHATSAPP = `https://wa.me/917738863939?text=${encodeURIComponent("Hi, I'd like a live demo of Vision-M Station.")}`;
+const WHATSAPP = `https://wa.me/917304611352?text=${encodeURIComponent("Hi, I'd like a live demo of Vision-M Station.")}`;
 
 const WATCH_CSS = `
 .vm2 .watch { max-width: 980px; margin: 0 auto; padding: 40px 24px 72px; }

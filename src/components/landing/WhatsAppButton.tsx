@@ -1,5 +1,5 @@
-/** Company WhatsApp number in international format, digits only (+91 77388 63939) */
-const WHATSAPP_NUMBER = "917738863939";
+/** Company WhatsApp number in international format, digits only (+91 73046 11352) */
+const WHATSAPP_NUMBER = "917304611352";
 const WHATSAPP_MESSAGE = "Hi, I'd like to know more about Vision-M.";
 
 /** Round WhatsApp button fixed at the bottom right of the public pages. Needs the .vm2 styles. */
