@@ -1,11 +1,11 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Activity, Building2, CreditCard, KeyRound, Keyboard, Palette, Smartphone, User, type LucideIcon } from "lucide-react";
 import { useProfile } from "@/hooks/useProfile";
 import { PageHeader } from "@/components/pages/PageHeader";
 import { LoadingState } from "@/components/pages/LoadingState";
 import { SettingsSection } from "@/components/settings/SettingsSection";
+import { SETTINGS_BASE as BASE, settingsSectionAt, settingsSectionsFor } from "@/components/settings/settingsSections";
 import { ProfileSettings } from "@/components/settings/ProfileSettings";
 import { PasswordSettings } from "@/components/settings/PasswordSettings";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
@@ -17,33 +17,14 @@ import { SettingsMobileInspectPage } from "@/pages/SettingsMobileInspectPage";
 import { UsageActivitySettings } from "@/components/settings/UsageActivitySettings";
 import { fadeInUpVariants } from "@/utils/animations";
 import { cn } from "@/lib/utils";
+import { useWorkspaceKind } from "@/lib/workspaceKind";
 
 /**
  * One Settings page for everything: a short list on the left (a row of buttons on phones), the
  * chosen section on the right. Each section has its own address under /dashboard/settings, so
- * links such as the billing page (BILLING_ROUTE) open the right section directly.
+ * links such as the billing page (BILLING_ROUTE) open the right section directly. In the Playground
+ * the list is in the sidebar instead (PlaygroundSidebar); phones keep the row, as the sidebar is hidden.
  */
-
-interface SectionDef {
-  path: string;
-  label: string;
-  Icon: LucideIcon;
-  group: "You" | "Organisation";
-  gsnOnly?: boolean;
-}
-
-const BASE = "/dashboard/settings";
-
-const SECTIONS: SectionDef[] = [
-  { path: BASE, label: "My profile", Icon: User, group: "You" },
-  { path: `${BASE}/password`, label: "Password", Icon: KeyRound, group: "You" },
-  { path: `${BASE}/appearance`, label: "Appearance", Icon: Palette, group: "You" },
-  { path: `${BASE}/shortcuts`, label: "Shortcut keys", Icon: Keyboard, group: "You", gsnOnly: true },
-  { path: `${BASE}/company`, label: "Organisation", Icon: Building2, group: "Organisation" },
-  { path: `${BASE}/billing`, label: "Plan & billing", Icon: CreditCard, group: "Organisation" },
-  { path: `${BASE}/usage`, label: "Usage", Icon: Activity, group: "Organisation" },
-  { path: `${BASE}/mobile-inspect`, label: "Mobile Inspect", Icon: Smartphone, group: "Organisation", gsnOnly: true },
-];
 
 /** An organisation's admin gets the class link here even before anyone has joined */
 function ClassCodeSettings() {
@@ -101,6 +82,7 @@ export const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { sessionReady, user, company, loading } = useProfile();
+  const workspaceKind = useWorkspaceKind();
 
   if (!sessionReady || loading) {
     return <LoadingState message="Loading settings..." />;
@@ -109,17 +91,16 @@ export const SettingsPage: React.FC = () => {
     return null; // Will be redirected by ProtectedRoutes
   }
 
-  const isGsn = (company?.name ?? "").trim().toLowerCase() === "gsn";
-  const sections = SECTIONS.filter((s) => (!s.gsnOnly || isGsn) && (s.group === "You" || company));
-  const pathname = location.pathname.replace(/\/+$/, "");
-  const active = sections.find((s) => s.path === pathname) ?? sections[0];
+  const inSidebar = workspaceKind === "playground" || workspaceKind === "preview";
+  const sections = settingsSectionsFor(company);
+  const active = settingsSectionAt(sections, location.pathname);
 
   return (
     <div>
       <PageHeader title="Settings" description="Your account, your organisation and your plan, all in one place." />
 
-      <div className="grid gap-6 md:grid-cols-[220px_1fr] md:gap-8">
-        <nav aria-label="Settings sections" className="min-w-0">
+      <div className={cn("grid gap-6", !inSidebar && "md:grid-cols-[220px_1fr] md:gap-8")}>
+        <nav aria-label="Settings sections" className={cn("min-w-0", inSidebar && "md:hidden")}>
           {/* Phones: one scrollable row */}
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:hidden">
             {sections.map((s) => (

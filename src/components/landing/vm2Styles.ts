@@ -38,15 +38,13 @@ export const VM2_CSS = `
 .vm2 .inspection { background: rgb(32, 39, 37); border-radius: 7px; overflow: hidden; color: rgb(217, 224, 217); position: relative; box-shadow: rgba(36, 45, 32, 0.1) 0 24px 60px; }
 .vm2 .view-top { padding: 19px 22px; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.082); font: 10px monospace; letter-spacing: 0.08em; }
 .vm2 .dot { color: var(--yellow); }
-.vm2 .viewport { --part: 270px; height: 385px; position: relative; background: radial-gradient(rgb(82, 92, 84) 0, rgb(40, 49, 43) 52%, rgb(32, 39, 37) 75%); overflow: hidden; }
-.vm2 .vm-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.016) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.016) 1px, transparent 1px); background-size: 28px 28px; }
-.vm2 .part { position: absolute; width: var(--part); height: var(--part); left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-18deg); border-radius: 50%; background: repeating-conic-gradient(rgb(104, 112, 106) 0deg, rgb(104, 112, 106) 9deg, rgb(161, 169, 157) 10deg, rgb(161, 169, 157) 12deg, rgb(83, 92, 83) 13deg, rgb(83, 92, 83) 15deg); box-shadow: rgba(0, 0, 0, 0.533) 16px 24px 30px, rgb(129, 137, 125) 0 0 0 10px inset, rgb(52, 61, 53) 0 0 0 15px inset; }
-.vm2 .part::before { content: ""; position: absolute; inset: 35px; border-radius: 50%; background: conic-gradient(rgb(184, 190, 177), rgb(101, 112, 95), rgb(195, 200, 184), rgb(111, 122, 104), rgb(184, 190, 177)); box-shadow: rgb(203, 208, 194) 0 0 0 3px inset, rgb(124, 134, 117) 0 0 0 18px inset, rgb(175, 183, 164) 0 0 0 22px inset; }
-.vm2 .part::after { content: ""; position: absolute; inset: 89px; background: rgb(34, 43, 36); border: 9px solid rgb(189, 196, 178); border-radius: 50%; box-shadow: rgba(0, 0, 0, 0.533) 4px 8px 10px inset, rgb(87, 99, 78) 0 0 0 4px; }
-.vm2 .scratch { position: absolute; left: 64%; top: 28%; width: 4px; height: 52px; background: rgb(48, 58, 46); transform: rotate(24deg); box-shadow: rgb(200, 212, 189) 3px 0; }
-.vm2 .box { position: absolute; border: 1px solid var(--yellow); width: calc(var(--part) * 0.2); height: calc(var(--part) * 0.3); left: calc(50% + var(--part) * 0.008); top: calc(50% - var(--part) * 0.298); z-index: 2; transition: opacity 0.3s; }
-.vm2 .box span { position: absolute; top: -25px; left: -1px; background: var(--yellow); color: rgb(32, 39, 37); white-space: nowrap; padding: 5px 8px; font: 10px monospace; }
-.vm2 .coordinates { position: absolute; left: 18px; bottom: 18px; font: 10px monospace; color: rgb(155, 167, 153); }
+.vm2 .viewport { height: 385px; position: relative; container-type: size; background: rgb(24, 36, 30); overflow: hidden; }
+.vm2 .viewport::after { content: ""; position: absolute; inset: auto 0 0; height: 32%; background: linear-gradient(transparent, rgba(18, 26, 22, 0.92) 75%); }
+.vm2 .photo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100cqw, 150cqh); aspect-ratio: 3 / 2; }
+.vm2 .photo img { display: block; width: 100%; height: 100%; }
+.vm2 .box { position: absolute; border: 2px solid var(--yellow); left: 53.9%; top: 26.6%; width: 9.2%; height: 12.1%; transition: opacity 0.3s; }
+.vm2 .box span { position: absolute; bottom: 100%; left: -2px; background: var(--yellow); color: rgb(32, 39, 37); white-space: nowrap; padding: 5px 8px; font: 10px monospace; }
+.vm2 .coordinates { position: absolute; z-index: 1; left: 18px; bottom: 18px; font: 10px monospace; color: rgb(190, 201, 187); }
 .vm2 .scan { position: absolute; top: 15%; left: 10%; right: 10%; height: 1px; background: rgba(233, 255, 101, 0.467); box-shadow: rgb(233, 255, 101) 0 0 14px; animation: vm2-scan 6s ease-in-out infinite; }
 @keyframes vm2-scan { 50% { top: 85%; } }
 .vm2 .view-bottom { padding: 17px 20px; border-top: 1px solid rgba(255, 255, 255, 0.082); display: flex; justify-content: space-between; align-items: center; gap: 15px; font-size: 11px; }
@@ -75,9 +73,12 @@ export const VM2_CSS = `
 .vm2 .tabs button { background: transparent; border: 1px solid rgb(82, 96, 81); padding: 12px 16px; border-radius: 3px; color: rgb(216, 223, 213); font-size: 12px; }
 .vm2 .tabs button.active { color: rgb(23, 32, 25); background: var(--yellow); border-color: var(--yellow); }
 .vm2 .industry-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
-.vm2 .industry-art { height: 295px; background: rgb(36, 47, 39); position: relative; overflow: hidden; display: grid; place-items: center; border: 1px solid rgb(66, 81, 64); border-radius: 4px; }
-.vm2 .industry-art svg { width: 85%; height: 85%; }
-.vm2 .art-label { position: absolute; bottom: 14px; left: 17px; font: 10px monospace; color: rgb(154, 173, 149); }
+.vm2 .industry-photo { aspect-ratio: 1672 / 941; background: rgb(36, 47, 39); position: relative; overflow: hidden; border-radius: 4px; }
+.vm2 .industry-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s; }
+.vm2 .industry-photo img.active { opacity: 1; }
+.vm2 .industry-photo .roi { position: absolute; border: 2px solid #e9ff65; }
+.vm2 .industry-photo .roi span { position: absolute; left: -2px; bottom: 100%; background: #e9ff65; color: #171c1b; font: bold 10px monospace; white-space: nowrap; padding: 3px 6px; }
+.vm2 .art-label { position: absolute; bottom: 10px; left: 10px; font: 10px monospace; color: #f5f5ee; background: rgba(23, 31, 27, 0.8); padding: 4px 7px; border-radius: 3px; }
 .vm2 .industry-panel h3 { font-size: 32px; margin: 0 0 18px; }
 .vm2 .checks { padding: 0; margin: 1em 0; list-style: none; }
 .vm2 .checks li { padding: 10px 0; font-size: 13px; line-height: 1.5; }
@@ -127,8 +128,6 @@ export const VM2_CSS = `
   .vm2 h1 { letter-spacing: -2.5px; }
   .vm2 .hero { gap: 25px; }
   .vm2 .viewport { height: 345px; }
-  .vm2 .viewport { --part: 230px; }
-  .vm2 .part::after { inset: 75px; }
   .vm2 .industry-panel { gap: 30px; }
   .vm2 .prices { gap: 10px; }
   .vm2 .price { padding: 24px 19px; }
@@ -161,7 +160,6 @@ export const VM2_CSS = `
   .vm2 .closing .wrap { display: block; }
   .vm2 .closing .btn { margin-top: 27px; }
   .vm2 footer .wrap { align-items: start; flex-direction: column; }
-  .vm2 .industry-art { height: 250px; }
   .vm2 .hero-actions { gap: 14px; }
   .vm2 .hero-actions .btn { padding: 16px; font-size: 12px; }
 }

@@ -20,10 +20,10 @@ import { useProfile } from "@/hooks/useProfile";
 import { apiRequest } from "@/lib/api/config";
 import { getBadges, onProgressSaved, type EarnedBadge } from "@/lib/api/badges";
 import type { LevelProgress } from "@/lib/api/levels";
-import { isIntroDone } from "@/components/introduction/introProgress";
-import { IndustryArt } from "@/components/landing/IndustryArt";
+import { useIntroDone } from "@/components/introduction/introProgress";
 import { BADGES, BadgeMedal, badgeInfo } from "@/components/playground/badges";
 import { fadeInUpVariants, staggerContainerVariants } from "@/utils/animations";
+import { WelcomePhoto } from "./WelcomePhoto";
 import { cn } from "@/lib/utils";
 
 /**
@@ -48,8 +48,7 @@ const LEARN: { Icon: LucideIcon; title: string; text: string }[] = [
  */
 export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onChoosePlan }) => {
   const navigate = useNavigate();
-  const { user } = useProfile();
-  const introDone = isIntroDone(user?.id);
+  const introDone = useIntroDone();
   const openIntro = () => navigate("/introduction");
   const main = onChoosePlan
     ? { label: "Choose Playground", onClick: onChoosePlan, Icon: ArrowRight }
@@ -76,7 +75,8 @@ export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onC
           <p className="mt-5 max-w-md text-sm leading-relaxed text-pg-muted md:text-base">
             No coding needed. By the end, you&apos;ll have built and tested your own AI inspection model.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+          {/* Hidden until it's known whether the Introduction is done, so the buttons don't change under the mouse */}
+          <div className={cn("mt-7 flex flex-wrap items-center gap-x-5 gap-y-3", introDone === null && "invisible")}>
             <Button className="gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90" onClick={main.onClick}>
               {main.label}
               <main.Icon className="h-4 w-4" aria-hidden="true" />
@@ -90,11 +90,7 @@ export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onC
             </button>
           </div>
         </div>
-        <div className="relative hidden overflow-hidden rounded-xl border border-pg-line p-2 sm:block">
-          <IndustryArt index={1} highlight="labelled" />
-          {/* Scanner line sweeping over the picture, like an inspection camera */}
-          <div aria-hidden className="scan-line pointer-events-none absolute inset-x-2" />
-        </div>
+        <WelcomePhoto />
       </div>
       <div className="border-t border-pg-line p-6 md:px-10 md:py-8">
         <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">What you&apos;ll learn</h3>
@@ -129,8 +125,7 @@ type StopState = "done" | "now" | "later";
 /** Introduction, Level 1, Level 2, done: where the student is on the way */
 export const JourneyMap: React.FC<{ levels: LevelProgress[] }> = ({ levels }) => {
   const navigate = useNavigate();
-  const { user } = useProfile();
-  const introDone = isIntroDone(user?.id);
+  const introDone = useIntroDone();
   const started = levels.some((l) => l.completedSteps.length > 0);
   const oneDone = levels.some((l) => l.level === 1 && l.finishedAt);
   const twoDone = levels.some((l) => l.level === 2 && l.finishedAt);

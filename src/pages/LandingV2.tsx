@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { IndustryArt } from "@/components/landing/IndustryArt";
+import { IndustryPhoto } from "@/components/landing/IndustryPhoto";
 import { IsoBadge } from "@/components/landing/IsoBadge";
 import { VM2_CSS } from "@/components/landing/vm2Styles";
 import { BlogSection } from "@/components/blog/BlogSection";
@@ -215,12 +215,12 @@ const LandingV2 = () => {
               <span className="dot">● EXAMPLE</span>
             </div>
             <div className="viewport">
-              <div className="vm-grid"></div>
-              <div className="part">
-                <div className="scratch"></div>
-              </div>
-              <div className="box" style={{ opacity: showOverlay ? 1 : 0 }}>
-                <span>SURFACE ANOMALY ↙</span>
+              {/* the box is placed in % of the photo, so it stays on the scratch at every size */}
+              <div className="photo">
+                <img src="/landing/bearing.webp" alt="Steel ball bearing with a deep scratch on its inner ring" width={1536} height={1024} />
+                <div className="box" style={{ opacity: showOverlay ? 1 : 0 }}>
+                  <span>SURFACE ANOMALY ↙</span>
+                </div>
               </div>
               <div className="scan"></div>
               <div className="coordinates">
@@ -336,10 +336,7 @@ const LandingV2 = () => {
               ))}
             </div>
             <div className="industry-panel">
-              <div className="industry-art">
-                <IndustryArt index={industryIndex} />
-                <span className="art-label">SCHEMATIC / EXAMPLE INSPECTION REGIONS</span>
-              </div>
+              <IndustryPhoto index={industryIndex} />
               <div>
                 <span className="num" style={{ color: "#a4b797" }}>
                   {industry.kicker}

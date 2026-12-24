@@ -11,13 +11,15 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { guidedMissionForSample } from "@/components/dashboard/IndustryPicker";
 import { getLevels, type LevelProgress } from "@/lib/api/levels";
 import { getSamples, type SampleDataset } from "@/lib/api/samples";
+import { BILLING_ROUTE } from "@/contexts/plan-access-context";
+import { SETTINGS_BASE, settingsSectionAt, settingsSectionsFor } from "@/components/settings/settingsSections";
 import { cn } from "@/lib/utils";
 import { PlanUsageCard } from "./PlanUsageCard";
 
 /**
  * Sidebar for Playground workspaces: the overview, Level 1 (the samples the student has started) and
  * Level 2 (their projects), resources and the plan card. A sample or project opens to the same four
- * steps, which lead to it. Other workspaces keep AppSidebar's menu. With `preview`
+ * steps, which lead to it. Settings opens to its sections. Other workspaces keep AppSidebar's menu. With `preview`
  * (a company that hasn't chosen a plan yet): only Overview, Learning centre, Plan & billing and
  * Settings, and the plan card asks them to choose Playground.
  */
@@ -51,7 +53,7 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { profile, user } = useProfile();
+  const { profile, user, company } = useProfile();
   const { isOpen, toggleSidebar } = useSidebar();
   const isMobile = useIsMobile();
   const hasStudents = useHasStudents();
@@ -61,6 +63,8 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
   /** The open level and the open sample or project in it; opening another closes them */
   const [openLevel, setOpenLevel] = useState<1 | 2 | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
+
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const routeProjectId = matchPath("/dataset/:id", location.pathname)?.params.id ?? null;
   const routeSampleId =
@@ -187,15 +191,22 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
       active: location.pathname.startsWith("/dashboard/settings/billing"),
       onClick: () => go("/dashboard/settings/billing"),
     },
-    {
-      label: "Settings",
-      Icon: Settings,
-      active:
-        location.pathname.startsWith("/dashboard/settings") &&
-        !location.pathname.startsWith("/dashboard/settings/billing"),
-      onClick: () => go("/dashboard/settings"),
-    },
   ];
+
+  // Plan & billing has its own place in the menu above, so it isn't repeated here
+  const inSettings = location.pathname.startsWith(SETTINGS_BASE) && !location.pathname.startsWith(BILLING_ROUTE);
+  const sections = settingsSectionsFor(company);
+  const settings: Item[] = sections
+    .filter((s) => s.path !== BILLING_ROUTE)
+    .map((s) => ({
+      label: s.label,
+      Icon: s.Icon,
+      active: inSettings && settingsSectionAt(sections, location.pathname).path === s.path,
+      onClick: () => go(s.path),
+    }));
+  useEffect(() => {
+    if (inSettings) setSettingsOpen(true);
+  }, [inSettings]);
 
   const renderItem = (item: Item) => {
     const button = (
@@ -254,28 +265,25 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
     );
   };
 
-  const renderLevel = (level: 1 | 2, Icon: LucideIcon) => {
-    const inLevel = groups.filter((g) => g.level === level);
-    if (!inLevel.length) return null;
-    const label = `Level ${level}`;
-    const open = isOpen && openLevel === level;
+  /** A menu entry that opens to more under it; in the collapsed sidebar it opens the sidebar first */
+  const renderFolder = (
+    label: string,
+    Icon: LucideIcon,
+    { expanded, active, onExpand, children }: { expanded: boolean; active: boolean; onExpand: (open: boolean) => void; children: React.ReactNode }
+  ) => {
+    const open = isOpen && expanded;
     const button = (
       <button
-        key={label}
         type="button"
         aria-expanded={open}
         onClick={() => {
-          if (!isOpen) {
-            toggleSidebar();
-            setOpenLevel(level);
-            return;
-          }
-          setOpenLevel(open ? null : level);
+          if (!isOpen) toggleSidebar();
+          onExpand(!open);
         }}
         className={cn(
           "flex w-full items-center gap-3 rounded-lg text-sm transition-colors hover:bg-muted hover:text-foreground",
           isOpen ? "px-3 py-2.5" : "h-10 justify-center",
-          inLevel.some((g) => g.active) ? "font-medium text-foreground" : "text-muted-foreground"
+          active ? "font-medium text-foreground" : "text-muted-foreground"
         )}
       >
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -297,9 +305,20 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
             <TooltipContent side="right">{label}</TooltipContent>
           </Tooltip>
         )}
-        {open && <div className="ml-5 mt-1 space-y-1 border-l pl-2">{inLevel.map(renderGroup)}</div>}
+        {open && <div className="ml-5 mt-1 space-y-1 border-l pl-2">{children}</div>}
       </div>
     );
+  };
+
+  const renderLevel = (level: 1 | 2, Icon: LucideIcon) => {
+    const inLevel = groups.filter((g) => g.level === level);
+    if (!inLevel.length) return null;
+    return renderFolder(`Level ${level}`, Icon, {
+      expanded: openLevel === level,
+      active: inLevel.some((g) => g.active),
+      onExpand: (open) => setOpenLevel(open ? level : null),
+      children: inLevel.map(renderGroup),
+    });
   };
 
   return (
@@ -350,6 +369,12 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
                 <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Resources</p>
               )}
               {resources.map(renderItem)}
+              {renderFolder("Settings", Settings, {
+                expanded: settingsOpen,
+                active: inSettings,
+                onExpand: setSettingsOpen,
+                children: settings.map(renderItem),
+              })}
             </div>
           </div>
 
