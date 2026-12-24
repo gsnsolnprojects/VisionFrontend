@@ -75,6 +75,13 @@ const Block = ({ block }: { block: BlogBlock }) => {
       const items = block.items.map((t, i) => <li key={i}>{inline(t)}</li>);
       return block.ordered ? <ol start={block.start}>{items}</ol> : <ul>{items}</ul>;
     }
+    case "image":
+      return (
+        <figure className="post-figure">
+          <img src={block.src} alt={block.alt} width={block.width} height={block.height} loading="lazy" decoding="async" />
+          {block.caption && <figcaption>{block.caption}</figcaption>}
+        </figure>
+      );
     case "flow":
       return (
         <ol className="post-flow">

@@ -216,6 +216,9 @@ export const VM2_CSS = `
 .vm2 .post-table-wrap { overflow-x: auto; }
 .vm2 .post-table th, .vm2 .post-table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); line-height: 1.5; vertical-align: top; }
 .vm2 .post-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.vm2 .post-figure { margin: 8px 0 30px; }
+.vm2 .post-figure img { display: block; width: 100%; height: auto; border-radius: 6px; background: rgb(23, 35, 29); }
+.vm2 .post-figure figcaption { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .vm2 .post-faq { margin-top: 48px; }
 .vm2 .post-faq h2 { margin-bottom: 6px; }
 .vm2 .post-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }

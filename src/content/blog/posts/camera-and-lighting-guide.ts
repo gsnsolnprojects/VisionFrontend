@@ -30,6 +30,7 @@ const post: BlogPost = {
         ["**Coaxial light**", "Light travels along the same path as the camera", "Flat, mirror-like surfaces such as polished metal"],
       ],
     },
+    { type: "image", src: "/blog/inline/lighting-setups.webp", width: 1536, height: 1040, alt: "Six machine vision lighting setups seen from the side: ring light, bar light, low-angle light, backlight, dome light and coaxial light", caption: "Where the light sits in each setup. The arrows show the direction of the light." },
     { type: "h3", text: "Which light for which defect?" },
     {
       type: "table",
@@ -53,6 +54,7 @@ const post: BlogPost = {
     { type: "p", text: "The calculation is simple:" },
     { type: "callout", text: "**Pixels needed** = width of the view ÷ smallest defect × pixels across the defect" },
     { type: "p", text: "**Example:** the view is 200 mm wide and the smallest scratch to find is 0.5 mm wide. With 5 pixels across the defect, you need 200 ÷ 0.5 × 5 = **2,000 pixels** across the image. A 5-megapixel camera, about 2,400 pixels wide, would be a sensible starting point." },
+    { type: "image", src: "/blog/inline/pixels-across-defect.webp", width: 1536, height: 940, alt: "The same scratch shown one pixel wide, where it looks blurred, and five pixels wide, where its shape is clear", caption: "The same scratch at two resolutions. With only one pixel across it, the shape is lost." },
     { type: "p", text: "If the defect is 0.1 mm instead, the same view needs 10,000 pixels. That is the point where you would use several cameras, a smaller view or a line-scan camera." },
     { type: "p", text: "More megapixels aren’t always better. Larger images take longer to transfer and process, and small pixels often need more light. Remember too that some AI models shrink the image before checking it, so ask what size is actually used." },
     { type: "h2", text: "Choose the camera type" },

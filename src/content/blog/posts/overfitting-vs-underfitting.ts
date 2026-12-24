@@ -27,6 +27,7 @@ const post: BlogPost = {
         ["**Also called**", "High bias", "Balanced", "High variance"],
       ],
     },
+    { type: "image", src: "/blog/inline/underfit-goodfit-overfit.webp", width: 1536, height: 651, alt: "Three graphs with the same dots: a straight line that misses the pattern, a smooth curve that follows it, and a wavy line that passes through every dot", caption: "The same data, three models. The good fit follows the pattern without chasing every dot." },
     { type: "h2", text: "What is overfitting?" },
     { type: "p", text: "**Overfitting** happens when a model learns the training images too closely, including details that don’t matter. It does very well on those images and poorly on new ones." },
     { type: "p", text: "Imagine all your photos of defective parts were taken in the evening and all your good parts in the morning. The model may learn “darker picture means defective”. The training score looks excellent, but the model never learned what a scratch looks like." },
@@ -58,6 +59,7 @@ const post: BlogPost = {
         ["100", "0.10", "1.10", "Large gap: clearly overfitting"],
       ],
     },
+    { type: "image", src: "/blog/inline/overfitting-loss-graph.webp", width: 1536, height: 1020, alt: "Graph of training loss falling steadily while validation loss reaches its lowest point at epoch 40 and then rises", caption: "The same numbers as a graph. After epoch 40 the two lines move apart." },
     { type: "p", text: "The training loss keeps falling to the end, so on its own it looks like good news. The validation loss tells the truth: the best model was at epoch 40." },
     {
       type: "list",

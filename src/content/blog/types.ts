@@ -18,6 +18,8 @@ export type BlogBlock =
   | { type: "list"; items: string[]; ordered?: boolean; /** First number of an ordered list (default 1) */ start?: number }
   | { type: "callout"; text: string }
   | { type: "table"; head: string[]; rows: string[][] }
+  /** Picture or diagram inside the post, served from /public/blog/inline. width and height are its real size in pixels. */
+  | { type: "image"; src: string; width: number; height: number; alt: string; caption?: string }
   /** Block diagram: boxes joined by arrows */
   | { type: "flow"; steps: { title: string; text: string }[] };
 

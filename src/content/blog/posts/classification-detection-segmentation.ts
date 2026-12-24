@@ -78,6 +78,7 @@ const post: BlogPost = {
         ["**Segmentation**", "The exact shape of each tablet, including the broken one", "Only needed if you must measure how much is missing"],
       ],
     },
+    { type: "image", src: "/blog/inline/blister-three-ways.webp", width: 1536, height: 1004, alt: "The same blister pack shown three ways: one border for classification, a box around each pocket for object detection, and filled tablet shapes for segmentation", caption: "The same blister pack, described by each method." },
     { type: "callout", text: "More detail isn’t automatically better. Choose the simplest method that answers your question." },
     { type: "h2", text: "How to choose" },
     {

@@ -29,6 +29,7 @@ const post: BlogPost = {
       ],
     },
     { type: "p", text: "Some defects belong to both groups. Porosity and cracks can be on the surface, inside, or both." },
+    { type: "image", src: "/blog/inline/welding-defect-types.webp", width: 1536, height: 907, alt: "Cross-section drawings of six welding defects: porosity, crack, undercut, overlap, spatter and slag inclusion", caption: "Six common welding defects seen in cross-section. The defect is shown in yellow. Simplified drawings." },
     { type: "h2", text: "Welding defects, causes and remedies" },
     {
       type: "table",
@@ -56,6 +57,7 @@ const post: BlogPost = {
     { type: "p", text: "Undercut is a groove melted into the base metal along the edge of the weld and left unfilled. It reduces the thickness and creates a point where stress collects, which matters most on parts that face repeated loads." },
     { type: "h3", text: "Lack of fusion and incomplete penetration" },
     { type: "p", text: "These two are often confused. **Lack of fusion** means the weld metal didn’t join with the base metal or with the previous pass. **Incomplete penetration** means the weld didn’t reach the full depth of the joint. Both can hide under a good-looking surface, which makes them dangerous." },
+    { type: "image", src: "/blog/inline/welding-fusion-penetration.webp", width: 1536, height: 521, alt: "Cross-section drawings comparing a good weld, lack of fusion along one side, and incomplete penetration at the root", caption: "Lack of fusion is a gap at the side of the weld. Incomplete penetration is a gap at the bottom." },
     { type: "h2", text: "How to detect welding defects" },
     {
       type: "table",

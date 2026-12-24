@@ -64,6 +64,7 @@ const post: BlogPost = {
         "**TN = 935**: good parts correctly passed (950 good parts − 15 false alarms).",
       ],
     },
+    { type: "image", src: "/blog/inline/confusion-matrix.webp", width: 1536, height: 890, alt: "Confusion matrix for 1,000 parts: 45 true positives, 5 false negatives, 15 false positives and 935 true negatives", caption: "The same example as a confusion matrix. Correct answers are yellow and mistakes are orange." },
     {
       type: "p",
       text: "We will use these numbers for every metric below.",
@@ -106,6 +107,7 @@ const post: BlogPost = {
         ["0.75 (high)", "93%", "74%", "Few false alarms, more escapes"],
       ],
     },
+    { type: "image", src: "/blog/inline/threshold-tradeoff.webp", width: 1536, height: 1040, alt: "Bar chart showing precision rising from 70% to 93% and recall falling from 94% to 74% as the confidence threshold goes up", caption: "As the threshold goes up, precision rises and recall falls." },
     {
       type: "p",
       text: "There is no universally right setting. If a missed defect is very costly, such as on a safety part, you accept more false alarms. If false alarms stop the line, you might set it higher and add a second check. Choose the threshold on your **validation** images, then confirm it on the test set.",
@@ -119,6 +121,7 @@ const post: BlogPost = {
       type: "p",
       text: "Example: the labelled box is 100 × 100 pixels, and the model’s box is the same size but shifted 20 pixels to the right. The overlap is 80 × 100 = 8,000 pixels. The total area covered is 10,000 + 10,000 − 8,000 = 12,000 pixels. IoU = 8,000 ÷ 12,000 = **0.67**. With the common rule of IoU ≥ 0.5, this counts as a correct detection.",
     },
+    { type: "image", src: "/blog/inline/iou-example.webp", width: 1536, height: 860, alt: "Two boxes overlapping by 80 x 100 pixels, giving 8,000 divided by 12,000, an IoU of 0.67", caption: "The worked example drawn to scale." },
     { type: "h2", text: "Average precision (AP) and the precision-recall curve" },
     {
       type: "p",
