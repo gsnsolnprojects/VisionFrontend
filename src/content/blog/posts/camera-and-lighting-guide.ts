@@ -121,6 +121,8 @@ const post: BlogPost = {
     { q: "How many megapixels do I need for machine vision?", a: "Calculate it: divide the width of the view by the smallest defect, then multiply by the pixels you want across that defect, usually 3 to 5 as a starting point." },
     { q: "What is the best lighting for shiny parts?", a: "Soft dome lighting for curved shiny parts, and coaxial lighting for flat mirror-like ones. Low-angle light can then help bring out scratches." },
     { q: "What is the difference between global and rolling shutter?", a: "A global shutter captures the whole image at once. A rolling shutter captures it row by row, so moving parts can look distorted. Choose global shutter for moving lines." },
+    { q: "What is the difference between a machine vision camera and a normal camera?", a: "A normal camera is made for pleasing photos and adjusts itself. A machine vision camera gives you fixed control of exposure and focus, captures on a trigger, and is built to give the same image all day." },
+    { q: "What are the main types of machine vision lighting?", a: "Ring, bar, low-angle (dark field), backlight, dome and coaxial. Each sends light from a different direction, so the right one depends on the surface and the defect." },
   ],
 };
 

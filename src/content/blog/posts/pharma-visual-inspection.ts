@@ -119,6 +119,8 @@ const post: BlogPost = {
     { q: "Is 100% visual inspection required?", a: "For injectable and other sterile products, each filled container is generally expected to be inspected. For other products, the approach depends on regulations, risk and your own procedures." },
     { q: "Can AI be used for pharma inspection?", a: "Yes, but it must be validated for its intended use like any other system. The model should be fixed, documented and changed only under change control." },
     { q: "Can a camera find every particle in a vial?", a: "No method finds every particle. Detection depends on the size, type and movement of the particle, the container and the lighting. Performance is measured as a probability of detection." },
+    { q: "What are the common visual defects in tablets?", a: "Chipping, breaking, capping, lamination, cracks, spots, discolouration, sticking and picking, along with tablets of the wrong size, shape, colour or marking." },
+    { q: "What is AQL in visual inspection?", a: "AQL stands for acceptance quality limit. It is used in sampling to decide how many defects of each class, critical, major or minor, are allowed in a sample before the batch is rejected. Your quality team sets the limits." },
   ],
 };
 

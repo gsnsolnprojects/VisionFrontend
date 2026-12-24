@@ -109,6 +109,8 @@ const post: BlogPost = {
       q: "Are cameras and installation included in a subscription?",
       a: "With Vision-M, hardware, lighting, installation and integration are scoped separately for each project, because every line is different.",
     },
+    { q: "What are the disadvantages of manual inspection?", a: "Attention drops over a long shift, two people can judge the same part differently, fast lines often force sampling, and results are rarely recorded in enough detail to show trends." },
+    { q: "Is AI inspection more accurate than manual inspection?", a: "It is more consistent, but not automatically more accurate. Test both on the same set of parts and compare missed defects and false rejects before you decide." },
   ],
 };
 

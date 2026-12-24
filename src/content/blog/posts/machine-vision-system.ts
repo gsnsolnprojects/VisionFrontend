@@ -98,6 +98,8 @@ const post: BlogPost = {
     { q: "What is the difference between machine vision and computer vision?", a: "Computer vision is the broad field of teaching computers to understand images. Machine vision is the use of that technology in industry, together with cameras, lighting and machines, to inspect, measure or guide." },
     { q: "Does a machine vision system need the internet?", a: "Not necessarily. Many systems process images on a computer beside the line. Ask each supplier what still works if the internet connection is lost." },
     { q: "Can a machine vision system work with my existing line?", a: "Often, yes. It needs space for the camera and light, a steady view of the product and a way to detect that the part is in position." },
+    { q: "What are the types of machine vision systems?", a: "They are often grouped as 1D, 2D and 3D. 1D systems scan a line at a time, 2D systems take flat images, and 3D systems also measure height and depth. 2D is the most common choice for inspection." },
+    { q: "What are examples of machine vision?", a: "Reading barcodes, checking that a cap is fitted, measuring a machined part, counting tablets in a blister pack, finding scratches, and guiding a robot to pick up a part." },
   ],
 };
 

@@ -5,7 +5,8 @@ import { BLOG_POSTS, BLOG_REDIRECTS, audienceLabel, getBlogPost } from "@/conten
 import { PostCover } from "@/components/blog/BlogCover";
 import { BlogGrid, formatBlogDate } from "@/components/blog/BlogCard";
 import { ShareButton } from "@/components/blog/ShareButton";
-import { PublicPageLayout, siteUrl, usePageMeta } from "@/components/blog/PublicPageLayout";
+import { blogJsonLd } from "@/components/blog/blogJsonLd";
+import { PublicPageLayout, usePageMeta } from "@/components/blog/PublicPageLayout";
 
 /** Call to action at the end of a post, by reader */
 const CTA: Record<BlogAudience, { title: string; text: string; label: string; to: string }> = {
@@ -132,29 +133,7 @@ const BlogPostPage = () => {
           path: `/blogs/${post.slug}`,
           ogType: "article",
           image: post.image,
-          jsonLd: {
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "BlogPosting",
-                headline: post.title,
-                ...(post.image ? { image: siteUrl(post.image) } : {}),
-                description: post.description,
-                datePublished: post.date,
-                author: { "@type": "Organization", name: "Vision-M" },
-                publisher: { "@type": "Organization", name: "GSN Solutions" },
-                mainEntityOfPage: siteUrl(`/blogs/${post.slug}`),
-              },
-              {
-                "@type": "FAQPage",
-                mainEntity: post.faqs.map((f) => ({
-                  "@type": "Question",
-                  name: f.q,
-                  acceptedAnswer: { "@type": "Answer", text: f.a },
-                })),
-              },
-            ],
-          },
+          jsonLd: blogJsonLd(post),
         }
       : { title: "Post not found | Vision-M Blog", description: "This blog post could not be found.", path: `/blogs/${slug}` },
   );

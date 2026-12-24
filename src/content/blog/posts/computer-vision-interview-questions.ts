@@ -111,6 +111,8 @@ const post: BlogPost = {
     { q: "Do I need to know Python for a computer vision job?", a: "For most roles, yes. Python with OpenCV, NumPy and a deep learning library such as PyTorch is common. Some roles also ask for C++." },
     { q: "Are coding questions asked in computer vision interviews?", a: "Often. Common tasks include writing IoU, applying a simple filter with NumPy, or explaining non-maximum suppression, alongside general programming questions." },
     { q: "How do I answer a question I don’t know?", a: "Say so, then explain how you would find out or reason from what you do know. Interviewers usually prefer that to a guess." },
+    { q: "Is YOLO a CNN?", a: "Most YOLO versions are built mainly from convolutional layers, so they are usually described as CNN-based object detectors. Some newer versions also add attention layers." },
+    { q: "What jobs can a fresher apply for in computer vision?", a: "Look for titles such as computer vision engineer, machine learning engineer, AI engineer, image processing engineer and machine vision application engineer. Internships are a common way in." },
   ],
 };
 

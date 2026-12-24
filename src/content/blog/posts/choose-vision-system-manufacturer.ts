@@ -137,6 +137,8 @@ const post: BlogPost = {
     { q: "Should I choose a local supplier or a global brand?", a: "Look at who will actually set up and support the system. Global brands offer proven hardware, while a local partner may respond faster and adapt more easily. Many good systems combine both." },
     { q: "How many samples should I give for a test?", a: "Give enough to show the normal range of your product and every defect type you care about, including borderline parts. Keep some back as a separate test set the supplier hasn’t seen." },
     { q: "How many suppliers should I shortlist?", a: "Three is usually practical. It gives you a real comparison without spending months on sample tests." },
+    { q: "How long does it take to install a vision inspection system?", a: "It depends on the scope. A single station needs far less time than a full machine with conveyors and rejection. Ask for a written timeline covering the sample test, build, installation, training and acceptance." },
+    { q: "Who should own the images and the trained AI model?", a: "Agree this in writing before you order. You should at least be able to get your images and results out of the system, and know what happens to the model if you change supplier." },
   ],
 };
 

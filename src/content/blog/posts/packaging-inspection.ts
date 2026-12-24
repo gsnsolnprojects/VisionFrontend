@@ -106,6 +106,8 @@ const post: BlogPost = {
     { q: "Can one camera check the cap, label and date together?", a: "Sometimes, if all three are visible from one side and large enough in the image. Often, separate cameras give better results because each check needs different lighting." },
     { q: "Can a vision system read expiry dates?", a: "Yes, with OCR or OCV, provided the print is clear and the lighting suits the pack. Test it on your real packs, including faint and badly printed ones." },
     { q: "Can a camera detect a leaking bottle?", a: "It may notice visible liquid or a raised cap, but it can’t confirm a good seal. Use a leak or pressure test for that." },
+    { q: "What are common packaging defects?", a: "Missing or loose caps, wrong fill level, crooked or wrong labels, missing date codes, open or wrinkled seals, dents, tears and missing items in a carton." },
+    { q: "What is a label inspection system?", a: "It uses one or more cameras to check that the label is present, straight, undamaged and correct for the product. Reading a barcode on the label is the most reliable way to confirm it is the right one." },
   ],
 };
 

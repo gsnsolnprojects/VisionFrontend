@@ -212,6 +212,8 @@ const post: BlogPost = {
       q: "How long does it take to learn the basics?",
       a: "You can understand the core workflow in a few days of hands-on practice. Getting good at building reliable models takes repeated projects.",
     },
+    { q: "What are examples of computer vision in real life?", a: "Unlocking a phone with your face, reading number plates at toll gates, scanning a document with a phone camera, helping doctors study X-rays, driver assistance in cars, and finding defects on a factory line." },
+    { q: "Is computer vision a good career?", a: "It can be, if you enjoy both coding and solving practical problems. The skills are used in manufacturing, healthcare, vehicles, farming and security. A project you can explain in detail helps more than a list of courses." },
   ],
 };
 

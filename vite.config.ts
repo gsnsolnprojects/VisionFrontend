@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { createServer, defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import fs from "fs";
 import path from "path";
@@ -37,7 +37,8 @@ const escapeHtml = (s: string) =>
 
 /**
  * Writes blogs/<slug>.html for every post: the same app page, but with the post's own title, description
- * and picture. WhatsApp, LinkedIn etc. read these without running the app, so shared links get a proper preview.
+ * and picture, and the full article as plain HTML (src/blogStatic.tsx). WhatsApp, LinkedIn, search engines and
+ * AI tools read these without running the app.
  * Hosting (Amplify) needs a rewrite above the catch-all one: /blogs/<slug> -> /blogs/<slug>.html (200).
  */
 const blogPreviewPages = () => {
@@ -48,9 +49,30 @@ const blogPreviewPages = () => {
     configResolved(config: { root: string; build: { outDir: string } }) {
       outDir = path.resolve(config.root, config.build.outDir);
     },
-    closeBundle() {
+    async closeBundle() {
+      const vite = await createServer({
+        configFile: false,
+        root: __dirname,
+        appType: "custom",
+        logLevel: "error",
+        server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+        optimizeDeps: { noDiscovery: true, include: [] },
+        esbuild: { jsx: "automatic", jsxDev: false },
+        resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+      });
+      try {
+        const page = await vite.ssrLoadModule("/src/blogStatic.tsx");
+        writePages(page.renderBlogPost);
+      } finally {
+        await vite.close();
+      }
+    },
+  };
+
+  function writePages(renderBlogPost: (slug: string) => { html: string; jsonLd: string }) {
       const template = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
-      if (!template.includes("</head>")) throw new Error("index.html has no </head>");
+      const ROOT = '<div id="root"></div>';
+      if (!template.includes("</head>") || !template.includes(ROOT)) throw new Error("index.html has no </head> or empty #root");
       const base = template
         .replace(/<title>[\s\S]*?<\/title>\s*/, "")
         .replace(/<meta\s+(?:name="description"|property="og:[^"]*")[^>]*>\s*/g, "");
@@ -79,11 +101,18 @@ const blogPreviewPages = () => {
           ...(image ? [meta("property", "og:image", SITE + image), meta("name", "twitter:card", "summary_large_image")] : []),
           ...(hasJpg ? [meta("property", "og:image:width", "1200"), meta("property", "og:image:height", "630")] : []),
         ];
-        const html = base.replace("</head>", () => `  ${tags.join("\n    ")}\n  </head>`);
+        const article = renderBlogPost(post.slug);
+        if (!article.html.includes("post-body")) throw new Error(`Blog post ${post.slug} did not render`);
+        tags.push(
+          `<link rel="canonical" href="${SITE}/blogs/${post.slug}" data-static />`,
+          `<script type="application/ld+json" data-static>${article.jsonLd.replace(/</g, "\\u003c")}</script>`,
+        );
+        const html = base
+          .replace("</head>", () => `  ${tags.join("\n    ")}\n  </head>`)
+          .replace(ROOT, () => `<div id="root">${article.html}</div>`);
         fs.writeFileSync(path.join(outDir, "blogs", `${file}.html`), html);
       }
-    },
-  };
+  }
 };
 
 // https://vitejs.dev/config/

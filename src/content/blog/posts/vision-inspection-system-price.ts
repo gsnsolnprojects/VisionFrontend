@@ -94,6 +94,8 @@ const post: BlogPost = {
     { q: "Why do quotes for the same job differ so much?", a: "Suppliers often include different things. One may quote only the camera and software, while another includes lighting, installation, training and support. Compare the scope before the price." },
     { q: "Is an AI vision system more expensive than a rule-based one?", a: "Not always. AI needs image collection, training and suitable computing power, but it can save the repeated programming that rule-based systems need when products vary." },
     { q: "How quickly does a vision system pay for itself?", a: "It depends on your volumes and what defects cost you. Calculate it with your own figures for scrap, rework, returns and inspection labour, and be careful with any fixed promise made before testing." },
+    { q: "How much does a machine vision camera cost?", a: "It varies widely with resolution, speed, sensor and brand. The camera is also only one part of the cost: the lens, lighting, mounting, computer, software and setup are often more. Ask for a price for the complete check." },
+    { q: "Can I start with a low-cost vision inspection system?", a: "Yes, if the check is simple and the defect is easy to see. Start with one camera and one important defect, and prove it on your own parts. A cheap system that misses defects costs more in the end." },
   ],
 };
 

@@ -44,6 +44,8 @@ const setMeta = (attr: "name" | "property", key: string, value: string) => {
 export const usePageMeta = ({ title, description, path, jsonLd, ogType = "website", image }: PageMeta) => {
   const json = jsonLd ? JSON.stringify(jsonLd) : "";
   useEffect(() => {
+    // The built blog pages already carry these for readers without JavaScript; replace them with live ones
+    document.head.querySelectorAll("[data-static]").forEach((el) => el.remove());
     document.title = title;
     const url = SITE + path;
     const undo = [

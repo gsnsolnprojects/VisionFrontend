@@ -112,6 +112,8 @@ const post: BlogPost = {
     { q: "Can a camera count objects accurately?", a: "Yes, when each object is visible and separate. Accuracy drops when items overlap or hide each other, so the way parts are presented is important." },
     { q: "Can object detection check whether a bolt is tight?", a: "No. It can see that the bolt is present and is the right type, but not the torque. Use a torque-controlled tool for that." },
     { q: "Is object detection fast enough for a production line?", a: "Compact models can check many images per second on suitable hardware. Test at your real line speed with your real image size to be sure." },
+    { q: "Which algorithm is best for object detection?", a: "There is no single best one. YOLO models are popular where speed matters. Faster R-CNN and transformer-based models such as RT-DETR are other options. Compare two or three on your own images." },
+    { q: "Where is object detection used in real life?", a: "Counting products, finding missing parts, checking assemblies, monitoring traffic, tracking stock on shelves, and helping vehicles notice people and other cars." },
   ],
 };
 

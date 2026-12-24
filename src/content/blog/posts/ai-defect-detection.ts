@@ -106,6 +106,8 @@ const post: BlogPost = {
     { q: "Can AI detect very small defects?", a: "Yes, if the defect covers enough pixels in the image and the lighting gives it contrast. Resolution and lighting usually set the limit, more than the AI model does." },
     { q: "Can AI find a defect it has never seen before?", a: "A model trained on specific defects may miss new types. Anomaly detection, which learns what good parts look like, can flag unusual ones. It still needs testing for your product." },
     { q: "Can AI tell a scratch from dust?", a: "Often, if the training images include both. It is also worth cleaning parts with air before inspection, which removes the problem at the source." },
+    { q: "Can YOLO be used for defect detection?", a: "Yes. YOLO is a family of object detection models, so it can be trained on your images to draw a box around each defect. The results depend on your images, labels and lighting." },
+    { q: "What is the difference between AI and traditional image processing for defect detection?", a: "Traditional image processing follows rules written by a person, such as brightness limits. AI learns from labelled examples. Rules suit fixed, measurable checks, while AI suits defects that vary in shape and appearance." },
   ],
 };
 

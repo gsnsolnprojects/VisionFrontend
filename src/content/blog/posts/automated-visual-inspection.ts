@@ -115,6 +115,8 @@ const post: BlogPost = {
     { q: "Will it replace our quality inspectors?", a: "It usually changes their work. The system takes over repetitive checking, while inspectors set standards, review doubtful parts and find the causes of defects." },
     { q: "Can it inspect 100% of production?", a: "It can check every part that passes the camera if the system is designed for your line speed. Only the sides the cameras can see are inspected." },
     { q: "Does automated visual inspection always need AI?", a: "No. Fixed rules work well for measurements and simple presence checks. AI helps when defects vary in shape, size and appearance." },
+    { q: "What are the types of visual inspection?", a: "Three common types are manual, where a person checks each part; semi-automated, where a machine presents the part and a person decides; and automated, where cameras and software make the decision." },
+    { q: "What are the limitations of automated visual inspection?", a: "It only checks surfaces the camera can see, needs stable lighting and position, and must be updated when the product changes. It also makes some mistakes, so its missed defects and false rejects should be measured." },
   ],
 };
 
