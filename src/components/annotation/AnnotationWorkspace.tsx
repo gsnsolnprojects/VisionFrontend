@@ -40,7 +40,7 @@ import { mapApiRecordToAnnotation, annotationToWritePayload } from "@/lib/utils/
 import { validatePolygonNormalized, polygonToBoundingBox } from "@/lib/utils/polygonUtils";
 import { isMongoObjectId, annotationsMatchGeometry } from "@/lib/utils/annotationSync";
 import { GuidedTour, useFirstTimeTour } from "@/components/playground/GuidedTour";
-import { LEVEL_TWO_LABELLING_TOUR } from "@/components/playground/levelTwoGuides";
+import { PROJECT_LABELLING_TOUR } from "@/components/playground/projectGuides";
 import { HelpCircle, Loader2, Info, ZoomIn, ZoomOut, RotateCcw, Trash2, Check, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -84,7 +84,7 @@ interface AnnotationWorkspaceProps {
   // "augment this?" prompt to just the images from this add-photos batch instead of the
   // whole dataset — see batchImages below.
   batchId?: string;
-  /** Opened from a Level 2 project: walks the student through labelling their own photos */
+  /** Opened from Moderate or Advanced: walks the student through labelling */
   guided?: boolean;
 }
 
@@ -2265,7 +2265,7 @@ export const AnnotationWorkspace: React.FC<AnnotationWorkspaceProps> = ({
         role="region"
         aria-label="Annotation workspace"
       >
-      {guided && <GuidedTour steps={LEVEL_TWO_LABELLING_TOUR} open={showTour} onClose={() => setShowTour(false)} />}
+      {guided && <GuidedTour steps={PROJECT_LABELLING_TOUR} open={showTour} onClose={() => setShowTour(false)} />}
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-semibold">Annotation Workspace</h3>

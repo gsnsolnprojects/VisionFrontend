@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { apiRequest, apiUrl, getAuthHeaders } from "@/lib/api/config";
+import { apiUrl, getAuthHeaders } from "@/lib/api/config";
 import { BOX_COLORS, type Box } from "@/components/playground/LabelledThumbnail";
 
-/** Shared by the guides' animations (DatasetTourVisuals, TrainingTourVisuals): colours, photos, timing */
+/** Shared by Beginner's animations (DatasetTourVisuals, TrainingTourVisuals): colours, photos, timing */
 
-/** A labelled photo from the dataset, used as the example in the guide */
+/** A labelled photo from the dataset, used as the example */
 export interface TourExample {
   datasetId: string;
   fileId: string;
@@ -95,39 +95,3 @@ export const cropAround = (W: number, H: number, box: Box, times: number) => {
 };
 
 export const biggest = (boxes: Box[]) => [...boxes].sort((a, b) => b.w * b.h - a.w * a.h)[0];
-
-/**
- * A labelled photo for the guides: of the dataset's first photos, the one showing the most kinds of
- * defect. Loaded by itself, so a guide can show it on any step of the level.
- */
-export function useTourExample(datasetId: string, fileIds: string[]): TourExample | null {
-  const [example, setExample] = useState<TourExample | null>(null);
-  const idsKey = fileIds.slice(0, 12).join(",");
-  useEffect(() => {
-    const ids = idsKey ? idsKey.split(",") : [];
-    if (!ids.length) return;
-    let cancelled = false;
-    apiRequest<{ classes: { index: number; name: string }[]; labels: Record<string, Box[]> }>(
-      `/dataset/${encodeURIComponent(datasetId)}/file-labels?ids=${ids.map(encodeURIComponent).join(",")}`
-    )
-      .then((json) => {
-        if (cancelled) return;
-        // By index: a class hidden in the Playground leaves a gap
-        const classNames: string[] = [];
-        for (const c of json.classes) classNames[c.index] = c.name;
-        let best: { id: string; boxes: Box[]; kinds: number } | null = null;
-        for (const id of ids) {
-          const b = json.labels[id];
-          if (!b?.length) continue;
-          const kinds = new Set(b.map((x) => x.c)).size;
-          if (!best || kinds > best.kinds || (kinds === best.kinds && b.length > best.boxes.length && b.length <= 4)) best = { id, boxes: b, kinds };
-        }
-        if (best) setExample({ datasetId, fileId: best.id, boxes: best.boxes, classNames });
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [datasetId, idsKey]);
-  return example;
-}

@@ -6,15 +6,19 @@ export interface LevelProgress {
   level: number;
   mission: string;
   industry: string | null;
-  /** the GSN sample's project name in the library (Level 1) */
+  /** the GSN sample's project name in the library (Beginner) */
   sample: string | null;
   projectId: string | null;
+  /** false once the project (or practice space) it was built in is deleted */
+  projectExists: boolean;
   steps: string[];
   completedSteps: string[];
   /** the first step not done yet; null once the level is finished */
   nextStep: string | null;
   /** best label practice score, 0-1 */
   practiceScore: number | null;
+  /** best score in Beginner's final test, 0-1 */
+  assessmentScore: number | null;
   trainingJobId: string | null;
   /** The level's training run: queued (waiting for a GPU), running, or done */
   training: {
@@ -29,6 +33,21 @@ export interface LevelProgress {
   startedAt?: string;
   updatedAt: string;
 }
+
+export const BEGINNER = 1;
+/** Practice on GSN's photos, in a practice space: it isn't a project */
+export const MODERATE = 2;
+/** The student's own project */
+export const ADVANCED = 3;
+
+const LEVEL_NAMES: Record<number, string> = { [BEGINNER]: "Beginner", [MODERATE]: "Moderate", [ADVANCED]: "Advanced" };
+export const levelName = (level: number) => LEVEL_NAMES[level] ?? `Level ${level}`;
+
+/** What a level is about: "Nails" for a practice space called "Practice - Nails" or, a classmate having one, "Practice - Nails-2" */
+export const missionLabel = (mission: string) => mission.replace(/^practice - (.+?)(-\d+)?$/i, "$1");
+
+/** Beginner needs no project; the others last as long as theirs does */
+export const isLive = (level: LevelProgress) => level.level === BEGINNER || level.projectExists;
 
 /** GET /api/playground/levels - the student's levels, the one they touched last first */
 export const getLevels = () => apiRequest<{ levels: LevelProgress[] }>("/playground/levels", { maxRetries: 1 });
@@ -57,6 +76,7 @@ export const saveLevelProgress = (body: {
   mission: string;
   step?: string;
   practiceScore?: number;
+  assessmentScore?: number;
   cleanPhotos?: number;
   /** Practice photos labelled, and how many there were */
   practicePhotos?: number;

@@ -39,6 +39,8 @@ export interface Project {
   created_at: string;
   project_type: string;
   publish_to_live: boolean;
+  /** a Moderate practice space, not one of their projects */
+  is_practice?: boolean;
 }
 
 export interface JoinRequest {

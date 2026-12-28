@@ -180,4 +180,5 @@ export interface ModelQuota {
 }
 
 /** How many more models the user's company may train (customers outside GSN are limited) */
-export const getModelQuota = () => apiRequest<ModelQuota>("/models/quota", { maxRetries: 1 });
+export const getModelQuota = (project?: string) =>
+  apiRequest<ModelQuota>(`/models/quota${project ? `?project=${encodeURIComponent(project)}` : ""}`, { maxRetries: 1 });

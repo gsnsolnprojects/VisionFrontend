@@ -20,7 +20,7 @@ import { useWorkspaceKind } from "@/lib/workspaceKind";
 import { cn } from "@/lib/utils";
 
 /**
- * The Introduction (/introduction), before Level 1: what machine vision is for, the four
+ * The Introduction (/introduction), before Beginner: what machine vision is for, the four
  * main types of models and how each one works, then why the Playground begins with object detection. A
  * welcome, then five hands-on screens, each following on from the one before; any of them can be skipped. It needs no plan and uses no allowance.
  */
@@ -55,7 +55,7 @@ const SCREENS: { name: string; title: string; text: string; Body?: React.FC }[] 
   {
     name: "Start",
     title: "Let's start with object detection",
-    text: "You know the four types now. This is the one we begin with: you'll learn it in Level 1 and build it in Level 2.",
+    text: "You know the four types now. This is the one we begin with: you'll learn it in Beginner, practise it in Moderate and build your own in Advanced.",
     Body: StartWithDetection,
   },
 ];
@@ -99,15 +99,15 @@ const IntroductionPage: React.FC = () => {
 
   const pickIndustry = () => navigate("/dashboard", { state: { pickIndustry: true } });
 
-  const startLevelOne = async () => {
+  const startBeginner = async () => {
     setOpening(true);
     try {
       const { datasets } = await getSamples();
       const sample = datasets.find((d) => d.project.trim().toLowerCase() === RECOMMENDED_SAMPLE?.toLowerCase());
-      if (sample) navigate(`/level-1/${sample.id}`);
+      if (sample) navigate(`/beginner/${sample.id}`);
       else pickIndustry();
     } catch (err) {
-      toast({ title: "Couldn't open Level 1", description: (err as Error).message, variant: "destructive" });
+      toast({ title: "Couldn't open Beginner", description: (err as Error).message, variant: "destructive" });
       setOpening(false);
     }
   };
@@ -188,8 +188,8 @@ const IntroductionPage: React.FC = () => {
             <Button variant="outline" onClick={pickIndustry}>
               Pick another industry
             </Button>
-            <Button className="gap-1.5" disabled={opening} onClick={startLevelOne}>
-              Start Level 1 <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <Button className="gap-1.5" disabled={opening} onClick={startBeginner}>
+              Start Beginner <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
         )}

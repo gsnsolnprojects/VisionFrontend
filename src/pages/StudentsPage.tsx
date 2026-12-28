@@ -14,6 +14,7 @@ import { ClassCodeCard } from "@/components/team/ClassCodeCard";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
 import { apiUrl, getAuthHeaders } from "@/lib/api/config";
+import { levelName, missionLabel } from "@/lib/api/levels";
 import { getStudent, getStudents, type StudentDetail, type StudentProject, type StudentRow } from "@/lib/api/students";
 
 /** My Students: an organisation's admin follows the users in it. Read only. */
@@ -23,7 +24,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 const levelText = (s: StudentRow) => {
   if (!s.level) return "Not started";
-  return s.levelsFinished.includes(s.level) ? `Level ${s.level} finished` : `On Level ${s.level}`;
+  return s.levelsFinished.includes(s.level) ? `${levelName(s.level)} finished` : `On ${levelName(s.level)}`;
 };
 
 const TRAINING_STATUS: Record<string, string> = {
@@ -149,7 +150,10 @@ const ProjectCard: React.FC<{ project: StudentProject }> = ({ project }) => {
   return (
     <li className="rounded-2xl border bg-card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold text-foreground">{project.name}</h3>
+        <h3 className="font-semibold text-foreground">
+          {missionLabel(project.name)}
+          {project.isPractice && <span className="ml-2 text-xs font-normal text-muted-foreground">Moderate practice</span>}
+        </h3>
         <p className="text-xs text-muted-foreground">Created {formatDate(project.createdAt)}</p>
       </div>
       <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
@@ -258,7 +262,7 @@ const Student: React.FC<{ id: string }> = ({ id }) => {
           <ul className="divide-y rounded-2xl border bg-card">
             {student.levels.map((l) => (
               <li key={`${l.level}-${l.mission}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
-                <span className="font-medium text-foreground">Level {l.level}: {l.mission}</span>
+                <span className="font-medium text-foreground">{levelName(l.level)}: {missionLabel(l.mission)}</span>
                 <span className="text-muted-foreground">
                   {l.finishedAt ? `Finished ${formatDate(l.finishedAt)}` : `${l.stepsDone} of ${l.steps} steps done`}
                   {l.practiceScore !== null && `, labelling match ${percent(l.practiceScore)}`}
@@ -290,9 +294,9 @@ const Student: React.FC<{ id: string }> = ({ id }) => {
       </section>
 
       <section aria-labelledby="student-projects" className="space-y-3">
-        <h2 id="student-projects" className="text-lg font-semibold">Projects</h2>
+        <h2 id="student-projects" className="text-lg font-semibold">Practice and projects</h2>
         {student.projects.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No projects yet.</p>
+          <p className="text-sm text-muted-foreground">Nothing here yet.</p>
         ) : (
           <ul className="space-y-4">
             {student.projects.map((p) => <ProjectCard key={p.id} project={p} />)}

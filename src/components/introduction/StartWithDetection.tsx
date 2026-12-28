@@ -15,8 +15,9 @@ const REASONS = [
 
 const PATH: { title: string; text: string; state: "done" | "next" | "later" }[] = [
   { title: "Introduction", text: "You know what vision AI can do.", state: "done" },
-  { title: "Level 1", text: "Practise on GSN's real photos and test a model we trained.", state: "next" },
-  { title: "Level 2", text: "Train and test a model on your own photos.", state: "later" },
+  { title: "Beginner", text: "Every step of AI inspection, explained on real photos.", state: "next" },
+  { title: "Moderate", text: "Practise on GSN's photos: label them and train a real model.", state: "later" },
+  { title: "Advanced", text: "Your own project, with your own photos.", state: "later" },
 ];
 
 export const StartWithDetection: React.FC = () => {
@@ -44,7 +45,7 @@ export const StartWithDetection: React.FC = () => {
         <h2 id="path-heading" className="text-sm font-semibold text-foreground">
           Your path
         </h2>
-        <ol className="mt-3 grid gap-3 sm:grid-cols-3">
+        <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PATH.map(({ title, text, state }) => (
             <li key={title} className={cn("rounded-xl border p-4", state === "next" ? "border-ring bg-secondary/60" : "bg-card")}>
               <p className="flex items-center gap-2 text-sm font-semibold text-foreground">

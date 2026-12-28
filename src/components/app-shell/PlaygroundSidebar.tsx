@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams, matchPath } from "react-router-dom";
-import { Award, BookOpen, ChevronDown, CreditCard, FileBarChart, FlaskConical, FolderOpen, GraduationCap, Images, LayoutDashboard, Menu, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, ChevronDown, CreditCard, FileBarChart, FlaskConical, FolderOpen, GraduationCap, Images, LayoutDashboard, Menu, PenLine, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { listProjects } from "@/lib/api/account";
 import { useProfile } from "@/hooks/useProfile";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -9,7 +9,8 @@ import { useSidebar } from "./sidebar-context";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { guidedMissionForSample } from "@/components/dashboard/IndustryPicker";
-import { getLevels, type LevelProgress } from "@/lib/api/levels";
+import { BEGINNER_STEPS } from "@/components/beginner/steps";
+import { ADVANCED, BEGINNER, getLevels, levelName, missionLabel, MODERATE, type LevelProgress } from "@/lib/api/levels";
 import { getSamples, type SampleDataset } from "@/lib/api/samples";
 import { BILLING_ROUTE } from "@/contexts/plan-access-context";
 import { SETTINGS_BASE, settingsSectionAt, settingsSectionsFor } from "@/components/settings/settingsSections";
@@ -17,9 +18,9 @@ import { cn } from "@/lib/utils";
 import { PlanUsageCard } from "./PlanUsageCard";
 
 /**
- * Sidebar for Playground workspaces: the overview, Level 1 (the samples the student has started) and
- * Level 2 (their projects), resources and the plan card. A sample or project opens to the same four
- * steps, which lead to it. Settings opens to its sections. Other workspaces keep AppSidebar's menu. With `preview`
+ * Sidebar for Playground workspaces: the overview, Beginner (the samples the student has started),
+ * Moderate (their practice) and Advanced (their projects), resources and the plan card. Each one opens
+ * to its steps, which lead to it. Settings opens to its sections. Other workspaces keep AppSidebar's menu. With `preview`
  * (a company that hasn't chosen a plan yet): only Overview, Learning centre, Plan & billing and
  * Settings, and the plan card asks them to choose Playground.
  */
@@ -39,7 +40,7 @@ interface Item {
 
 interface Group {
   key: string;
-  level: 1 | 2;
+  level: number;
   name: string;
   active: boolean;
   items: Item[];
@@ -61,16 +62,14 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
   const [levels, setLevels] = useState<LevelProgress[]>([]);
   const [samples, setSamples] = useState<SampleDataset[]>([]);
   /** The open level and the open sample or project in it; opening another closes them */
-  const [openLevel, setOpenLevel] = useState<1 | 2 | null>(null);
+  const [openLevel, setOpenLevel] = useState<number | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const routeProjectId = matchPath("/dataset/:id", location.pathname)?.params.id ?? null;
   const routeSampleId =
-    matchPath("/level-1/:sampleId", location.pathname)?.params.sampleId ??
-    matchPath("/practice/:sampleId", location.pathname)?.params.sampleId ??
-    null;
+    matchPath("/beginner/:sampleId", location.pathname)?.params.sampleId ?? null;
   const stepParam = searchParams.get("step");
 
   useEffect(() => {
@@ -107,51 +106,66 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
 
   const onOverview = location.pathname === "/dashboard" && !searchParams.get("view");
 
-  /** The four steps of a level or project; `isOn` says whether that step's page is open now */
-  const stepItems = (paths: [string, string, string, string], isOn: (i: number) => boolean): Item[] =>
-    [
-      { label: "Dataset & labels", Icon: Images },
-      { label: "Train a model", Icon: GraduationCap },
-      { label: "Test & evaluate", Icon: FlaskConical },
-      { label: "Reports", Icon: FileBarChart },
-    ].map((item, i) => ({ ...item, active: isOn(i), onClick: () => go(paths[i]) }));
+  const open = (step: string, label: string, Icon: LucideIcon, path: string, current: string | null): Item => ({
+    label,
+    Icon,
+    active: current === step,
+    onClick: () => go(path),
+  });
+
+  /** The steps of a sample in Beginner; `current` is the one open now */
+  const beginnerItems = (id: string, current: string | null): Item[] =>
+    BEGINNER_STEPS.map((s) => open(s.id, s.label, s.Icon, `/beginner/${id}?step=${s.id}`, current));
+
+  /** The steps of a project, or of a practice space, which starts with the warm-up */
+  const projectItems = (id: string, current: string | null, warmUp: boolean): Item[] => [
+    ...(warmUp ? [open("practice", "Warm-up", PenLine, `/dataset/${id}?step=practice`, current)] : []),
+    open("label", "Dataset & labels", Images, `/dataset/${id}`, current),
+    open("train", "Train a model", GraduationCap, `/dataset/${id}?step=train`, current),
+    open("test", "Test & evaluate", FlaskConical, `/dataset/${id}?step=test`, current),
+    open("report", "Reports", FileBarChart, `/dataset/${id}?step=report`, current),
+  ];
 
   const groups: Group[] = useMemo(() => {
     if (preview) return [];
-    // Level 1 belongs to a GSN sample. The one open now shows even before its progress has come back.
-    const levelOne = new Map<string, string>();
+    // Beginner belongs to a GSN sample. The one open now shows even before its progress has come back.
+    const beginner = new Map<string, string>();
     for (const row of levels) {
-      if (row.level !== 1 || !row.sample) continue;
+      if (row.level !== BEGINNER || !row.sample) continue;
       const sample = samples.find((d) => sameProject(d.project, row.sample ?? ""));
-      if (sample) levelOne.set(sample.id, row.mission);
+      if (sample) beginner.set(sample.id, row.mission);
     }
     const openSample = routeSampleId ? samples.find((d) => d.id === routeSampleId) : null;
-    if (openSample && !levelOne.has(openSample.id)) {
-      levelOne.set(openSample.id, guidedMissionForSample(openSample.project)?.mission.title ?? openSample.name);
+    if (openSample && !beginner.has(openSample.id)) {
+      beginner.set(openSample.id, guidedMissionForSample(openSample.project)?.mission.title ?? openSample.name);
     }
-    const levelOneStep = ["dataset", "training", "test", "report"].indexOf(stepParam === "practice" ? "dataset" : stepParam ?? "dataset");
-    const projectStep = ["label", "train", "test", "report"].indexOf(stepParam ?? "label");
+    const moderate = levels.filter((l) => l.level === MODERATE && l.projectExists && l.projectId);
+    const inModerate = new Set(moderate.map((l) => l.projectId));
     return [
-      ...[...levelOne.entries()].map(([id, mission]) => ({
-        key: `level-1-${id}`,
-        level: 1 as const,
+      ...[...beginner.entries()].map(([id, mission]) => ({
+        key: `beginner-${id}`,
+        level: BEGINNER,
         name: mission,
         active: routeSampleId === id,
-        items: stepItems(
-          [`/level-1/${id}?step=dataset`, `/level-1/${id}?step=training`, `/level-1/${id}?step=test`, `/level-1/${id}?step=report`],
-          (i) => routeSampleId === id && levelOneStep === i
-        ),
+        items: beginnerItems(id, routeSampleId === id ? stepParam ?? BEGINNER_STEPS[0].id : null),
       })),
-      ...projects.map((p) => ({
-        key: `project-${p.id}`,
-        level: 2 as const,
-        name: p.name,
-        active: routeProjectId === p.id,
-        items: stepItems(
-          [`/dataset/${p.id}`, `/dataset/${p.id}?step=train`, `/dataset/${p.id}?step=test`, `/dataset/${p.id}?step=report`],
-          (i) => routeProjectId === p.id && projectStep === i
-        ),
+      ...moderate.map((l) => ({
+        key: `project-${l.projectId}`,
+        level: MODERATE,
+        name: missionLabel(l.mission),
+        active: routeProjectId === l.projectId,
+        // Work from before practice spaces is one of their projects, without a warm-up
+        items: projectItems(l.projectId!, routeProjectId === l.projectId ? stepParam ?? "label" : null, !projects.some((p) => p.id === l.projectId)),
       })),
+      ...projects
+        .filter((p) => !inModerate.has(p.id))
+        .map((p) => ({
+          key: `project-${p.id}`,
+          level: ADVANCED,
+          name: p.name,
+          active: routeProjectId === p.id,
+          items: projectItems(p.id, routeProjectId === p.id ? stepParam ?? "label" : null, false),
+        })),
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preview, levels, samples, projects, routeSampleId, routeProjectId, stepParam]);
@@ -310,10 +324,10 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
     );
   };
 
-  const renderLevel = (level: 1 | 2, Icon: LucideIcon) => {
+  const renderLevel = (level: number, Icon: LucideIcon) => {
     const inLevel = groups.filter((g) => g.level === level);
     if (!inLevel.length) return null;
-    return renderFolder(`Level ${level}`, Icon, {
+    return renderFolder(levelName(level), Icon, {
       expanded: openLevel === level,
       active: inLevel.some((g) => g.active),
       onExpand: (open) => setOpenLevel(open ? level : null),
@@ -360,8 +374,9 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
               )}
               {renderItem(overview)}
               {hasStudents && renderItem(students)}
-              {renderLevel(1, Sparkles)}
-              {renderLevel(2, FolderOpen)}
+              {renderLevel(BEGINNER, Sparkles)}
+              {renderLevel(MODERATE, PenLine)}
+              {renderLevel(ADVANCED, FolderOpen)}
             </div>
 
             <div className="space-y-1">

@@ -18,13 +18,14 @@ import {
   Target,
   Trophy,
   type LucideIcon,
+  Medal,
 } from "lucide-react";
 import type { BadgeTier } from "@/lib/api/badges";
 import { cn } from "@/lib/utils";
 
 /** Every Playground badge. The server decides who has earned which (services/playgroundBadgeService.js). */
 
-export type BadgeGroup = "level1" | "level2" | "skill";
+export type BadgeGroup = "beginner" | "moderate" | "advanced" | "skill";
 
 export interface BadgeInfo {
   id: string;
@@ -47,110 +48,119 @@ export const BADGES: BadgeInfo[] = [
   {
     id: "data_explorer",
     name: "Data Explorer",
-    group: "level1",
+    group: "beginner",
     Icon: Search,
-    how: "Finish See the data in Level 1",
+    how: "Finish Good photos in Beginner",
     learned: "You know what a dataset is, what labels are and why photos are split into groups.",
-    next: "Next: draw your own labels.",
-  },
-  {
-    id: "labelling_practice",
-    name: "Labelling Practice",
-    group: "level1",
-    Icon: PenLine,
-    how: "Label practice photos in Level 1",
-    learned: "You drew your own labels and compared them with GSN's.",
-    tiers: ["1 photo", "10 photos", "all 20 photos"],
-    next: "Next: see how a model learns from labels like these.",
+    next: "Next: see how a model learns from them.",
   },
   {
     id: "training_fundamentals",
     name: "Training Fundamentals",
-    group: "level1",
+    group: "beginner",
     Icon: BookOpen,
-    how: "Finish How training works in Level 1",
-    learned: "You know the stages of training, what its settings do and how a model is scored.",
-    next: "Next: test GSN's model.",
-  },
-  {
-    id: "first_model_test",
-    name: "First Model Test",
-    group: "level1",
-    Icon: FlaskConical,
-    how: "Test GSN's model in Level 1",
-    learned: "You tested a model and compared what it found with the right answers.",
-    next: "Next: turn your test into a report.",
-  },
-  {
-    id: "first_report",
-    name: "First Inspection Report",
-    group: "level1",
-    Icon: FileText,
-    how: "Make a report in Level 1",
-    learned: "You turned test results into a report, the way a factory team shares them.",
+    how: "Finish Training in Beginner",
+    learned: "You know how a model learns from labelled photos, and how to read a training run.",
   },
   {
     id: "vision_m_foundations",
     name: "Vision-M Foundations",
-    group: "level1",
+    group: "beginner",
     Icon: Award,
-    how: "Finish every step of Level 1",
-    learned: "You finished Level 1 and saw how AI inspection works from photos to report.",
-    next: "Next: build your own model in Level 2.",
+    how: "Finish every lesson of Beginner and pass its final test",
+    learned: "You finished Beginner and know how AI inspection works, from the problem to the factory line.",
+    next: "Next: practise it yourself in Moderate.",
     milestone: true,
   },
   {
-    id: "dataset_builder",
-    name: "Dataset Builder",
-    group: "level2",
-    Icon: Database,
-    how: "Upload at least 10 of your own photos in Level 2",
-    learned: "You started your own dataset with your own photos.",
-    tiers: ["10 photos", "25 photos", "50 photos"],
-    next: "Next: label them."
+    id: "labelling_practice",
+    name: "Labelling Practice",
+    group: "moderate",
+    Icon: PenLine,
+    how: "Label warm-up photos in Moderate",
+    learned: "You drew your own labels and compared them with GSN's.",
+    tiers: ["1 photo", "10 photos", "all 20 photos"],
+    next: "Next: label the photos your model will learn from.",
   },
   {
     id: "data_labeller",
     name: "Data Labeller",
-    group: "level2",
+    group: "moderate",
     Icon: Boxes,
-    how: "Label at least 10 of your own photos in Level 2",
-    learned: "You labelled your own photos for a model to learn from.",
+    how: "Label at least 10 photos for a model to learn from",
+    learned: "You labelled photos for a model to learn from.",
     tiers: ["10 photos", "25 photos", "50 photos"],
     next: "Next: train your model.",
   },
   {
     id: "model_trainer",
     name: "Model Trainer",
-    group: "level2",
+    group: "moderate",
     Icon: GraduationCap,
-    how: "Finish a training run in Level 2",
-    learned: "You trained your own AI inspection model.",
+    how: "Finish a training run in Moderate or Advanced",
+    learned: "You trained a real AI inspection model.",
     next: "Next: test it on photos it hasn't seen.",
+  },
+  {
+    id: "first_model_test",
+    name: "First Model Test",
+    group: "moderate",
+    Icon: FlaskConical,
+    how: "Test your model in Moderate",
+    learned: "You tested a model and compared what it found with the right answers.",
+    next: "Next: turn your test into a report.",
+  },
+  {
+    id: "first_report",
+    name: "First Inspection Report",
+    group: "moderate",
+    Icon: FileText,
+    how: "Make a report in Moderate",
+    learned: "You turned test results into a report, the way a factory team shares them.",
+  },
+  {
+    id: "vision_m_practitioner",
+    name: "Vision-M Practitioner",
+    group: "moderate",
+    Icon: Medal,
+    how: "Finish Moderate: label, train, test and report",
+    learned: "You took GSN's photos all the way to a trained and tested model.",
+    next: "Next: do it with your own photos in Advanced.",
+    milestone: true,
+  },
+  {
+    id: "dataset_builder",
+    name: "Dataset Builder",
+    group: "advanced",
+    Icon: Database,
+    how: "Upload at least 10 of your own photos in Advanced",
+    learned: "You started your own dataset with your own photos.",
+    tiers: ["10 photos", "25 photos", "50 photos"],
+    next: "Next: label them.",
   },
   {
     id: "model_evaluator",
     name: "Model Evaluator",
-    group: "level2",
+    group: "advanced",
     Icon: Target,
-    how: "Test your own model in Level 2",
+    how: "Test your own model in Advanced",
     learned: "You measured how your own model really performs.",
     next: "Next: make a report of its results.",
   },
   {
     id: "inspection_reporter",
     name: "Inspection Reporter",
-    group: "level2",
+    group: "advanced",
     Icon: BarChart3,
-    how: "Make a report of your own model in Level 2",
+    how: "Make a report of your own model in Advanced",
     learned: "You reported your own model's results.",
   },
   {
     id: "vision_m_builder",
     name: "Vision-M Builder",
-    group: "level2",
+    group: "advanced",
     Icon: Trophy,
-    how: "Finish every step of Level 2",
+    how: "Finish every step of Advanced",
     learned: "You built, trained, tested and reported on your own AI inspection model.",
     next: "Label more photos to make your model even better.",
     milestone: true,
@@ -185,17 +195,19 @@ export const BADGES: BadgeInfo[] = [
 ];
 
 export const BADGE_GROUPS: { id: BadgeGroup; title: string; text: string; Icon: LucideIcon }[] = [
-  { id: "level1", title: "Level 1: Learn", text: "Earned by working through a real GSN sample.", Icon: Layers },
-  { id: "level2", title: "Level 2: Build", text: "Earned by building your own model.", Icon: Boxes },
+  { id: "beginner", title: "Beginner", text: "Earned by learning how AI inspection works.", Icon: Layers },
+  { id: "moderate", title: "Moderate", text: "Earned by practising on GSN's photos.", Icon: PenLine },
+  { id: "advanced", title: "Advanced", text: "Earned by building your own model on your own photos.", Icon: Boxes },
   { id: "skill", title: "Skill", text: "Earned by doing the work especially well.", Icon: Crosshair },
 ];
 
 export const badgeInfo = (id: string) => BADGES.find((b) => b.id === id);
 
-/** Dark for Level 1, lime for Level 2, gold for skill, and an extra ring for finishing a level */
+/** Dark for Beginner, lime for Moderate, green for Advanced, gold for skill, and an extra ring for finishing a level */
 const MEDAL_COLORS: Record<BadgeGroup, { fill: string; ring: string; icon: string }> = {
-  level1: { fill: "var(--pg-ink-c)", ring: "var(--pg-accent-c)", icon: "var(--pg-accent-c)" },
-  level2: { fill: "var(--pg-accent-c)", ring: "var(--pg-ink-c)", icon: "var(--pg-ink-c)" },
+  beginner: { fill: "var(--pg-ink-c)", ring: "var(--pg-accent-c)", icon: "var(--pg-accent-c)" },
+  moderate: { fill: "var(--pg-accent-c)", ring: "var(--pg-ink-c)", icon: "var(--pg-ink-c)" },
+  advanced: { fill: "#1f5a43", ring: "var(--pg-accent-c)", icon: "#ffffff" },
   skill: { fill: "#f2c14e", ring: "#8a6410", icon: "#3d2c05" },
 };
 

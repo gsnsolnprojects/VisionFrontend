@@ -1,6 +1,6 @@
 import { Check, GraduationCap, Sparkles, Target } from "lucide-react";
 
-/** What happens during training, for the Train step and Level 1's explanation */
+/** What happens during training, for the Train step and Beginner's explanation */
 export const TRAINING_JOURNEY = [
   { Icon: Check, title: "Check photos and labels", text: "Every photo and its labels are read and checked, so nothing broken goes in." },
   {

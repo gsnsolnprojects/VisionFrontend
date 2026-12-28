@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 /**
- * Offered right after a student saves their labels in Level 2: what augmentation is, why it helps,
+ * Offered right after a student saves their labels in Moderate or Advanced: what augmentation is, why it helps,
  * how many photos they have against the most their plan allows, and a button to start it. Copies
  * are made only from labelled photos, and only once there are enough of them.
  */

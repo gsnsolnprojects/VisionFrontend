@@ -1,14 +1,14 @@
 import type { TourStep } from "./GuidedTour";
 
 /**
- * The walkthroughs of Level 2. Level 1 has already explained what a dataset, a label, a split, a setting
- * and a score are, so these don't: they're about making good decisions on a real project.
+ * The walkthroughs of Moderate and Advanced. Beginner has already explained what a dataset, a label, a
+ * split, a setting and a score are, so these don't: they're about making good decisions on real work.
  */
 
-export const LEVEL_TWO_START_TOUR: TourStep[] = [
+export const PROJECT_START_TOUR: TourStep[] = [
   {
     title: "This one is real",
-    text: "In Level 1, GSN made the choices and nothing you did was saved. Here your photos, labels and training runs are real, and the result depends on your decisions. You know the basics, so this guide is about deciding well.",
+    text: "In Moderate, GSN chose the photos. Here everything is yours: the photos, the labels, the settings and the model, and the result depends on your decisions. This guide is about deciding well.",
   },
   {
     target: "l2-name",
@@ -25,14 +25,9 @@ export const LEVEL_TWO_START_TOUR: TourStep[] = [
     title: "Few photos make a weak exam",
     text: "Your labelled photos are split by themselves, and only about one in ten is kept for the test. From a small set that's just 2 or 3 photos, so one lucky result can look like a great score. More photos make your test mean more.",
   },
-  {
-    target: "l2-gsn",
-    title: "Using GSN's photos instead",
-    text: "A fair way to try the full process. GSN's boxes don't come with them, so the model learns only from the ones you draw. Remember it will learn GSN's parts, not yours.",
-  },
 ];
 
-export const LEVEL_TWO_DATA_TOUR: TourStep[] = [
+export const PROJECT_DATA_TOUR: TourStep[] = [
   {
     target: "l2-dataset",
     title: "Fix the data before the settings",
@@ -61,11 +56,11 @@ export const LEVEL_TWO_DATA_TOUR: TourStep[] = [
   {
     target: "l2-next",
     title: "Your next move",
-    text: "This takes you to the next photo to label, and to training once you have enough. Each Level 2 page has its own guide, and Show guide replays it.",
+    text: "This takes you to the next photo to label, and to training once you have enough. Each page has its own guide, and Show guide replays it.",
   },
 ];
 
-export const LEVEL_TWO_LABELLING_TOUR: TourStep[] = [
+export const PROJECT_LABELLING_TOUR: TourStep[] = [
   {
     title: "Nobody checks your boxes now",
     text: "In practice, every box was compared with GSN's. Here there's no answer to compare with. The model learns exactly what you draw, mistakes included, so you are now the one who decides what a defect is.",
@@ -102,7 +97,7 @@ export const LEVEL_TWO_LABELLING_TOUR: TourStep[] = [
   },
 ];
 
-export const LEVEL_TWO_TRAIN_TOUR: TourStep[] = [
+export const PROJECT_TRAIN_TOUR: TourStep[] = [
   {
     title: "Training is an experiment",
     text: "You know what the settings mean. The skill now is using them: run, read the score, change one thing, run again. Change several at once and you won't know which one helped.",
@@ -110,7 +105,7 @@ export const LEVEL_TWO_TRAIN_TOUR: TourStep[] = [
   {
     target: "train-numbers",
     title: "Check these before you spend a run",
-    text: "A misspelt or unwanted label here will be learned as it is, so fix it in step 1 first. Look at the photo counts too: with very few to check itself on, the model's score can jump around and mean little.",
+    text: "A misspelt or unwanted label here will be learned as it is, so fix the labels first. Look at the photo counts too: with very few to check itself on, the model's score can jump around and mean little.",
   },
   {
     target: "train-size",
@@ -139,10 +134,10 @@ export const LEVEL_TWO_TRAIN_TOUR: TourStep[] = [
   },
 ];
 
-export const LEVEL_TWO_TEST_TOUR: TourStep[] = [
+export const PROJECT_TEST_TOUR: TourStep[] = [
   {
     title: "Now it's your model on trial",
-    text: "In Level 1, a bad result was GSN's model. Here it's feedback on your own photos and labels, and that makes a bad result useful: it tells you what to fix.",
+    text: "The result is feedback on your photos and labels, and that makes even a bad result useful: it tells you what to fix.",
   },
   {
     target: "test-model",
@@ -161,7 +156,7 @@ export const LEVEL_TWO_TEST_TOUR: TourStep[] = [
   },
 ];
 
-export const LEVEL_TWO_RESULTS_TOUR: TourStep[] = [
+export const PROJECT_RESULTS_TOUR: TourStep[] = [
   {
     target: "result-summary",
     title: "Found, missed and extra",
@@ -188,11 +183,11 @@ export const LEVEL_TWO_RESULTS_TOUR: TourStep[] = [
   },
 ];
 
-export const LEVEL_TWO_REPORT_TOUR: TourStep[] = [
+export const PROJECT_REPORT_TOUR: TourStep[] = [
   {
     target: "report-list",
     title: "Read it as someone who wasn't there",
-    text: "A report answers one question for someone who never saw your project: can this model be trusted on the line? Reading yours as that person is your last check.",
+    text: "A report answers one question for someone who never saw your work: can this model be trusted on the line? Reading yours as that person is your last check.",
   },
   {
     target: "report-download",
@@ -201,6 +196,6 @@ export const LEVEL_TWO_REPORT_TOUR: TourStep[] = [
   },
   {
     title: "A model is never really finished",
-    text: "Real inspection teams repeat this loop: find what the model misses, add those photos, label, train and test again. You can go back to step 1 and do the same to make your model better.",
+    text: "Real inspection teams repeat this loop: find what the model misses, add those photos, label, train and test again. You can go back to labelling and do the same to make your model better.",
   },
 ];

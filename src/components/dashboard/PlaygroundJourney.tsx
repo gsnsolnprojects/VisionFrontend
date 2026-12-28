@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/useProfile";
 import { apiRequest } from "@/lib/api/config";
 import { getBadges, onProgressSaved, type EarnedBadge } from "@/lib/api/badges";
-import type { LevelProgress } from "@/lib/api/levels";
+import { ADVANCED, BEGINNER, levelName, missionLabel, MODERATE, type LevelProgress } from "@/lib/api/levels";
 import { useIntroDone } from "@/components/introduction/introProgress";
 import { BADGES, BadgeMedal, badgeInfo } from "@/components/playground/badges";
 import { fadeInUpVariants, staggerContainerVariants } from "@/utils/animations";
@@ -43,7 +43,7 @@ const LEARN: { Icon: LucideIcon; title: string; text: string }[] = [
 ];
 
 /**
- * For someone who hasn't started anything yet: the Introduction first, then Level 1. Before a plan,
+ * For someone who hasn't started anything yet: the Introduction first, then Beginner. Before a plan,
  * the main button leads to choosing one; the Introduction can be taken already.
  */
 export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onChoosePlan }) => {
@@ -53,12 +53,12 @@ export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onC
   const main = onChoosePlan
     ? { label: "Choose Playground", onClick: onChoosePlan, Icon: ArrowRight }
     : introDone
-      ? { label: "Start Level 1", onClick: goToLevels, Icon: ArrowDown }
+      ? { label: "Start Beginner", onClick: goToLevels, Icon: ArrowDown }
       : { label: "Start here: Introduction", onClick: openIntro, Icon: ArrowRight };
   const other =
     onChoosePlan || introDone
       ? { label: introDone ? "See the Introduction again" : "Try the Introduction first", onClick: openIntro }
-      : { label: "Skip to Level 1", onClick: goToLevels };
+      : { label: "Skip to Beginner", onClick: goToLevels };
   return (
     <motion.section
       variants={fadeInUpVariants}
@@ -126,23 +126,27 @@ export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onC
 
 type StopState = "done" | "now" | "later";
 
-/** Introduction, Level 1, Level 2, done: where the student is on the way */
+/** Introduction, the three levels, done: where the student is on the way */
 export const JourneyMap: React.FC<{ levels: LevelProgress[] }> = ({ levels }) => {
   const navigate = useNavigate();
   const introDone = useIntroDone();
   const started = levels.some((l) => l.completedSteps.length > 0);
-  const oneDone = levels.some((l) => l.level === 1 && l.finishedAt);
-  const twoDone = levels.some((l) => l.level === 2 && l.finishedAt);
-  const twoStarted = levels.some((l) => l.level === 2 && l.completedSteps.length > 0);
+  const has = (level: number) => levels.some((l) => l.level === level && l.completedSteps.length > 0);
+  const done = (level: number) => levels.some((l) => l.level === level && l.finishedAt);
+  const order = [BEGINNER, MODERATE, ADVANCED];
+  // Where they are: the furthest level they started and didn't finish, or else the first one still to do
+  const current = !introDone && !started ? null : [...order].reverse().find((n) => has(n) && !done(n)) ?? order.find((n) => !done(n));
+  const stateOf = (level: number): StopState => (done(level) ? "done" : level === current ? "now" : "later");
   // The Introduction is the next stop only for someone who hasn't started a level without it
-  const stops: { title: string; text: string; state: StopState; onOpen?: () => void }[] = [
+  const stops: { title: string; text: string; state: StopState; level?: number; onOpen?: () => void }[] = [
     { title: "Introduction", text: "See what vision AI can do", state: introDone ? "done" : started ? "later" : "now", onOpen: () => navigate("/introduction") },
-    { title: "Level 1", text: "Learn on a real sample", state: oneDone ? "done" : (twoStarted && !twoDone) || (!introDone && !started) ? "later" : "now" },
-    { title: "Level 2", text: "Build your own model", state: twoDone ? "done" : oneDone || twoStarted ? "now" : "later" },
-    { title: "Done", text: "Your own AI inspection model, built and tested", state: oneDone && twoDone ? "now" : "later" },
+    { title: levelName(BEGINNER), text: "Learn every step", state: stateOf(BEGINNER), level: BEGINNER },
+    { title: levelName(MODERATE), text: "Practise on GSN's photos", state: stateOf(MODERATE), level: MODERATE },
+    { title: levelName(ADVANCED), text: "Build your own model", state: stateOf(ADVANCED), level: ADVANCED },
+    { title: "Done", text: "Your own AI inspection model, built and tested", state: order.every(done) ? "now" : "later" },
   ];
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Your journey">
+    <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Your journey">
       {stops.map((stop) => (
         <li
           key={stop.title}
@@ -160,7 +164,7 @@ export const JourneyMap: React.FC<{ levels: LevelProgress[] }> = ({ levels }) =>
               stop.state === "now" && "border-transparent bg-foreground text-background"
             )}
           >
-            {stop.state === "done" ? <Check className="h-4 w-4" aria-label="Done" /> : stop.title === "Done" ? <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> : stop.onOpen ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : stop.title.slice(-1)}
+            {stop.state === "done" ? <Check className="h-4 w-4" aria-label="Done" /> : stop.title === "Done" ? <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> : stop.onOpen ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : stop.level}
           </span>
           <span>
             <span className="block text-sm font-semibold text-foreground">{stop.title}</span>
@@ -238,8 +242,26 @@ export const BadgeShelf: React.FC = () => {
   );
 };
 
+const LEVEL_DONE: Record<number, { text: string; button: string; to: (level: LevelProgress) => string }> = {
+  [BEGINNER]: {
+    text: "You know how AI inspection works, from photos to a trained model. Now try it yourself on GSN's photos.",
+    button: "Go to Moderate",
+    to: () => "/moderate",
+  },
+  [MODERATE]: {
+    text: "You labelled photos, trained a real model and tested it. Now do it with your own photos.",
+    button: "Go to Advanced",
+    to: () => "/advanced",
+  },
+  [ADVANCED]: {
+    text: "You built, trained and tested your own AI model. That's the same path a real inspection project follows.",
+    button: "Make it better: label more photos",
+    to: (level) => `/dataset/${level.projectId}`,
+  },
+};
+
 /** Marks finishing a level, with what the student really made */
-export const LevelCompleteCard: React.FC<{ level: LevelProgress; onNext: () => void }> = ({ level, onNext }) => {
+export const LevelCompleteCard: React.FC<{ level: LevelProgress }> = ({ level }) => {
   const navigate = useNavigate();
   const { company, user } = useProfile();
   const companyName = company?.name ?? "";
@@ -255,7 +277,7 @@ export const LevelCompleteCard: React.FC<{ level: LevelProgress; onNext: () => v
   const [numbers, setNumbers] = useState<{ photos: number | null; score: number | null } | null>(null);
 
   useEffect(() => {
-    if (level.level !== 2 || !companyName) return;
+    if (level.level === BEGINNER || !companyName) return;
     let cancelled = false;
     (async () => {
       const q = new URLSearchParams({ company: companyName, project: level.mission });
@@ -284,7 +306,7 @@ export const LevelCompleteCard: React.FC<{ level: LevelProgress; onNext: () => v
     }
   };
 
-  const isTwo = level.level === 2;
+  const { text, button, to } = LEVEL_DONE[level.level] ?? LEVEL_DONE[ADVANCED];
   return (
     <motion.section
       variants={fadeInUpVariants}
@@ -304,16 +326,14 @@ export const LevelCompleteCard: React.FC<{ level: LevelProgress; onNext: () => v
           <Trophy className="h-6 w-6" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">{level.mission}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">{missionLabel(level.mission)}</p>
           <h2 id="level-complete-heading" className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">
-            Level {level.level} complete!
+            {levelName(level.level)} complete!
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-pg-muted md:text-base">
-            {isTwo
-              ? "You built, trained and tested your own AI model. That's the same path a real inspection project follows."
-              : "You've seen how AI inspection works on real factory photos. Now you're ready to build your own."}
+            {text}
           </p>
-          {isTwo && numbers && (
+          {numbers && (
             <dl className="mt-4 flex flex-wrap gap-6">
               {numbers.photos !== null && (
                 <div>
@@ -333,9 +353,9 @@ export const LevelCompleteCard: React.FC<{ level: LevelProgress; onNext: () => v
           )}
           <Button
             className="mt-5 gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90"
-            onClick={() => (isTwo && level.projectId ? navigate(`/dataset/${level.projectId}`) : onNext())}
+            onClick={() => navigate(to(level))}
           >
-            {isTwo ? "Make it better: label more photos" : "Go to Level 2"}
+            {button}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>

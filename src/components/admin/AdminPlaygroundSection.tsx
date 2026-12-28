@@ -22,13 +22,13 @@ export const AdminPlaygroundSection: React.FC<{
       value: "samples" as const,
       label: "Samples",
       Icon: Library,
-      hint: "Which GSN datasets students can use: name them, put them in an industry, show or hide them. A world's Level 1 uses its sample from here.",
+      hint: "Which GSN datasets students can use: name them, put them in an industry, show or hide them. A world's Beginner and Moderate levels use its sample from here.",
     },
     {
       value: "industries" as const,
       label: "Industries",
       Icon: Gauge,
-      hint: "The six worlds students choose from: how hard each one is, and whether its Level 1 sample is ready.",
+      hint: "The six worlds students choose from: how hard each one is, and whether its GSN sample is ready.",
     },
     ...(showPublish
       ? [

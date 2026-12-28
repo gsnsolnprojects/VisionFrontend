@@ -44,15 +44,15 @@ export const AdminPlaygroundTab: React.FC = () => {
 
   useEffect(() => {
     void load();
-    // For "is this world's Level 1 sample ready?"; the page works without it
+    // For "is this world's GSN sample ready?"; the page works without it
     getSampleLibrary()
       .then((res) => setLibrary(res.items))
       .catch(() => setLibrary([]));
   }, [load]);
 
-  /** A world's Level 1 sample: in the library and shown to students? */
-  const level1Status = (sample: string | null) => {
-    if (!sample) return { tone: "text-muted-foreground", text: "No Level 1 yet" };
+  /** A world's GSN sample: in the library and shown to students? */
+  const sampleStatus = (sample: string | null) => {
+    if (!sample) return { tone: "text-muted-foreground", text: "No sample yet" };
     if (!library) return { tone: "text-muted-foreground", text: sample };
     const items = library.filter((i) => i.dataset?.project.trim().toLowerCase() === sample.trim().toLowerCase());
     if (items.some((i) => i.isVisible)) return { tone: "text-success", text: `${sample} · ready` };
@@ -93,15 +93,15 @@ export const AdminPlaygroundTab: React.FC = () => {
               <TableRow>
                 <TableHead className="w-16">World</TableHead>
                 <TableHead>Industry</TableHead>
-                <TableHead>Level 1 sample</TableHead>
+                <TableHead>GSN sample</TableHead>
                 <TableHead>On the card</TableHead>
                 <TableHead className="w-48">Difficulty</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {PLAYGROUND_INDUSTRIES.map(({ id, name, tagline, Icon, level1Sample }, i) => {
+              {PLAYGROUND_INDUSTRIES.map(({ id, name, tagline, Icon, sample }, i) => {
                 const difficulty = settings[id]?.difficulty ?? null;
-                const status = level1Status(level1Sample);
+                const status = sampleStatus(sample);
                 return (
                   <TableRow key={id}>
                     <TableCell className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</TableCell>

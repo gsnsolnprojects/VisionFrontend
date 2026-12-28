@@ -3,7 +3,7 @@ import { APPLE } from "./ApplePhoto";
 import { BoxMark, ImageMark, Marks, WholePhotoMark, type Box } from "./CheckedPhoto";
 import type { ModelTypeId } from "./modelTypes";
 
-/** The four jobs on the "Which one would you use?" screen, one for each type of model. Detection is last: it leads on to Level 1. */
+/** The four jobs on the "Which one would you use?" screen, one for each type of model. Detection is last: it leads on to Beginner. */
 
 export interface Job {
   name: string;

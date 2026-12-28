@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, EyeOff, Lock, LockOpen, RotateCcw, Star } from "lucide-react";
+import { Check, Lock, LockOpen, RotateCcw, Star } from "lucide-react";
 import { apiRequest } from "@/lib/api/config";
 import type { Box } from "@/components/playground/LabelledThumbnail";
 import {
@@ -8,7 +8,6 @@ import {
   LIME,
   MUTED,
   biggest,
-  colorOf,
   cropAround,
   usePhoto,
   useStages,
@@ -17,13 +16,11 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * The short animations in the See the data guide (Level 1): the kinds of defect lighting up one by one, the photos being split into three groups, and what each
+ * Short animations for Beginner's lesson on the photos: they're split into three groups, and what each
  * group is for (the model learning from training photos, checking itself on validation photos, and
  * taking its final exam on the held-out test photos).
  * Each plays once and can be replayed; with reduced motion the finished picture shows straight away.
  */
-
-const nameOf = (classNames: string[], c: number) => (classNames[c] ?? `defect ${c + 1}`).replace(/_/g, " ");
 
 /** Holds an animation, with a Replay button that plays it again from the start */
 export const Replayable: React.FC<{ label: string; children: (run: number) => React.ReactNode }> = ({ label, children }) => {
@@ -53,140 +50,7 @@ export const PhotoFrame: React.FC<{ children?: React.ReactNode; failed?: boolean
   </div>
 );
 
-/** A close-up of one real defect, cut from its full-size photo */
-const DefectCloseUp: React.FC<{ datasetId: string; fileId: string; box: Box }> = ({ datasetId, fileId, box }) => {
-  const { photo, failed } = usePhoto(datasetId, fileId, true);
-  if (!photo) return <div className={cn("h-full w-full bg-white/5", !failed && "animate-pulse")} />;
-  const { w: W, h: H } = photo;
-  // A square view about three times the defect's size, kept inside the photo
-  const side = Math.min(W, H, Math.max(box.w * W * 3, box.h * H * 3, Math.min(W, H) * 0.12));
-  const x = Math.min(Math.max((box.x + box.w / 2) * W - side / 2, 0), W - side);
-  const y = Math.min(Math.max((box.y + box.h / 2) * H - side / 2, 0), H - side);
-  return (
-    <svg viewBox={`${x} ${y} ${side} ${side}`} preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden>
-      <image href={photo.src} width={W} height={H} />
-      <rect x={box.x * W} y={box.y * H} width={box.w * W} height={box.h * H} fill="none" stroke={colorOf(box.c)} strokeWidth={side / 40} />
-    </svg>
-  );
-};
-
-/** Up to 8 kinds of defect, so the close-ups stay big enough to see */
-const MAX_KINDS = 8;
-
-/**
- * Step "The kinds of defects": a close-up of a real example of each kind, lighting up in turn with its
- * name, then a reminder that what isn't labelled stays invisible. Examples come from photos across the
- * whole dataset, as one photo often shows only one kind.
- */
-export const DefectKinds: React.FC<{ datasetId: string; fileIds: string[]; classNames: string[] }> = ({ datasetId, fileIds, classNames }) => {
-  const reduced = useReducedMotion();
-  const [examples, setExamples] = useState<{ c: number; fileId: string; box: Box }[] | null>(null);
-  // By content, so the page loading more labels doesn't start again
-  const namesKey = classNames.join("|");
-  const idsKey = fileIds.join(",");
-
-  useEffect(() => {
-    const ids = idsKey ? idsKey.split(",") : [];
-    // About 40 photos spread evenly through the dataset
-    const step = Math.max(1, Math.floor(ids.length / 40));
-    const picked = ids.filter((_, i) => i % step === 0).slice(0, 40);
-    if (!picked.length) return;
-    let cancelled = false;
-    apiRequest<{ labels: Record<string, Box[]> }>(
-      `/dataset/${encodeURIComponent(datasetId)}/file-labels?ids=${picked.map(encodeURIComponent).join(",")}`
-    )
-      .then((json) => {
-        if (cancelled) return;
-        const names = namesKey.split("|");
-        const best = new Map<number, { c: number; fileId: string; box: Box }>();
-        for (const id of picked) {
-          for (const b of json.labels[id] ?? []) {
-            if (!names[b.c]) continue;
-            const had = best.get(b.c);
-            if (!had || b.w * b.h > had.box.w * had.box.h) best.set(b.c, { c: b.c, fileId: id, box: b });
-          }
-        }
-        setExamples([...best.values()].sort((a, b) => a.c - b.c).slice(0, MAX_KINDS));
-      })
-      .catch(() => !cancelled && setExamples([]));
-    return () => {
-      cancelled = true;
-    };
-  }, [datasetId, idsKey, namesKey]);
-
-  return (
-    <Replayable label="A real example of each kind of defect">
-      {() => <DefectKindsRun datasetId={datasetId} examples={examples} classNames={classNames} reduced={!!reduced} />}
-    </Replayable>
-  );
-};
-
-const DefectKindsRun: React.FC<{
-  datasetId: string;
-  examples: { c: number; fileId: string; box: Box }[] | null;
-  classNames: string[];
-  reduced: boolean;
-}> = ({ datasetId, examples, classNames, reduced }) => {
-  const count = examples?.length ?? 0;
-  // -1 before it starts, then each kind in turn, then count for the end ("not labelled")
-  const [active, setActive] = useState(reduced ? count : -1);
-  useEffect(() => {
-    if (reduced) {
-      setActive(count);
-      return;
-    }
-    if (!count) return;
-    const timers = Array.from({ length: count }, (_, i) => window.setTimeout(() => setActive(i), 600 + i * 1100));
-    timers.push(window.setTimeout(() => setActive(count), 600 + count * 1100));
-    return () => timers.forEach(window.clearTimeout);
-  }, [reduced, count]);
-
-  const end = active >= count && count > 0;
-  const cols = count <= 4 ? 2 : count <= 6 ? 3 : 4;
-
-  return (
-    <div className="space-y-2">
-      <div className="grid gap-2 rounded-lg border border-pg-line bg-black/30 p-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-        {!examples
-          ? Array.from({ length: 6 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-md bg-white/5" />)
-          : examples.map((e, i) => {
-              const lit = end || i === active;
-              return (
-                <motion.div
-                  key={e.c}
-                  className="overflow-hidden rounded-md border-2"
-                  initial={false}
-                  animate={{
-                    opacity: active === -1 ? 0.5 : lit ? 1 : 0.3,
-                    scale: i === active ? 1.06 : 1,
-                    borderColor: lit ? colorOf(e.c) : "rgba(255,255,255,0.08)",
-                  }}
-                  transition={{ duration: reduced ? 0 : 0.3 }}
-                >
-                  <div className="aspect-square bg-black">
-                    <DefectCloseUp datasetId={datasetId} fileId={e.fileId} box={e.box} />
-                  </div>
-                  <p className="flex items-center gap-1 truncate px-1.5 py-1 text-[11px] font-medium text-pg-text" style={{ background: "rgb(var(--pg-ink)/0.9)" }}>
-                    <span className="h-2 w-2 shrink-0 rounded-sm" style={{ background: colorOf(e.c) }} />
-                    {nameOf(classNames, e.c)}
-                  </p>
-                </motion.div>
-              );
-            })}
-      </div>
-      <motion.p
-        className="flex items-center justify-center gap-1.5 rounded-md border border-dashed border-white/25 px-2 py-1 text-xs text-pg-muted"
-        initial={{ opacity: reduced ? 1 : 0 }}
-        animate={{ opacity: end ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.4 }}
-      >
-        <EyeOff className="h-3 w-3" aria-hidden="true" /> A defect that isn&apos;t labelled stays invisible to the model
-      </motion.p>
-    </div>
-  );
-};
-
-/** Step "What is a dataset split?": a pile of photos flies into three groups, and the test group is locked away */
+/** A pile of photos flies into three groups, and the test group is locked away */
 export const SplitAnimation: React.FC<{ train: number; val: number; test: number }> = ({ train, val, test }) => {
   const reduced = useReducedMotion();
   const total = train + val + test;
@@ -308,7 +172,7 @@ export const SplitAnimation: React.FC<{ train: number; val: number; test: number
   );
 };
 
-/** Step "Training photos": the model's guess box moves closer to the label with every pass, until it fits */
+/** The model's guess box moves closer to the label with every pass, until it fits */
 export const TrainingPasses: React.FC<{ example: TourExample }> = ({ example }) => {
   const reduced = !!useReducedMotion();
   const { photo, failed } = usePhoto(example.datasetId, example.fileId, true);
@@ -406,7 +270,7 @@ const TrainingPassesRun: React.FC<{ photo: { src: string; w: number; h: number }
 /** An example of how a model's validation score moves pass by pass (not a real result) */
 const VALIDATION_EXAMPLE = [48, 66, 79, 86, 82];
 
-/** Step "Validation photos": the score on photos it doesn't learn from, after each pass; the best version is kept */
+/** The score on photos it doesn't learn from, after each pass; the best version is kept */
 export const ValidationChart: React.FC = () => {
   const reduced = !!useReducedMotion();
   return (
@@ -490,7 +354,7 @@ const ValidationChartRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
   );
 };
 
-/** Step "Held-out test photos": the test group unlocks once training is over, and the model meets a photo it has never seen */
+/** The test group unlocks once training is over, and the model meets a photo it has never seen */
 export const TestReveal: React.FC<{ datasetId: string; testFileIds: string[] }> = ({ datasetId, testFileIds }) => {
   const reduced = !!useReducedMotion();
   const [found, setFound] = useState<{ fileId: string; box: Box } | null | undefined>(undefined);

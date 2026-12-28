@@ -1,3 +1,4 @@
+import { missionLabel } from "@/lib/api/levels";
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
@@ -93,7 +94,7 @@ const AchievementsPage: React.FC = () => {
                           {got.detail && <p className="mt-1 text-sm font-medium text-foreground">{got.detail}</p>}
                           <p className="mt-1 text-xs text-muted-foreground">
                             Earned {new Date(got.earnedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                            {got.mission && ` · ${got.mission}`}
+                            {got.mission && ` · ${missionLabel(got.mission)}`}
                           </p>
                           {got.next && <p className="mt-1.5 text-xs font-medium text-foreground">Next: {got.next}.</p>}
                         </>

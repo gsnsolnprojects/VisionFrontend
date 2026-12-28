@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, apiUrl, getAuthHeaders } from "@/lib/api/config";
 import { GuidedTour, useFirstTimeTour } from "./GuidedTour";
-import { LEVEL_TWO_REPORT_TOUR } from "./levelTwoGuides";
+import { PROJECT_REPORT_TOUR } from "./projectGuides";
 
 /**
  * Step 4 of a Playground project: the PDF reports made from this project's tests. Reports are
@@ -103,7 +103,7 @@ export const PlaygroundReportStep: React.FC<{ projectId: string; onGoToTest: () 
           </Button>
         )}
       </div>
-      {guided && <GuidedTour steps={LEVEL_TWO_REPORT_TOUR} open={showTour} onClose={() => setShowTour(false)} />}
+      {guided && <GuidedTour steps={PROJECT_REPORT_TOUR} open={showTour} onClose={() => setShowTour(false)} />}
 
       <section data-tour="report-list" className="rounded-2xl border bg-card p-5 md:p-6" aria-labelledby="reports-heading">
         <h3 id="reports-heading" className="text-lg font-semibold text-foreground">
@@ -114,7 +114,7 @@ export const PlaygroundReportStep: React.FC<{ projectId: string; onGoToTest: () 
         ) : reports.length === 0 ? (
           <div className="mt-4 flex flex-col items-start gap-3 rounded-xl border border-dashed p-5">
             <p className="text-sm text-muted-foreground">
-              No reports yet. Run a test in step 3, then click <strong className="text-foreground">Generate report</strong>.
+              No reports yet. Run a test in Test &amp; evaluate, then click <strong className="text-foreground">Generate report</strong>.
             </p>
             <Button size="sm" variant="outline" className="gap-1.5" onClick={onGoToTest}>
               <FlaskConical className="h-3.5 w-3.5" /> Go to Test &amp; evaluate

@@ -24,6 +24,10 @@ export interface DeleteProjectModalProps {
   onDeleted?: () => void;
   /** Extra lines shown above "This action cannot be undone" */
   note?: React.ReactNode;
+  /** For a practice space, which isn't called a project */
+  title?: string;
+  intro?: string;
+  confirmLabel?: string;
 }
 
 export function DeleteProjectModal({
@@ -33,6 +37,9 @@ export function DeleteProjectModal({
   projectName,
   onDeleted,
   note,
+  title = "Delete project permanently?",
+  intro = "This will permanently delete all of the following for this project:",
+  confirmLabel = "Delete project",
 }: DeleteProjectModalProps) {
   const [summary, setSummary] = useState<ProjectSummaryResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -96,7 +103,7 @@ export function DeleteProjectModal({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete project permanently?</AlertDialogTitle>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-3">
               {loading && (
@@ -110,7 +117,7 @@ export function DeleteProjectModal({
               )}
               {canConfirm && (
                 <>
-                  <p>This will permanently delete all of the following for this project:</p>
+                  <p>{intro}</p>
                   <p className="font-medium">
                     {summary.datasetsCount} dataset{summary.datasetsCount !== 1 ? "s" : ""},{" "}
                     {summary.modelsCount} model{summary.modelsCount !== 1 ? "s" : ""},{" "}
@@ -143,7 +150,7 @@ export function DeleteProjectModal({
             ) : (
               <>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete project
+                {confirmLabel}
               </>
             )}
           </Button>

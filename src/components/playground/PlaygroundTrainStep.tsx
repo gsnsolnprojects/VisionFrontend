@@ -19,7 +19,7 @@ import { getLearningProgress } from "@/lib/api/dashboard";
 import { notifyProgressSaved } from "@/lib/api/badges";
 import { getLevels, saveLevelProgress } from "@/lib/api/levels";
 import { GuidedTour, useFirstTimeTour } from "./GuidedTour";
-import { LEVEL_TWO_TRAIN_TOUR } from "./levelTwoGuides";
+import { PROJECT_TRAIN_TOUR } from "./projectGuides";
 import { TRAINING_JOURNEY } from "./trainingJourney";
 import { TrainingWaitCard } from "./TrainingWaitCard";
 import { TrainingProgressCard } from "./TrainingProgressCard";
@@ -131,7 +131,7 @@ export const PlaygroundTrainStep: React.FC<{
   onTestModel: () => void;
   /** the level's mission, which remembers the training run */
   missionName: string;
-  /** in Level 2: walks the student through training */
+  /** in a level: walks the student through training */
   guided?: boolean;
 }> = ({ projectId, companyName, projectName, datasetId, isSample, classNames, counts, trainFileIds = [], augmented = false, limits, onTestModel, missionName, guided = false }) => {
   const { toast } = useToast();
@@ -190,10 +190,10 @@ export const PlaygroundTrainStep: React.FC<{
     getLearningProgress()
       .then((p) => setRunsUsed(p.trainingRunsThisMonth ?? null))
       .catch(() => undefined);
-    getModelQuota()
+    getModelQuota(projectName)
       .then(setQuota)
       .catch(() => undefined);
-  }, []);
+  }, [projectName]);
 
   useEffect(() => {
     void loadModels();
@@ -368,7 +368,7 @@ export const PlaygroundTrainStep: React.FC<{
     : problem
       ? problem
     : isSample
-      ? "GSN's labelled samples are for viewing and testing. To train, choose \"Label this sample myself\" in step 1, or upload your own photos."
+      ? "GSN's labelled samples are for viewing and testing. To train, choose \"Label this sample myself\" in the labelling step, or upload your own photos."
       : counts.labelled < MIN_LABELLED
       ? `Label more photos first (${counts.labelled} labelled so far): the model learns only from labelled photos.`
       : runsLeft === 0
@@ -405,7 +405,7 @@ export const PlaygroundTrainStep: React.FC<{
           </Button>
         )}
       </div>
-      {guided && <GuidedTour steps={LEVEL_TWO_TRAIN_TOUR} open={showTour} onClose={() => setShowTour(false)} />}
+      {guided && <GuidedTour steps={PROJECT_TRAIN_TOUR} open={showTour} onClose={() => setShowTour(false)} />}
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         {/* Setup */}
@@ -611,7 +611,7 @@ export const PlaygroundTrainStep: React.FC<{
           <p className="mt-2 text-center text-xs text-muted-foreground">
             {TRAINING_AVAILABLE
               ? "A run that fails because of a problem on our side doesn't use up your allowance."
-              : "We're setting up the training computers. Meanwhile, read how training works and test a ready-made model in step 3."}
+              : "We're setting up the training computers. Meanwhile, read how training works and look through your labels again."}
           </p>
 
           {busy && job && job.status === "queued" && job.noGpu && (

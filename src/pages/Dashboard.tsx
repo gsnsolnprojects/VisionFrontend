@@ -862,8 +862,8 @@ const Dashboard = () => {
   };
 
   /**
-   * Playground mission. Level 1 (guided, practice) needs no project: it opens /level-1 on the GSN
-   * sample. Level 2 (own) opens /level-2, which makes the project at the first upload. The quick try
+   * Playground mission. Beginner (guided) and Moderate (practice) need no project: they open on the GSN
+   * sample. Advanced (own) opens /advanced, which makes the project at the first upload. The quick try
    * opens its project if it exists, otherwise creates it (named after the mission, "Industry · Mission"
    * as description), adds the GSN sample and its trained model, and opens Test & evaluate on the
    * student's own photos.
@@ -876,14 +876,14 @@ const Dashboard = () => {
         const wanted = mission.sample.trim().toLowerCase();
         const sample = datasets.find((d) => d.project.trim().toLowerCase() === wanted);
         if (!sample) throw new Error("This sample isn't in the library right now.");
-        navigate(`/level-1/${sample.id}`);
+        navigate(mode === "guided" ? `/beginner/${sample.id}` : `/moderate?sample=${sample.id}`);
       } catch (err) {
-        toast({ title: "Couldn't open Level 1", description: (err as Error).message, variant: "destructive" });
+        toast({ title: `Couldn't open ${mode === "guided" ? "Beginner" : "Moderate"}`, description: (err as Error).message, variant: "destructive" });
       }
       return;
     }
     if (mode === "own") {
-      navigate("/level-2");
+      navigate("/advanced");
       return;
     }
     const useSample = mode === "try" && !!mission.sample;

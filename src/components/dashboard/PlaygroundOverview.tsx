@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { fadeInUpVariants, staggerContainerVariants } from "@/utils/animations";
 import { usePlanAccess, BILLING_ROUTE } from "@/contexts/plan-access-context";
 import { getLearningProgress, type LearningProgress } from "@/lib/api/dashboard";
-import { getLevels, type LevelProgress } from "@/lib/api/levels";
+import { getLevels, isLive, type LevelProgress } from "@/lib/api/levels";
 import { IndustryPicker, type Mission, type MissionMode } from "./IndustryPicker";
 import { SpotTheIssueQuiz } from "./SpotTheIssueQuiz";
 import { AllowanceMeters } from "./AllowanceMeters";
@@ -14,7 +14,7 @@ import { PlaygroundIncluded } from "./PlaygroundIncluded";
 
 interface PlaygroundOverviewProps {
   projects: unknown[];
-  /** The project list is in (Continue needs it to tell if a level's project still exists) */
+  /** The project list is in */
   projectsLoaded?: boolean;
   onCreateProject?: () => void;
   /** Creates (or opens) the mission's project: guided, quick try (GSN's model) or own images */
@@ -67,9 +67,8 @@ export const PlaygroundOverview: React.FC<PlaygroundOverviewProps> = ({ projects
 
   const projectsUsed = planAccess.data?.usage?.projects ?? projects.length;
 
-  const projectIds = (projects as { id: string }[]).map((p) => p.id);
-  // A Level 2 whose project was deleted is gone: it isn't shown or counted
-  const liveLevels = levels?.filter((l) => l.level === 1 || projectIds.includes(l.projectId ?? "")) ?? null;
+  // A level whose project (or practice space) was deleted is gone: it isn't shown or counted
+  const liveLevels = levels?.filter(isLive) ?? null;
   const latest = liveLevels?.[0];
   const justFinished = latest?.finishedAt ? latest : null;
   const isNew = !preview && !!liveLevels && projectsLoaded && !liveLevels.some((l) => l.completedSteps.length > 0);
@@ -78,14 +77,10 @@ export const PlaygroundOverview: React.FC<PlaygroundOverviewProps> = ({ projects
     <motion.div className="space-y-8" variants={staggerContainerVariants} initial="hidden" animate="visible">
       {(preview || isNew) && <PlaygroundWelcome onChoosePlan={preview ? choosePlan : undefined} />}
 
-      {justFinished && projectsLoaded && <LevelCompleteCard key={`${justFinished.mission}-${justFinished.finishedAt}`} level={justFinished} onNext={() => document.getElementById("pick-industry")?.scrollIntoView({ behavior: "smooth", block: "start" })} />}
+      {justFinished && projectsLoaded && <LevelCompleteCard key={`${justFinished.mission}-${justFinished.finishedAt}`} level={justFinished} />}
 
-      {!preview && onStartMission && projectsLoaded && levels && (
-        <ContinueLevelCard
-          levels={levels}
-          projectIds={projectIds}
-          onStartMission={onStartMission}
-        />
+      {!preview && onStartMission && projectsLoaded && liveLevels && (
+        <ContinueLevelCard levels={liveLevels} onStartMission={onStartMission} />
       )}
 
       {!preview && liveLevels && projectsLoaded && (
@@ -102,7 +97,6 @@ export const PlaygroundOverview: React.FC<PlaygroundOverviewProps> = ({ projects
         onChoosePlan={preview ? choosePlan : undefined}
         path={preview ? null : progress?.path ?? null}
         levels={preview ? null : levels}
-        projectIds={projectIds}
         onStartMission={(industryName, mission, mode) =>
           onStartMission
             ? onStartMission(industryName, mission, mode)

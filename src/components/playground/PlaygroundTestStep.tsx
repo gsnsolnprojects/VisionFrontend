@@ -4,7 +4,7 @@ import { HelpCircle, AlertTriangle, Check, Clock, FileText, FlaskConical, ImageP
 import { Button } from "@/components/ui/button";
 import { GuidedTour, useFirstTimeTour, type TourStep } from "./GuidedTour";
 import { ReadResultsDemo, TestResultsView, type NamedBox, type ResultItem } from "./TestResultsView";
-import { LEVEL_TWO_RESULTS_TOUR, LEVEL_TWO_TEST_TOUR } from "./levelTwoGuides";
+import { PROJECT_RESULTS_TOUR, PROJECT_TEST_TOUR } from "./projectGuides";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, apiUrl, getAuthHeaders } from "@/lib/api/config";
 import { saveLevelProgress } from "@/lib/api/levels";
@@ -118,8 +118,10 @@ export const PlaygroundTestStep: React.FC<{
   datasetId: string;
   /** the GSN sample project this dataset came from (to offer its ready-made model), if any */
   sampleProject: string | null;
-  /** for the report's title and industry line */
+  /** what progress is saved under */
   missionName: string;
+  /** for the report's title and industry line */
+  reportTitle: string;
   industryName: string | null;
   /** after a report is made (the Report step lists it) */
   onReportCreated: () => void;
@@ -140,6 +142,7 @@ export const PlaygroundTestStep: React.FC<{
   datasetId,
   sampleProject,
   missionName,
+  reportTitle,
   industryName,
   onReportCreated,
   preferUpload = false,
@@ -465,7 +468,7 @@ export const PlaygroundTestStep: React.FC<{
       }
       await apiRequest(`/playground/runs/${encodeURIComponent(run.id)}/report`, {
         method: "POST",
-        body: JSON.stringify({ projectId, title: missionName, industry: industryName, labelled, names }),
+        body: JSON.stringify({ projectId, title: reportTitle, industry: industryName, labelled, names }),
         maxRetries: 1,
       });
       forgetRun();
@@ -516,8 +519,8 @@ export const PlaygroundTestStep: React.FC<{
           </Button>
         )}
       </div>
-      {hasGuide && <GuidedTour steps={learning ? TEST_TOUR : LEVEL_TWO_TEST_TOUR} open={showTour} onClose={() => setShowTour(false)} />}
-      {hasGuide && <GuidedTour steps={learning ? RESULTS_TOUR : LEVEL_TWO_RESULTS_TOUR} open={showResultsTour} onClose={() => setShowResultsTour(false)} />}
+      {hasGuide && <GuidedTour steps={learning ? TEST_TOUR : PROJECT_TEST_TOUR} open={showTour} onClose={() => setShowTour(false)} />}
+      {hasGuide && <GuidedTour steps={learning ? RESULTS_TOUR : PROJECT_RESULTS_TOUR} open={showResultsTour} onClose={() => setShowResultsTour(false)} />}
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         <section className="space-y-5 rounded-2xl border bg-card p-5 md:p-6" aria-labelledby="test-setup">

@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
-import { getLevels, type LevelProgress } from "@/lib/api/levels";
+import { getLevels, missionLabel, type LevelProgress } from "@/lib/api/levels";
 import { getBadges, onBadgesLoaded, onProgressSaved, type EarnedBadge } from "@/lib/api/badges";
 import { BadgeMedal, TIER_LABEL, badgeInfo } from "@/components/playground/badges";
 
 /**
- * The bell for Playground students: the state of their Level 2 training run (waiting for a GPU,
+ * The bell for Playground students: the state of their latest training run (waiting for a GPU,
  * training, done or failed), so they don't have to keep the Train page open. When the run starts or
  * ends while they're in the app, a message pops up too. Badges they earned are listed here as well,
  * after the award card has gone. A workspace admin also finds join requests here. Training is
@@ -76,7 +76,7 @@ const badgeTitle = (b: EarnedBadge) => {
 /** The student's latest training run, from their levels */
 const latestRun = (levels: LevelProgress[]) =>
   levels
-    .filter((l) => l.trainingJobId && l.training && l.projectId)
+    .filter((l) => l.trainingJobId && l.training && l.projectExists)
     .sort((a, b) => new Date(b.training?.queuedAt ?? 0).getTime() - new Date(a.training?.queuedAt ?? 0).getTime())[0] ?? null;
 
 const waitedText = (since?: string) => {
@@ -88,7 +88,7 @@ const waitedText = (since?: string) => {
 
 const describe = (level: LevelProgress) => {
   const t = level.training!;
-  const project = level.mission ?? "your project";
+  const project = missionLabel(level.mission);
   switch (t.status) {
     case "queued":
       return t.noGpuAvailable
@@ -113,7 +113,7 @@ const describe = (level: LevelProgress) => {
 /** Status changes worth a pop-up message */
 const POPUP: Record<string, { title: string; description: string }> = {
   running: { title: "Training has started", description: "A GPU was found and your model is training now." },
-  completed: { title: "Your model is ready", description: "Training finished. Open step 3 to test it." },
+  completed: { title: "Your model is ready", description: "Training finished. Open Test & evaluate to test it." },
   failed: { title: "Training didn't finish", description: "Open the Train step to see why." },
 };
 

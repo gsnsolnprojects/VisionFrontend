@@ -58,11 +58,11 @@ export const importSampleDataset = (datasetId: string, project: string) =>
     { method: "POST", body: JSON.stringify({ project }), maxRetries: 1 }
   );
 
-/** A GSN sample's photos without GSN's labels, in the student's project; `count` of them, or all */
-export const labelSampleYourself = (datasetId: string, project: string, count: number | null) =>
-  apiRequest<{ success: boolean; datasetId: string; version: string; images: number }>(
-    `/samples/datasets/${encodeURIComponent(datasetId)}/label-yourself`,
-    { method: "POST", body: JSON.stringify(count ? { project, count } : { project }), maxRetries: 1 }
+/** Moderate: opens the student's practice space for a sample, making it with `count` photos the first time */
+export const startPractice = (datasetId: string, count: number | null) =>
+  apiRequest<{ success: boolean; projectId: string; project: string; images: number | null }>(
+    `/samples/datasets/${encodeURIComponent(datasetId)}/practice`,
+    { method: "POST", body: JSON.stringify(count ? { count } : {}), maxRetries: 1 }
   );
 
 export const importSampleModel = (modelId: string, project: string) =>

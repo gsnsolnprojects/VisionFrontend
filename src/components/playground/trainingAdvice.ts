@@ -71,7 +71,7 @@ export const adviseTraining = (facts: DatasetFacts, choice: TrainChoice): TrainA
   if (n < 50) {
     dataset.push({ tone: "warn", text: `Only ${photos}. That's very few for a model to learn from: add more labelled photos, or make extra copies.` });
   } else if (n < 150 && !facts.augmented) {
-    dataset.push({ tone: "info", text: `${photos} is a small dataset. Making extra copies (flipped, rotated, brighter) in step 1 usually helps more than any setting here.` });
+    dataset.push({ tone: "info", text: `${photos} is a small dataset. Making extra copies (flipped, rotated, brighter) in the labelling step usually helps more than any setting here.` });
   }
   const counted = facts.boxesPerClass.filter((c) => c.boxes > 0 || facts.boxesPerClass.length > 1);
   for (const c of counted) {

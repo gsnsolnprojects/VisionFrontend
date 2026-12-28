@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import type { LevelProgress } from "@/lib/api/levels";
+import { BEGINNER, levelName, missionLabel, type LevelProgress } from "@/lib/api/levels";
 import { fadeInUpVariants } from "@/utils/animations";
 import { cn } from "@/lib/utils";
 import type { Mission, MissionMode } from "./IndustryPicker";
@@ -15,9 +15,19 @@ import type { Mission, MissionMode } from "./IndustryPicker";
  */
 
 const STEP_NAMES: Record<string, string> = {
-  dataset: "See the data",
-  practice: "Labelling",
-  training: "How training works",
+  problem: "The problem",
+  machine: "The idea",
+  examples: "Why photos",
+  dataset: "Good photos",
+  labelling: "Labelling",
+  variations: "More photos",
+  practice: "Warm-up",
+  training: "Training",
+  settings: "Settings",
+  results: "Results",
+  confidence: "Confidence",
+  factory: "In the factory",
+  assessment: "Final test",
   upload: "Upload",
   label: "Label",
   train: "Train",
@@ -27,9 +37,19 @@ const STEP_NAMES: Record<string, string> = {
 
 /** What the student did, in a line */
 const STEP_DONE: Record<string, string> = {
-  dataset: "You looked through the sample photos and how defects are marked.",
+  problem: "You saw what can go wrong with a part, and what one missed defect does.",
+  machine: "You saw how a machine is taught, from the first photo to the factory line.",
+  examples: "You found out why a computer learns from examples, and what a dataset is.",
+  dataset: "You learned what makes a good photo, and why photos are split into groups.",
+  labelling: "You learned what makes a good label.",
+  variations: "You made new photos out of one.",
   practice: "You tried labelling real inspection photos.",
-  training: "You learned how a model is trained.",
+  training: "You learned how a model learns.",
+  settings: "You tried out the settings of a training.",
+  results: "You learned to read a model's scores.",
+  confidence: "You learned how sure a model should be before you believe it.",
+  factory: "You saw a model at work on a factory line.",
+  assessment: "You passed the final test.",
   upload: "You uploaded your own photos.",
   label: "You labelled your photos.",
   train: "You trained your own model.",
@@ -39,8 +59,18 @@ const STEP_DONE: Record<string, string> = {
 
 /** What a coming step is, in a line */
 const STEP_AFTER: Record<string, string> = {
+  machine: "See how a machine is taught.",
+  examples: "Find out why AI needs photos.",
+  dataset: "Learn what makes a good photo.",
+  labelling: "Learn what makes a good label.",
+  variations: "Turn one photo into many.",
+  training: "Learn how a model learns.",
+  settings: "Try out the settings of a training.",
+  results: "Learn to read a model's scores.",
+  confidence: "Decide how sure a model should be.",
+  factory: "See a model at work on a factory line.",
+  assessment: "Take the final test.",
   practice: "Try labelling real inspection photos yourself.",
-  training: "Learn how a model is trained.",
   label: "Draw boxes around the defects in your photos.",
   train: "Train your own model.",
   test: "Test the model on photos it has never seen.",
@@ -48,9 +78,19 @@ const STEP_AFTER: Record<string, string> = {
 };
 
 const STEP_NEXT: Record<string, string> = {
-  dataset: "Look through GSN's real inspection photos and see how each defect is marked. You'll also see why photos are split into sets for learning, checking and testing.",
+  problem: "Meet the part you'll inspect: what can go wrong with it, and what happens when a defect slips through.",
+  machine: "The whole journey in one picture: images, a pre-trained model, parameters and metrics.",
+  examples: "See why no rule can describe every defect, and fill a dataset the model can learn from.",
+  dataset: "Compare good and poor photos, choose which ones to keep, and see GSN's real dataset.",
+  labelling: "Compare one good box with five poor ones on a real photo, and see what each one teaches the model.",
+  variations: "Flip, turn and light a real photo to give the model more to learn from.",
   practice: "Draw boxes around the defects on real photos, and your boxes are checked against GSN's labels. Do as many as you like, even one or two.",
-  training: "Learn what happens when a model trains and what each setting means, so you're ready to train your own in Level 2.",
+  training: "Watch a model guess, check and correct itself, then play back a real training epoch by epoch.",
+  settings: "Open the five settings of a training one at a time, and see what each one changes.",
+  results: "Compare three models on the same parts, and learn what precision, recall and mAP50 really say.",
+  confidence: "Move the limit on real findings, and see the balance between missed defects and false alarms.",
+  factory: "Follow parts down a line where a model decides what passes, and see why it has to keep learning.",
+  assessment: "Ten questions on everything you've learned. Seven right answers finish Beginner.",
   upload: "Add photos of the part you want to inspect, some with the defect and some without. The more photos, the better.",
   label: "Draw a box around each defect in your photos. The model learns only from your boxes, so this decides how good it gets. Photos with no defect can be marked as good.",
   train: "Pick a model size and start training. The model studies your labelled photos again and again until it can spot the defect by itself. It keeps going if you leave, so you can come back to it.",
@@ -58,7 +98,7 @@ const STEP_NEXT: Record<string, string> = {
   report: "Turn your test into a report with the totals, a sample photo of each defect and a link to the full list of photos. In a factory, this is how results get shared with the team. Reports are kept for 24 hours, so download the ones you want.",
 };
 
-/** The project page's ?step= for a Level 2 step (Level 1 has its own page) */
+/** The project page's ?step= for a step of Moderate or Advanced (Beginner has its own page) */
 const PAGE_STEP: Record<string, string | null> = {
   upload: null,
   label: null,
@@ -97,13 +137,12 @@ const nextUp = (level: LevelProgress) => {
 };
 
 export const ContinueLevelCard: React.FC<{
+  /** The levels that still exist, the one touched last first */
   levels: LevelProgress[];
-  projectIds: string[];
   onStartMission: (industryName: string, mission: Mission, mode: MissionMode) => void;
-}> = ({ levels, projectIds, onStartMission }) => {
+}> = ({ levels, onStartMission }) => {
   const navigate = useNavigate();
-  // A Level 2 whose project was deleted has nothing to continue
-  const level = levels.find((l) => !l.finishedAt && l.nextStep && (l.level === 1 || projectIds.includes(l.projectId ?? "")));
+  const level = levels.find((l) => !l.finishedAt && l.nextStep);
 
   if (!level) return null;
 
@@ -117,7 +156,7 @@ export const ContinueLevelCard: React.FC<{
   const resume = () => {
     const mission: Mission = { title: level.mission, sample: level.sample ?? undefined };
     const industry = level.industry ?? "";
-    if (level.level === 1) {
+    if (level.level === BEGINNER) {
       onStartMission(industry, mission, "guided");
       return;
     }
@@ -136,10 +175,10 @@ export const ContinueLevelCard: React.FC<{
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            Level {level.level} · Your progress
+            {levelName(level.level)} · Your progress
           </p>
           <h2 id="continue-heading" className="mt-1 text-lg font-semibold text-foreground">
-            {level.mission}
+            {missionLabel(level.mission)}
           </h2>
         </div>
         <p className="text-sm font-medium text-foreground">
@@ -164,7 +203,7 @@ export const ContinueLevelCard: React.FC<{
         <div className="rounded-xl bg-secondary/40 p-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Then</p>
           <p className="mt-2 text-sm text-foreground">
-            {after ? STEP_AFTER[after] : `That's the last step: Level ${level.level} is complete after this.`}
+            {after ? STEP_AFTER[after] : `That's the last step: ${levelName(level.level)} is complete after this.`}
           </p>
         </div>
       </div>

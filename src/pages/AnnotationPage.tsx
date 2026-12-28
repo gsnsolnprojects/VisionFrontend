@@ -105,7 +105,7 @@ export const AnnotationPage: React.FC = () => {
         onClose={handleClose}
         initialImageFilename={initialImageFilename}
         batchId={batchId}
-        guided={searchParams.get("level") === "2"}
+        guided={["2", "3"].includes(searchParams.get("level") ?? "")}
       />
     </div>
   );

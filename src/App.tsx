@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, matchPath } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, useParams, matchPath } from "react-router-dom";
 import { useEffect } from "react";
 // Previous dark landing page — hidden for now (file kept). To bring it back,
 // restore this import and use <Landing /> on the "/" route below.
@@ -12,10 +12,10 @@ import DatasetManager from "@/pages/DatasetManager";
 import LearningCentrePage from "@/pages/LearningCentrePage";
 import AchievementsPage from "@/pages/AchievementsPage";
 import PlaygroundReportsPage from "@/pages/PlaygroundReportsPage";
-import LabelPracticePage from "@/pages/LabelPracticePage";
 import IntroductionPage from "@/pages/IntroductionPage";
-import LevelOnePage from "@/pages/LevelOnePage";
-import LevelTwoPage from "@/pages/LevelTwoPage";
+import BeginnerPage from "@/pages/BeginnerPage";
+import ModeratePage from "@/pages/ModeratePage";
+import AdvancedPage from "@/pages/AdvancedPage";
 import ProjectDatasetRoute from "@/pages/ProjectDatasetRoute";
 import ResetPassword from "@/pages/ResetPassword";
 import SetPasswordPage from "@/pages/SetPasswordPage";
@@ -74,6 +74,9 @@ const APP_PATHS = [
   "/introduction",
   "/achievements",
   "/reports",
+  "/beginner/:sampleId",
+  "/moderate",
+  "/advanced",
   "/practice/:sampleId",
   "/level-1/:sampleId",
   "/level-2",
@@ -82,6 +85,12 @@ const APP_PATHS = [
   "/dataset/:id",
 ];
 const isAppPath = (pathname: string) => APP_PATHS.some((pattern) => matchPath(pattern, pathname));
+
+/** An old address about one GSN sample, sent on to its new page */
+const OldSampleLink: React.FC<{ to: (sampleId: string) => string }> = ({ to }) => {
+  const { sampleId = "" } = useParams<{ sampleId: string }>();
+  return <Navigate to={to(encodeURIComponent(sampleId))} replace />;
+};
 
 // Protected routes component - gates routes behind authentication
 const ProtectedRoutes = () => {
@@ -184,10 +193,14 @@ const ProtectedRoutes = () => {
         <Route path="/introduction" element={<IntroductionPage />} />
         <Route path="/achievements" element={<AchievementsPage />} />
         <Route path="/reports" element={<PlaygroundReportsPage />} />
-        <Route path="/practice/:sampleId" element={<LabelPracticePage />} />
-        <Route path="/level-1/:sampleId" element={<LevelOnePage />} />
-        <Route path="/level-2" element={<LevelTwoPage />} />
-        <Route path="/level-2/:industryId" element={<LevelTwoPage />} />
+        <Route path="/beginner/:sampleId" element={<BeginnerPage />} />
+        <Route path="/moderate" element={<ModeratePage />} />
+        <Route path="/advanced" element={<AdvancedPage />} />
+        {/* Addresses from when there were two levels */}
+        <Route path="/practice/:sampleId" element={<OldSampleLink to={(id) => `/moderate?sample=${id}`} />} />
+        <Route path="/level-1/:sampleId" element={<OldSampleLink to={(id) => `/beginner/${id}`} />} />
+        <Route path="/level-2" element={<Navigate to="/advanced" replace />} />
+        <Route path="/level-2/:industryId" element={<Navigate to="/advanced" replace />} />
 
         {/* Dataset Manager - keep existing routes for backward compatibility */}
         <Route path="/datasets" element={<DatasetManager />} />

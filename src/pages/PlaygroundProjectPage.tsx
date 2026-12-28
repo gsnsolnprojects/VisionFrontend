@@ -29,7 +29,7 @@ import { getProject, listProjects } from "@/lib/api/account";
 import { apiRequest, apiUrl, getAuthHeaders } from "@/lib/api/config";
 import { addDatasetFiles, deleteDatasetFile, uploadUnlabelledDataset } from "@/lib/api/datasets";
 import { getLearningProgress } from "@/lib/api/dashboard";
-import { getLevels, saveLevelProgress, type LevelProgress } from "@/lib/api/levels";
+import { BEGINNER, getLevels, levelName, missionLabel, MODERATE, saveLevelProgress, type LevelProgress } from "@/lib/api/levels";
 import { photoName } from "@/lib/photoName";
 import { cn } from "@/lib/utils";
 import { BOX_COLORS, LabelledThumbnail, type Box } from "@/components/playground/LabelledThumbnail";
@@ -38,9 +38,11 @@ import { PlaygroundTestStep } from "@/components/playground/PlaygroundTestStep";
 import { PlaygroundReportStep } from "@/components/playground/PlaygroundReportStep";
 import { PlaygroundLabelPractice } from "@/components/playground/PlaygroundLabelPractice";
 import { GuidedTour, useFirstTimeTour } from "@/components/playground/GuidedTour";
-import { LEVEL_TWO_DATA_TOUR } from "@/components/playground/levelTwoGuides";
+import { PROJECT_DATA_TOUR } from "@/components/playground/projectGuides";
 import { PhotoDropZone } from "@/components/playground/PhotoDropZone";
 import { photoRulesFrom } from "@/lib/imageRules";
+import { ConceptButtons } from "@/components/playground/ConceptButtons";
+import { STEP_CONCEPTS } from "@/components/playground/concepts";
 import { StepGuide } from "@/components/playground/StepGuide";
 import { getSamples } from "@/lib/api/samples";
 import { PhotoCountSelect, photoCountsFor } from "@/components/samples/PhotoCountSelect";
@@ -49,12 +51,13 @@ import { DeleteProjectModal } from "@/components/dashboard/DeleteProjectModal";
 
 /**
  * Playground project screen (/dataset/:id for Playground workspaces): the Upload & label →
- * Train → Test & evaluate → Report path (?step=train / test / report open steps 2 to 4; ?step=practice opens
- * Learn to label on a GSN sample). Shows the project's dataset as an
+ * Train → Test & evaluate → Report path (?step=train / test / report). Shows the project's dataset as an
  * image grid with each image's labelled boxes drawn on it. A GSN sample dataset is view-only;
  * the company's own dataset can take more images and each image opens the labelling tool.
- * Other plans keep DatasetManager. A project that belongs to a Level 2 also carries that level:
- * each step is explained and opens once the ones before it are done.
+ * Other plans keep DatasetManager. A project that belongs to a level (Moderate or Advanced) also carries
+ * it: each step is explained and opens once the ones before it are done. A Moderate practice space
+ * opens here too, though it isn't a project: it adds a warm-up (?step=practice), where the student's
+ * boxes are checked against GSN's, and can be started again instead of deleted.
  */
 
 interface DatasetVersion {
@@ -87,7 +90,7 @@ interface ImageFile {
 type Filter = "all" | "training" | "validation" | "test" | "unlabelled";
 
 const PAGE_SIZE = 24;
-/** Labelled photos a Level 2 model needs before it can train */
+/** Labelled photos a model needs before it can train */
 const MIN_LABELLED = 20;
 
 const LEVEL_GUIDE = {
@@ -109,6 +112,17 @@ const LEVEL_GUIDE = {
   },
 };
 
+const PRACTICE_GUIDE = {
+  practice: {
+    what: "Draw a box around each defect, and your boxes are checked against GSN's labels.",
+    why: "This warm-up shows you what a good label looks like. Do as many photos as you like, or go straight to labelling.",
+  },
+  label: {
+    what: "Draw a box around each defect in GSN's photos. These labels are yours, and your model learns from them.",
+    why: `Label at least ${MIN_LABELLED} to train. More is better, and you can make extra copies of the ones you labelled.`,
+  },
+};
+
 const baseOf = (name: string) => name.replace(/\.[^./]+$/, "");
 /** An extra training photo, made from one of the student's own */
 const isCopy = (f: { storedName: string }) => /_aug_\d+\.[^.]+$/i.test(f.storedName);
@@ -117,6 +131,22 @@ const splitOf = (folder: string | null): { label: string; kind: "training" | "te
   if (folder === "train" || folder === "val") return { label: folder === "train" ? "Training" : "Validation", kind: "training" };
   if (folder === "test") return { label: "Held-out test", kind: "test" };
   return { label: "Not split yet", kind: "other" };
+};
+
+/** A dataset's photos (metadata only), and the names of those that have labels */
+const readImages = async (datasetId: string): Promise<{ images: ImageFile[]; labelledNames: string[] }> => {
+  const json = await apiRequest<{ files: Record<string, unknown>[]; labeledBaseNames?: string[] }>(
+    `/dataset/${encodeURIComponent(datasetId)}/files?type=image&limit=5000`
+  );
+  return {
+    images: (json.files ?? []).map((f) => ({
+      id: String(f._id ?? f.id ?? f.storedName),
+      storedName: String(f.storedName ?? ""),
+      originalName: String(f.originalName ?? f.storedName ?? ""),
+      folder: (f.folder as string) ?? null,
+    })),
+    labelledNames: json.labeledBaseNames ?? [],
+  };
 };
 
 export const PlaygroundProjectPage: React.FC = () => {
@@ -139,7 +169,7 @@ export const PlaygroundProjectPage: React.FC = () => {
   const planAccess = usePlanAccess();
   const limits = planAccess.data?.access?.limits;
 
-  const [project, setProject] = useState<{ id: string; name: string; description: string | null } | null>(null);
+  const [project, setProject] = useState<{ id: string; name: string; description: string | null; is_practice?: boolean } | null>(null);
   const [allProjects, setAllProjects] = useState<{ id: string; name: string; description: string | null }[]>([]);
   const [versions, setVersions] = useState<DatasetVersion[] | null>(null);
   const [labelling, setLabelling] = useState(false);
@@ -160,20 +190,22 @@ export const PlaygroundProjectPage: React.FC = () => {
   /** Photos of that sample the student can label themselves, and how many they chose */
   const [photosToLabel, setPhotosToLabel] = useState(0);
   const [labelCount, setLabelCount] = useState<number | null>(null);
-  /** This project's Level 2, if it has one */
+  /** The level this project belongs to, if any */
   const [level, setLevel] = useState<LevelProgress | null>(null);
   /** Steps done on this visit that the last read of the level may not show yet */
   const [justDone, setJustDone] = useState<string[]>([]);
 
   const companyName = company?.name ?? "";
   const dataset = versions?.find((v) => v.datasetId === selectedId) ?? null;
+  const isPractice = !!project?.is_practice;
+  const practiceSampleId = isPractice ? versions?.find((v) => v.labelledSampleOf)?.labelledSampleOf ?? null : null;
   const isSample = !!dataset?.isLinkedSample;
   // Where new photos go: the company's own upload, not extra photos made from it or a sample it labels
   const ownDataset = versions?.find((v) => !v.isLinkedSample && !v.isAugmented && !v.labelledSampleOf) ?? null;
 
-  // Label practice now has its own page (/practice/:sampleId); old ?step=practice links go there
+  // Label practice is part of Moderate; old ?step=practice links to a GSN sample go there
   useEffect(() => {
-    if (step === "practice" && dataset?.linkedFrom) navigate(`/practice/${dataset.linkedFrom}`, { replace: true });
+    if (step === "practice" && dataset?.linkedFrom) navigate(`/moderate?sample=${dataset.linkedFrom}`, { replace: true });
   }, [step, dataset?.linkedFrom, navigate]);
 
   // Which GSN sample this dataset links to (Test offers that sample's ready-made model)
@@ -190,6 +222,22 @@ export const PlaygroundProjectPage: React.FC = () => {
       })
       .catch(() => undefined);
   }, [dataset?.linkedFrom]);
+
+  // The warm-up's photos: the GSN sample itself, whose labels the student's boxes are checked against
+  const [warmUpFiles, setWarmUpFiles] = useState<ImageFile[] | null>(null);
+  useEffect(() => {
+    if (step !== "practice" || !practiceSampleId) return;
+    let cancelled = false;
+    setWarmUpFiles(null);
+    readImages(practiceSampleId)
+      .then(({ images }) => !cancelled && setWarmUpFiles(images))
+      .catch((err) => {
+        if (!cancelled) toast({ title: "Couldn't load the warm-up", description: (err as Error).message, variant: "destructive" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [step, practiceSampleId, toast]);
 
   // ---- Load project and its datasets ----
   const loadVersions = useCallback(async (projectName: string) => {
@@ -242,10 +290,11 @@ export const PlaygroundProjectPage: React.FC = () => {
   const { setItems: setBreadcrumbs } = useBreadcrumbs();
   useEffect(() => {
     if (!project) return;
-    const mission = (project.description ?? "").includes(" · ") ? (project.description ?? "").split(" · ")[1] : project.name;
-    const stepLabel = { label: "Upload & label", train: "Train", test: "Test & evaluate", report: "Report", practice: "Learn to label" }[step];
+    const mission = (project.description ?? "").includes(" · ") ? (project.description ?? "").split(" · ")[1] : missionLabel(project.name);
+    const stepLabel = { label: project.is_practice ? "Label" : "Upload & label", train: "Train", test: "Test & evaluate", report: "Report", practice: "Warm-up" }[step];
     setBreadcrumbs([
       { label: "Overview", href: "/dashboard" },
+      ...(project.is_practice ? [{ label: "Moderate", href: "/moderate" }] : []),
       { label: mission, href: `/dataset/${project.id}` },
       { label: stepLabel },
     ]);
@@ -263,7 +312,7 @@ export const PlaygroundProjectPage: React.FC = () => {
   useEffect(() => {
     if (!projectId) return;
     getLevels()
-      .then(({ levels }) => setLevel(levels.find((l) => l.level === 2 && l.projectId === projectId) ?? null))
+      .then(({ levels }) => setLevel(levels.find((l) => l.level !== BEGINNER && l.projectId === projectId) ?? null))
       .catch(() => undefined);
   }, [projectId, step]);
 
@@ -280,18 +329,9 @@ export const PlaygroundProjectPage: React.FC = () => {
   const loadFiles = useCallback(async (datasetId: string) => {
     setLoadingFiles(true);
     try {
-      const json = await apiRequest<{ files: Record<string, unknown>[]; labeledBaseNames?: string[] }>(
-        `/dataset/${encodeURIComponent(datasetId)}/files?type=image&limit=5000`
-      );
-      setFiles(
-        (json.files ?? []).map((f) => ({
-          id: String(f._id ?? f.id ?? f.storedName),
-          storedName: String(f.storedName ?? ""),
-          originalName: String(f.originalName ?? f.storedName ?? ""),
-          folder: (f.folder as string) ?? null,
-        }))
-      );
-      setLabelled(new Set(json.labeledBaseNames ?? []));
+      const { images, labelledNames } = await readImages(datasetId);
+      setFiles(images);
+      setLabelled(new Set(labelledNames));
     } catch (err) {
       // Keep what's on screen: an empty list would look like the photos were gone
       toast({ title: "Couldn't load images", description: (err as Error).message, variant: "destructive" });
@@ -314,7 +354,7 @@ export const PlaygroundProjectPage: React.FC = () => {
       setAugmentingFrom(null);
       setSelectedId(target.datasetId);
       void loadFiles(target.datasetId);
-      toast({ title: "More training photos ready", description: "They're in your dataset. Train on it in step 2." });
+      toast({ title: "More training photos ready", description: "They're in your dataset. Train on it in the next step." });
       return;
     }
     if (!target || target.augmentationStatus === "failed") {
@@ -460,7 +500,7 @@ export const PlaygroundProjectPage: React.FC = () => {
         setSelectedId(null);
         await loadVersions(project.name);
         const { levels } = await getLevels();
-        setLevel(levels.find((l) => l.level === 2 && l.projectId === project.id) ?? null);
+        setLevel(levels.find((l) => l.level !== BEGINNER && l.projectId === project.id) ?? null);
         toast({ title: "Dataset deleted", description: "Your project is still here. Add new photos to carry on." });
       } else {
         await deleteDatasetFile(selectedId, target.id);
@@ -476,7 +516,7 @@ export const PlaygroundProjectPage: React.FC = () => {
 
   const openLabelling = (file: ImageFile) => {
     if (!selectedId) return;
-    navigate(`/annotation/${encodeURIComponent(selectedId)}?image=${encodeURIComponent(file.storedName || file.originalName)}${level ? "&level=2" : ""}`);
+    navigate(`/annotation/${encodeURIComponent(selectedId)}?image=${encodeURIComponent(file.storedName || file.originalName)}${level ? `&level=${level.level}` : ""}`);
   };
 
   // Boxes are saved as they're drawn, but training and extra photos read the label files:
@@ -489,7 +529,7 @@ export const PlaygroundProjectPage: React.FC = () => {
       maxRetries: 1,
     });
     if (result?.copiesRemoved) {
-      toast({ title: "Extra photos removed", description: "Your labels changed, so make more training photos again in step 1." });
+      toast({ title: "Extra photos removed", description: "Your labels changed, so make more training photos again in the labelling step." });
     }
     await loadVersions(project.name);
     await loadFiles(dataset.datasetId);
@@ -512,7 +552,7 @@ export const PlaygroundProjectPage: React.FC = () => {
       .finally(() => setPreparing(false));
   }, [step, selectedId, hasLabelsToWrite, writeLabels]);
 
-  // Level 2 steps this screen shows are done (the server ignores them for any other mission)
+  // Steps of the level this screen shows are done (the server ignores them for any other mission)
   const levelMission = project ? ((project.description ?? "").includes(" · ") ? (project.description ?? "").split(" · ")[1] : project.name) : null;
   const doneSteps = !dataset || loadingFiles
     ? ""
@@ -535,6 +575,8 @@ export const PlaygroundProjectPage: React.FC = () => {
   const [industryName, missionName] = (project.description ?? "").includes(" · ")
     ? (project.description ?? "").split(" · ")
     : [null, project.name];
+  /** The mission as shown: a practice space's name is only for the server */
+  const title = isPractice ? missionLabel(project.name) : missionName;
   const ownDatasetsAllowed = planAccess.data?.access?.features?.trainOnOwnDatasets ?? false;
   // A sample you label yourself keeps GSN's photos, and extra photos are made from another version: no adding to either
   const canUpload = !isSample && !dataset?.labelledSampleOf && !dataset?.isAugmented && ownDatasetsAllowed;
@@ -608,12 +650,13 @@ export const PlaygroundProjectPage: React.FC = () => {
   const reportDone = levelDone("report");
   const markLevelStep = (id: string) => setJustDone((prev) => [...prev, id]);
   const steps = [
-    { n: 1, label: "Upload & label", active: step === "label", done: labelDone, locked: false, id: "label" as const },
-    { n: 2, label: "Train", active: step === "train", done: trainDone, locked: !!level && !labelDone, id: "train" as const },
-    { n: 3, label: "Test & evaluate", active: step === "test", done: testDone, locked: !!level && !trainDone, id: "test" as const },
-    { n: 4, label: "Report", active: step === "report", done: reportDone, locked: !!level && !testDone, id: "report" as const },
+    ...(isPractice ? [{ label: "Warm-up", active: step === "practice", done: levelDone("practice"), locked: false, id: "practice" as const }] : []),
+    { label: isPractice ? "Label" : "Upload & label", active: step === "label", done: labelDone, locked: false, id: "label" as const },
+    { label: "Train", active: step === "train", done: trainDone, locked: !!level && !labelDone, id: "train" as const },
+    { label: "Test & evaluate", active: step === "test", done: testDone, locked: !!level && !trainDone, id: "test" as const },
+    { label: "Report", active: step === "report", done: reportDone, locked: !!level && !testDone, id: "report" as const },
   ];
-  const guide = level && step !== "practice" ? LEVEL_GUIDE[step] : null;
+  const guide = !level ? null : isPractice && (step === "practice" || step === "label") ? PRACTICE_GUIDE[step] : step !== "practice" ? LEVEL_GUIDE[step] : null;
   // The groups only mean something once labelled photos have been sorted into them: until then
   // every count but "All images" is 0 or everything, so only that one is shown, and photos carry no tag
   const splitShown = !groupsHidden;
@@ -637,11 +680,13 @@ export const PlaygroundProjectPage: React.FC = () => {
           <div>
             {level && (
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Level 2
+                {levelName(level.level)}
               </p>
             )}
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Give your model good examples.</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Add images, check their labels and keep test images separate.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {isPractice ? "Label GSN's photos carefully: your model learns only from your boxes." : "Add images, check their labels and keep test images separate."}
+            </p>
           </div>
         ) : step === "practice" ? (
           <div>
@@ -659,10 +704,21 @@ export const PlaygroundProjectPage: React.FC = () => {
           </Button>
         )}
       </div>
-      <GuidedTour steps={LEVEL_TWO_DATA_TOUR} open={showDataTour && step === "label"} onClose={() => setShowDataTour(false)} />
+      <GuidedTour steps={PROJECT_DATA_TOUR} open={showDataTour && step === "label"} onClose={() => setShowDataTour(false)} />
 
       {/* Mission bar: which project this is, and a switcher to the company's other projects */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-secondary/40 px-4 py-3 md:px-5">
+        {isPractice ? (
+          <div className="flex min-w-0 items-center gap-3 px-2 py-1.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pg-ink text-pg-accent">
+              <Compass className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Moderate practice</span>
+              <span className="block truncate font-semibold text-foreground">{title}</span>
+            </span>
+          </div>
+        ) : (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -716,14 +772,20 @@ export const PlaygroundProjectPage: React.FC = () => {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        )}
         <DeleteProjectModal
           open={confirmDelete}
           onOpenChange={setConfirmDelete}
           companyName={company?.name ?? ""}
           projectName={project.name ?? ""}
+          {...(isPractice && {
+            title: "Start this practice again?",
+            intro: "Your labels, models and tests in this practice go, and you choose the photos afresh:",
+            confirmLabel: "Start again",
+          })}
           note={
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-              <li>GSN's ready-made samples and models aren't affected: only your copy in this project goes.</li>
+              <li>{isPractice ? "Download any report you want to keep first." : "GSN's ready-made samples and models aren't affected: only your copy in this project goes."}</li>
               <li>Deleting doesn't give back this month's training runs or predictions.</li>
             </ul>
           }
@@ -733,6 +795,10 @@ export const PlaygroundProjectPage: React.FC = () => {
               if (localStorage.getItem(key) === project.id) localStorage.removeItem(key);
             } catch {
               // a convenience only
+            }
+            if (isPractice) {
+              navigate(practiceSampleId ? `/moderate?sample=${practiceSampleId}` : "/moderate");
+              return;
             }
             toast({ title: "Project deleted", description: `"${missionName}" is gone, and its project slot is free again.` });
             void planAccess.refresh();
@@ -761,9 +827,20 @@ export const PlaygroundProjectPage: React.FC = () => {
               ))}
             </select>
           )}
-        <Button variant="outline" size="sm" onClick={() => navigate("/dashboard")}>
-          Explore worlds
-        </Button>
+        {isPractice ? (
+          <>
+            <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>
+              Start again
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate("/moderate")}>
+              Choose another dataset
+            </Button>
+          </>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => navigate("/dashboard")}>
+            Explore worlds
+          </Button>
+        )}
         </div>
       </div>
 
@@ -786,10 +863,10 @@ export const PlaygroundProjectPage: React.FC = () => {
       )}
 
       {/* Steps */}
-      <nav className="grid grid-cols-2 overflow-hidden rounded-xl border sm:grid-cols-4" aria-label="Project steps">
-        {steps.map((s) => (
+      <nav className={cn("grid grid-cols-2 overflow-hidden rounded-xl border", isPractice ? "sm:grid-cols-5" : "sm:grid-cols-4")} aria-label="Steps">
+        {steps.map((s, i) => (
           <button
-            key={s.n}
+            key={s.id}
             type="button"
             disabled={s.locked}
             onClick={() => goToStep(s.id)}
@@ -807,7 +884,7 @@ export const PlaygroundProjectPage: React.FC = () => {
                 s.done ? "bg-success text-white" : s.active ? "bg-foreground text-background" : "border"
               )}
             >
-              {s.done ? <Check className="h-3 w-3" aria-label="Done" /> : s.n}
+              {s.done ? <Check className="h-3 w-3" aria-label="Done" /> : i + 1}
             </span>
             {s.label}
             {s.locked && <Lock className="h-3 w-3" aria-label="Locked" />}
@@ -816,17 +893,27 @@ export const PlaygroundProjectPage: React.FC = () => {
       </nav>
 
       {guide && <StepGuide what={guide.what} why={guide.why} />}
+      {isPractice && step === "practice" && !levelDone("practice") && (
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={() => goToStep("label")}>
+          Skip the warm-up <ArrowRight className="h-4 w-4" />
+        </Button>
+      )}
+      {level?.level === MODERATE && step !== "practice" && <ConceptButtons concepts={STEP_CONCEPTS[step]} />}
 
-      {step === "report" && reportDone && (
+      {step === "report" && level && reportDone && (
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-              <Check className="h-5 w-5 text-success" aria-hidden="true" /> Level 2 complete
+              <Check className="h-5 w-5 text-success" aria-hidden="true" /> {levelName(level.level)} complete
             </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">You trained and tested your own model. To make it better, label more photos and train again.</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {level.level === MODERATE
+                ? "You labelled photos, trained a model and tested it. Next, in Advanced, you do it with your own photos."
+                : "You trained and tested your own model. To make it better, label more photos and train again."}
+            </p>
           </div>
-          <Button className="gap-1.5" onClick={() => navigate("/dashboard")}>
-            Back to overview <ArrowRight className="h-4 w-4" />
+          <Button className="gap-1.5" onClick={() => navigate(level.level === MODERATE ? "/advanced" : "/dashboard")}>
+            {level.level === MODERATE ? "Go to Advanced" : "Back to overview"} <ArrowRight className="h-4 w-4" />
           </Button>
         </section>
       )}
@@ -859,31 +946,31 @@ export const PlaygroundProjectPage: React.FC = () => {
           />
         ) : (
           <p className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
-            Add a dataset in step 1 first: the model needs labelled photos to learn from.
+            Add photos and label them first: the model needs labelled photos to learn from.
           </p>
         )
       )}
 
       {step === "practice" && (
-        dataset && selectedId && isSample ? (
-          loadingFiles ? (
+        practiceSampleId ? (
+          warmUpFiles ? (
+            <PlaygroundLabelPractice
+              datasetId={practiceSampleId}
+              files={warmUpFiles}
+              continueLabel="Next: label your photos"
+              onContinue={() => goToStep("label")}
+              onFinished={(score, cleanPhotos, practicePhotos, practiceTotal) => {
+                markLevelStep("practice");
+                saveLevelProgress({ mission: missionName, step: "practice", practiceScore: score ?? undefined, cleanPhotos, practicePhotos, practiceTotal });
+              }}
+            />
+          ) : (
             <div className="flex justify-center rounded-2xl border bg-card py-16">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
-          ) : (
-            <PlaygroundLabelPractice
-              datasetId={selectedId}
-              files={files}
-              onContinue={() => goToStep("label")}
-              onFinished={(score, cleanPhotos, practicePhotos, practiceTotal) =>
-                saveLevelProgress({ mission: missionName, step: "practice", practiceScore: score ?? undefined, cleanPhotos, practicePhotos, practiceTotal })
-              }
-            />
           )
         ) : (
-          <p className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
-            Label practice works on GSN sample datasets. Start it from the overview with &ldquo;Learn to label&rdquo;.
-          </p>
+          <p className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">The warm-up is part of Moderate.</p>
         )
       )}
 
@@ -898,6 +985,7 @@ export const PlaygroundProjectPage: React.FC = () => {
             datasetId={selectedId}
             sampleProject={sampleProject}
             missionName={missionName}
+            reportTitle={title}
             industryName={level ? null : industryName}
             onTestFinished={() => markLevelStep("test")}
             onReportCreated={() => {
@@ -911,7 +999,7 @@ export const PlaygroundProjectPage: React.FC = () => {
           />
         ) : (
           <p className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
-            Add a dataset in step 1 first: you need photos to test a model on.
+            Add photos and label them first: you need photos to test a model on.
           </p>
         )
       )}
@@ -923,7 +1011,7 @@ export const PlaygroundProjectPage: React.FC = () => {
           <div data-tour="l2-dataset">
             <h2 id="dataset-heading" className="text-xl font-semibold text-foreground">
               {!dataset
-                ? missionName
+                ? title
                 : isSample
                   ? `GSN sample · ${dataset.version}`
                   : dataset.isAugmented
@@ -940,7 +1028,7 @@ export const PlaygroundProjectPage: React.FC = () => {
                 : "No images yet. Add your own to get started."}
             </p>
           </div>
-          {dataset && !isSample && (
+          {dataset && !isSample && !isPractice && (
             <Button
               variant="outline"
               size="sm"
@@ -1156,7 +1244,7 @@ export const PlaygroundProjectPage: React.FC = () => {
               {toDelete === "dataset"
                 ? dataset?.isAugmented
                   ? `All ${counts.all} photos in this set of extra training photos go. Your own photos and labels stay.`
-                  : `All ${counts.all} photos and their labels go, extra copies included. Your project and trained models stay${level ? ", and Level 2 starts again from upload" : ""}. This can't be undone.`
+                  : `All ${counts.all} photos and their labels go, extra copies included. Your project and trained models stay${level ? `, and ${levelName(level.level)} starts again` : ""}. This can't be undone.`
                 : `${photoName(toDelete?.originalName, undefined, "This photo")} and its labels go. This can't be undone.`}
             </AlertDialogDescription>
           </AlertDialogHeader>

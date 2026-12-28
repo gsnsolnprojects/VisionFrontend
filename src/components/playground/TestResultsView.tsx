@@ -302,7 +302,7 @@ const ResultLines: React.FC<{ compared: Compared | null; item: ResultItem }> = (
 export const BoxKey: React.FC<{ className?: string }> = ({ className }) => (
   <p className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground", className)}>
     {[
-      ["#9ca3af", true, "Right answer (GSN's label)"],
+      ["#9ca3af", true, "Right answer (the label)"],
       [GREEN, false, "Model found it"],
       [RED, true, "Model missed it"],
       [AMBER, false, "Extra: nothing there"],

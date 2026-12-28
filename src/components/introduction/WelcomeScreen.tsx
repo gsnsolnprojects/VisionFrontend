@@ -93,8 +93,8 @@ export const WelcomeScreen: React.FC<{ onNext: () => void; headingRef: React.Ref
           ))}
         </ol>
         <p className="mt-5 text-sm text-pg-muted">
-          <span className="font-semibold text-pg-text">After this:</span> Level 1, where you practise on real photos. Then Level 2,
-          where you build your own AI model.
+          <span className="font-semibold text-pg-text">After this:</span> Beginner explains every step, Moderate lets you practise
+          on real photos, and in Advanced you build your own AI model.
         </p>
       </div>
     </section>

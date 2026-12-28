@@ -20,6 +20,8 @@ export interface StudentRow {
 export interface StudentProject {
   id: string;
   name: string;
+  /** a Moderate practice space, not one of their projects */
+  isPractice: boolean;
   createdAt: string;
   photos: number;
   models: { name: string; type: string | null; score: number | null; createdAt: string }[];

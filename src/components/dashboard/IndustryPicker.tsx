@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -23,13 +24,14 @@ import { getSamples, type SampleDataset, type SampleModel } from "@/lib/api/samp
 import { getIndustrySettings, type IndustrySettings } from "@/lib/api/playgroundIndustries";
 import { DifficultyBar } from "@/components/playground/DifficultyBar";
 import type { PathProgress } from "@/lib/api/dashboard";
-import type { LevelProgress } from "@/lib/api/levels";
+import { ADVANCED, BEGINNER, MODERATE, type LevelProgress } from "@/lib/api/levels";
 import { cn } from "@/lib/utils";
 
 /**
  * Top of the Playground overview: "Pick a world" hero (only before a plan is chosen), the six industry cards and the picked
- * industry's levels (Level 1 on a GSN sample, Level 2 on the student's own photos, in a project they
- * name themselves). Either can be started first; Level 2 only suggests Level 1 to someone who hasn't done one.
+ * industry's levels (Beginner and Moderate on a GSN sample, Advanced on the student's own photos, in a
+ * project they name themselves). Any can be started first; the later ones only suggest Beginner to
+ * someone who hasn't done it.
  * The picked industry is remembered per user in this browser and drives the drawings (same
  * drawings as the landing page, in the same order).
  */
@@ -42,8 +44,8 @@ export interface Mission {
 }
 
 /**
- * guided: Level 1 on GSN's sample; practice: Level 1's practice step; try: GSN's trained model on your
- * photos; own: Level 2, your images
+ * guided: Beginner on GSN's sample; practice: Moderate on GSN's photos; try: GSN's trained model on your
+ * photos; own: Advanced, your images
  */
 export type MissionMode = "practice" | "guided" | "try" | "own";
 
@@ -152,8 +154,8 @@ export const PLAYGROUND_INDUSTRIES = INDUSTRIES.map(({ id, name, tagline, Icon, 
   name,
   tagline,
   Icon,
-  /** Project name of the GSN sample its Level 1 uses, if it has a Level 1 */
-  level1Sample: guided?.sample ?? null,
+  /** Project name of the GSN sample Beginner and Moderate use, if it has one */
+  sample: guided?.sample ?? null,
 }));
 
 const sameProject = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -166,7 +168,7 @@ export const guidedMissionForSample = (sampleProject: string): { industryName: s
     : null;
 };
 
-/** The GSN sample of the industry we suggest starting Level 1 with */
+/** The GSN sample of the industry we suggest starting Beginner with */
 export const RECOMMENDED_SAMPLE = INDUSTRIES.find((i) => i.recommended)?.guided?.sample ?? null;
 
 const storageKey = (userId?: string) => `visionm_playground_industry_${userId ?? "anon"}`;
@@ -189,9 +191,7 @@ export const IndustryPicker: React.FC<{
   path?: PathProgress | null;
   /** The student's levels; null while loading (or before a plan) */
   levels?: LevelProgress[] | null;
-  /** The company's projects: a Level 2 whose project was deleted starts afresh */
-  projectIds?: string[];
-}> = ({ onStartMission, onChoosePlan, path = null, levels = null, projectIds = [] }) => {
+}> = ({ onStartMission, onChoosePlan, path = null, levels = null }) => {
   const { user } = useProfile();
   const [selected, setSelected] = useState<string | null>(null);
   const [samples, setSamples] = useState<Samples | null>(null);
@@ -358,7 +358,6 @@ export const IndustryPicker: React.FC<{
           onChoosePlan={onChoosePlan}
           path={path}
           levels={levels}
-          projectIds={projectIds}
         />
       )}
     </>
@@ -452,8 +451,8 @@ const Challenges: React.FC<{
   onChoosePlan?: () => void;
   path: PathProgress | null;
   levels: LevelProgress[] | null;
-  projectIds: string[];
-}> = ({ industry, samples, onStartMission, onChoosePlan, path, levels, projectIds }) => {
+}> = ({ industry, samples, onStartMission, onChoosePlan, path, levels }) => {
+  const navigate = useNavigate();
   const guided = industry.guided;
   const loading = samples === null;
   const sample = guided ? samples?.datasets.find((d) => sameProject(d.project, guided.sample)) : undefined;
@@ -462,13 +461,18 @@ const Challenges: React.FC<{
     if (guidedMission) onStartMission(industry.name, guidedMission, "guided");
   };
 
-  // Level 1 of this industry, and whether any Level 1 is done (older accounts: the old guided path)
-  const levelOne = guided ? levels?.find((l) => l.level === 1 && l.mission === guided.title) : undefined;
-  const anyLevelOneDone = !!levels?.some((l) => l.level === 1 && l.finishedAt) || !!(path?.guidedDone && path.practiceDone);
-  const levelTwo = levels?.find((l) => l.level === 2 && projectIds.includes(l.projectId ?? ""));
-  const guidedStep: PathStep | null = levels ? { state: levelOne?.finishedAt ? "done" : "next" } : null;
-  const ownStep: PathStep | null = !levels ? null : { state: levelTwo?.finishedAt ? "done" : "next" };
-  const showLevelOneTip = !!guidedMission && !levelTwo?.finishedAt && !levelTwo?.completedSteps.length && !anyLevelOneDone;
+  // This industry's Beginner and Moderate, the student's Advanced, and whether any Beginner is done
+  // (older accounts: the old guided path)
+  const beginner = guided ? levels?.find((l) => l.level === BEGINNER && l.mission === guided.title) : undefined;
+  const moderate = guided ? levels?.find((l) => l.level === MODERATE && l.projectExists && sameProject(l.sample ?? "", guided.sample)) : undefined;
+  const advanced = levels?.find((l) => l.level === ADVANCED && l.projectExists);
+  const anyBeginnerDone = !!levels?.some((l) => l.level === BEGINNER && l.finishedAt) || !!(path?.guidedDone && path.practiceDone);
+  const inOrder = [guided ? beginner : null, guided ? moderate : null, advanced];
+  const nextUp = inOrder.findIndex((l) => l !== null && !l?.finishedAt);
+  const stepOf = (i: number): PathStep | null => (!levels ? null : inOrder[i]?.finishedAt ? { state: "done" } : i === nextUp ? { state: "next" } : null);
+  const showBeginnerTip = !!guidedMission && !anyBeginnerDone && !moderate?.completedSteps.length && !advanced?.completedSteps.length;
+  const noSample = !guided || (!loading && !sample);
+  const actionLabel = (name: string, l?: LevelProgress) => (l?.finishedAt ? `Open ${name} again` : l?.completedSteps.length ? `Continue ${name}` : `Start ${name}`);
 
   return (
     <motion.section
@@ -493,13 +497,13 @@ const Challenges: React.FC<{
         </span>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
-        Learn on a GSN sample first, step by step. Then build your own model on your own photos.
+        Learn every step first, practise on GSN&apos;s photos, then build your own model on your own photos.
       </p>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-        {/* Level 1: learning on GSN's labelled sample */}
+      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {/* Beginner: every step explained on GSN's labelled sample */}
         <ChallengeCard
-          kicker="Level 1 · Learn on a sample"
+          kicker="Beginner · Learn every step"
           title={guided?.title ?? "Learn on a sample"}
           picture={
             <div className="relative h-full w-full">
@@ -507,14 +511,14 @@ const Challenges: React.FC<{
               <Tag Icon={Sparkles}>Labelled by GSN</Tag>
             </div>
           }
-          soon={!guided || (!loading && !sample) ? "Level 1 coming soon" : undefined}
+          soon={noSample ? "Beginner coming soon" : undefined}
           onLocked={onChoosePlan}
-          step={guidedStep}
+          step={stepOf(0)}
           action={
             guidedMission
               ? {
-                  label: levelOne?.finishedAt ? "Open Level 1 again" : levelOne ? "Continue Level 1" : "Start Level 1",
-                  primary: true,
+                  label: actionLabel("Beginner", beginner),
+                  primary: nextUp === 0,
                   Icon: ArrowRight,
                   onClick: startGuided,
                 }
@@ -527,10 +531,9 @@ const Challenges: React.FC<{
               labelled.
               <LevelSteps
                 steps={[
-                  `See the photos and how defects like ${guided.finds} are marked`,
-                  "Try marking defects yourself and get a score",
-                  "Learn how a model is trained",
-                  "Test GSN's ready-made model and make a report",
+                  `See what goes wrong, like ${guided.finds}, and how it is labelled`,
+                  "Try out how a model learns, its settings and its scores",
+                  "Pass a short final test",
                 ]}
               />
             </>
@@ -539,9 +542,50 @@ const Challenges: React.FC<{
           )}
         </ChallengeCard>
 
-        {/* Level 2: the student's own project: their photos, their labels, their model */}
+        {/* Moderate: GSN's photos, the student's labels and model, in a practice space */}
         <ChallengeCard
-          kicker="Level 2 · Your own model"
+          kicker="Moderate · Practise for real"
+          title={guided ? `${guided.sample} practice` : "Practise on GSN's photos"}
+          picture={
+            <div className="relative h-full w-full">
+              <DefectPhoto name={industry.photo} />
+              <Tag Icon={Sparkles}>Your labels</Tag>
+            </div>
+          }
+          soon={noSample ? "Moderate coming soon" : undefined}
+          onLocked={onChoosePlan}
+          step={stepOf(1)}
+          action={
+            guidedMission
+              ? {
+                  label: actionLabel("Moderate", moderate),
+                  primary: nextUp === 1,
+                  Icon: ArrowRight,
+                  onClick: () => (moderate ? navigate(`/dataset/${moderate.projectId}`) : onStartMission(industry.name, guidedMission, "practice")),
+                }
+              : undefined
+          }
+        >
+          {guided && sample ? (
+            <>
+              Label GSN&apos;s {guided.photoNoun} photos yourself and train a real model on them. It doesn&apos;t use your project.
+              <LevelSteps
+                steps={[
+                  "Warm up: your boxes are checked against GSN's",
+                  "Label the photos your model learns from",
+                  "Train a real model",
+                  "Test it and make a report",
+                ]}
+              />
+            </>
+          ) : (
+            "We're preparing a labelled GSN dataset for this industry."
+          )}
+        </ChallengeCard>
+
+        {/* Advanced: the student's own project: their photos, their labels, their model */}
+        <ChallengeCard
+          kicker="Advanced · Your own model"
           title="Your own inspection"
           picture={
             <div className="relative h-full w-full">
@@ -550,11 +594,12 @@ const Challenges: React.FC<{
             </div>
           }
           onLocked={onChoosePlan}
-          step={ownStep}
+          step={stepOf(2)}
           action={{
-            label: levelTwo?.finishedAt ? "Open Level 2 again" : levelTwo?.completedSteps.length ? "Continue Level 2" : "Start Level 2",
+            label: actionLabel("Advanced", advanced),
+            primary: nextUp === 2,
             Icon: ArrowRight,
-            onClick: () => onStartMission(industry.name, { title: "Level 2" }, "own"),
+            onClick: () => onStartMission(industry.name, { title: "Advanced" }, "own"),
           }}
         >
           Build a model that finds a defect you choose, for example {industry.own.example}, using your own photos.
@@ -566,7 +611,7 @@ const Challenges: React.FC<{
               "Test it on new photos and make a report",
             ]}
           />
-          {showLevelOneTip && <span className="mt-2 block text-xs">New to this? Level 1 is a helpful place to start.</span>}
+          {showBeginnerTip && <span className="mt-2 block text-xs">New to this? Beginner is a helpful place to start.</span>}
         </ChallengeCard>
       </div>
     </motion.section>
