@@ -52,8 +52,10 @@ interface Industry {
   name: string;
   tagline: string;
   Icon: LucideIcon;
-  /** Which drawing is this industry's (the landing page's order) */
+  /** Photo with its defect marked, on the level cards */
   photo: DefectPhotoName;
+  /** Plain photo on top of the industry's own card, by file name in public/landing */
+  cover: DefectPhotoName;
   /** The one we suggest starting with */
   recommended?: boolean;
   /** Guided challenge on a GSN sample (the quick try uses the same project and sample) */
@@ -69,6 +71,7 @@ const INDUSTRIES: Industry[] = [
     tagline: "Tiny components. Big inspection questions.",
     Icon: Cpu,
     photo: "electronics",
+    cover: "electronics",
     guided: {
       title: "PCB Defect Inspection",
       sample: "PCB",
@@ -84,6 +87,7 @@ const INDUSTRIES: Industry[] = [
     tagline: "Explore the details behind everyday packs.",
     Icon: CupSoda,
     photo: "bottle-caps",
+    cover: "food",
     guided: {
       title: "Bottle Cap Inspection",
       sample: "Bottle Caps",
@@ -98,6 +102,7 @@ const INDUSTRIES: Industry[] = [
     tagline: "Nails, screws and other everyday metal parts.",
     Icon: Hammer,
     photo: "nails",
+    cover: "automotive",
     guided: {
       title: "Nail Inspection",
       sample: "Nails",
@@ -112,6 +117,7 @@ const INDUSTRIES: Industry[] = [
     tagline: "Explore what makes packaging acceptable.",
     Icon: Pill,
     photo: "blister-pack",
+    cover: "pharma",
     guided: {
       title: "Blister Pack Inspection",
       sample: "Blister Pack",
@@ -126,6 +132,7 @@ const INDUSTRIES: Industry[] = [
     tagline: "Investigate shape, finish and consistency.",
     Icon: Hexagon,
     photo: "plastics",
+    cover: "plastics",
     own: { example: "an incomplete moulding or a surface scratch" },
   },
   {
@@ -134,6 +141,7 @@ const INDUSTRIES: Industry[] = [
     tagline: "Look closer at patterns, stains and fabric.",
     Icon: Shirt,
     photo: "textiles",
+    cover: "textiles",
     own: { example: "a stain or a pulled thread" },
   },
 ];
@@ -290,7 +298,7 @@ export const IndustryPicker: React.FC<{
           <p className="text-xs text-muted-foreground">Choose one to unlock challenges</p>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Industry">
-          {INDUSTRIES.map(({ id, name, tagline, Icon, recommended }, i) => {
+          {INDUSTRIES.map(({ id, name, tagline, recommended, cover }, i) => {
             const isSelected = id === selected;
             const difficulty = settings[id]?.difficulty ?? null;
             return (
@@ -301,27 +309,33 @@ export const IndustryPicker: React.FC<{
                 aria-checked={isSelected}
                 onClick={() => pick(id)}
                 className={cn(
-                  "group relative flex min-h-[160px] flex-col rounded-xl border bg-card p-5 text-left transition-colors",
+                  "group relative flex flex-col overflow-hidden rounded-xl border bg-card p-5 text-left transition-colors",
                   "hover:border-ring/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isSelected && "border-ring bg-secondary/60 ring-1 ring-ring"
                 )}
               >
-                <span className="flex items-center gap-2">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-secondary text-foreground">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
+                <span className="relative -mx-5 -mt-5 block h-36 overflow-hidden bg-pg-ink">
+                  <img
+                    src={`/landing/${cover}.webp`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                  />
                   {recommended && (
-                    <span className="rounded-full bg-pg-accent px-2.5 py-1 text-[11px] font-semibold text-pg-ink">Recommended</span>
+                    <span className="absolute left-3 top-3 rounded-full bg-pg-accent px-2.5 py-1 text-[11px] font-semibold text-pg-ink">
+                      Recommended
+                    </span>
                   )}
                 </span>
-                <span className="absolute right-4 top-4 text-muted-foreground" aria-hidden="true">
+                <span className="absolute right-3 top-3 rounded-full bg-card p-1.5 text-muted-foreground" aria-hidden="true">
                   {isSelected ? (
                     <Check className="h-4 w-4 text-ring" />
                   ) : (
                     <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   )}
                 </span>
-                <span className="mt-auto pt-6 font-semibold text-foreground">{name}</span>
+                <span className="mt-auto pt-4 font-semibold text-foreground">{name}</span>
                 <span className="mt-1 text-sm text-muted-foreground">{tagline}</span>
                 <span className="mt-3 flex items-center justify-between gap-3">
                   {difficulty ? <DifficultyBar difficulty={difficulty} /> : <span />}
