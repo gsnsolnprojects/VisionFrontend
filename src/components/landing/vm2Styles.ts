@@ -73,11 +73,7 @@ export const VM2_CSS = `
 .vm2 .tabs button { background: transparent; border: 1px solid rgb(82, 96, 81); padding: 12px 16px; border-radius: 3px; color: rgb(216, 223, 213); font-size: 12px; }
 .vm2 .tabs button.active { color: rgb(23, 32, 25); background: var(--yellow); border-color: var(--yellow); }
 .vm2 .industry-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
-.vm2 .industry-photo { aspect-ratio: 1672 / 941; background: rgb(36, 47, 39); position: relative; overflow: hidden; border-radius: 4px; }
-.vm2 .industry-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s; }
-.vm2 .industry-photo img.active { opacity: 1; }
-.vm2 .industry-photo .roi { position: absolute; border: 2px solid #e9ff65; }
-.vm2 .industry-photo .roi span { position: absolute; left: -2px; bottom: 100%; background: #e9ff65; color: #171c1b; font: bold 10px monospace; white-space: nowrap; padding: 3px 6px; }
+.vm2 .industry-photo { background: rgb(36, 47, 39); position: relative; overflow: hidden; border-radius: 4px; }
 .vm2 .art-label { position: absolute; bottom: 10px; left: 10px; font: 10px monospace; color: #f5f5ee; background: rgba(23, 31, 27, 0.8); padding: 4px 7px; border-radius: 3px; }
 .vm2 .industry-panel h3 { font-size: 32px; margin: 0 0 18px; }
 .vm2 .checks { padding: 0; margin: 1em 0; list-style: none; }

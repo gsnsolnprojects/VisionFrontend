@@ -23,7 +23,7 @@ import type { LevelProgress } from "@/lib/api/levels";
 import { useIntroDone } from "@/components/introduction/introProgress";
 import { BADGES, BadgeMedal, badgeInfo } from "@/components/playground/badges";
 import { fadeInUpVariants, staggerContainerVariants } from "@/utils/animations";
-import { WelcomePhoto } from "./WelcomePhoto";
+import { DefectPhoto } from "@/components/landing/DefectPhoto";
 import { cn } from "@/lib/utils";
 
 /**
@@ -90,7 +90,11 @@ export const PlaygroundWelcome: React.FC<{ onChoosePlan?: () => void }> = ({ onC
             </button>
           </div>
         </div>
-        <WelcomePhoto />
+        <div className="relative hidden overflow-hidden rounded-xl border border-pg-line sm:block">
+          <DefectPhoto name="gears" />
+          {/* Scanner line sweeping over the picture, like an inspection camera */}
+          <div aria-hidden className="scan-line pointer-events-none absolute inset-x-0" />
+        </div>
       </div>
       <div className="border-t border-pg-line p-6 md:px-10 md:py-8">
         <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">What you&apos;ll learn</h3>

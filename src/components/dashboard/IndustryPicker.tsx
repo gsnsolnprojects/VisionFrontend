@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { fadeInUpVariants } from "@/utils/animations";
-import { IndustryArt } from "@/components/landing/IndustryArt";
+import { DefectPhoto, type DefectPhotoName } from "@/components/landing/DefectPhoto";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/useProfile";
 import { getSamples, type SampleDataset, type SampleModel } from "@/lib/api/samples";
@@ -53,7 +53,7 @@ interface Industry {
   tagline: string;
   Icon: LucideIcon;
   /** Which drawing is this industry's (the landing page's order) */
-  art: number;
+  photo: DefectPhotoName;
   /** The one we suggest starting with */
   recommended?: boolean;
   /** Guided challenge on a GSN sample (the quick try uses the same project and sample) */
@@ -68,7 +68,7 @@ const INDUSTRIES: Industry[] = [
     name: "Electronics & PCB",
     tagline: "Tiny components. Big inspection questions.",
     Icon: Cpu,
-    art: 1,
+    photo: "electronics",
     guided: {
       title: "PCB Defect Inspection",
       sample: "PCB",
@@ -83,7 +83,7 @@ const INDUSTRIES: Industry[] = [
     recommended: true,
     tagline: "Explore the details behind everyday packs.",
     Icon: CupSoda,
-    art: 3,
+    photo: "bottle-caps",
     guided: {
       title: "Bottle Cap Inspection",
       sample: "Bottle Caps",
@@ -97,7 +97,7 @@ const INDUSTRIES: Industry[] = [
     name: "Steel & Metal Parts",
     tagline: "Nails, screws and other everyday metal parts.",
     Icon: Hammer,
-    art: 6,
+    photo: "nails",
     guided: {
       title: "Nail Inspection",
       sample: "Nails",
@@ -111,7 +111,7 @@ const INDUSTRIES: Industry[] = [
     name: "Pharma Packaging",
     tagline: "Explore what makes packaging acceptable.",
     Icon: Pill,
-    art: 2,
+    photo: "blister-pack",
     guided: {
       title: "Blister Pack Inspection",
       sample: "Blister Pack",
@@ -125,7 +125,7 @@ const INDUSTRIES: Industry[] = [
     name: "Plastics & Precision Parts",
     tagline: "Investigate shape, finish and consistency.",
     Icon: Hexagon,
-    art: 4,
+    photo: "plastics",
     own: { example: "an incomplete moulding or a surface scratch" },
   },
   {
@@ -133,7 +133,7 @@ const INDUSTRIES: Industry[] = [
     name: "Textiles",
     tagline: "Look closer at patterns, stains and fabric.",
     Icon: Shirt,
-    art: 5,
+    photo: "textiles",
     own: { example: "a stain or a pulled thread" },
   },
 ];
@@ -226,7 +226,7 @@ export const IndustryPicker: React.FC<{
     }
   };
 
-  const artIndex = INDUSTRIES.find((i) => i.id === selected)?.art ?? INDUSTRIES[0].art;
+  const photo = INDUSTRIES.find((i) => i.id === selected)?.photo ?? INDUSTRIES[0].photo;
   const industry = INDUSTRIES.find((i) => i.id === selected);
 
   return (
@@ -267,10 +267,10 @@ export const IndustryPicker: React.FC<{
                 <span className="text-xs text-pg-muted">Look around first: pick a world below to see its challenges.</span>
               </div>
             </div>
-            <div className="relative hidden overflow-hidden rounded-xl border border-pg-line p-2 sm:block">
-              <IndustryArt index={artIndex} />
+            <div className="relative hidden overflow-hidden rounded-xl border border-pg-line sm:block">
+              <DefectPhoto name={photo} />
               {/* Scanner line sweeping over the picture, like an inspection camera */}
-              <div aria-hidden className="scan-line pointer-events-none absolute inset-x-2" />
+              <div aria-hidden className="scan-line pointer-events-none absolute inset-x-0" />
             </div>
           </div>
         </motion.section>
@@ -383,7 +383,7 @@ const ChallengeCard: React.FC<{
       <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{kicker}</p>
       {step && !soon && !onLocked && <PathBadge state={step.state} />}
     </div>
-    <div className="mt-3 aspect-[25/13] overflow-hidden rounded-lg bg-pg-ink">{picture}</div>
+    <div className="mt-3 aspect-[1672/941] overflow-hidden rounded-lg bg-pg-ink">{picture}</div>
     <h4 className="mt-4 font-semibold text-foreground">{title}</h4>
     <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{children}</div>
     <div className="mt-auto pt-5">
@@ -440,7 +440,6 @@ const Challenges: React.FC<{
   levels: LevelProgress[] | null;
   projectIds: string[];
 }> = ({ industry, samples, onStartMission, onChoosePlan, path, levels, projectIds }) => {
-  const artIndex = industry.art;
   const guided = industry.guided;
   const loading = samples === null;
   const sample = guided ? samples?.datasets.find((d) => sameProject(d.project, guided.sample)) : undefined;
@@ -490,7 +489,7 @@ const Challenges: React.FC<{
           title={guided?.title ?? "Learn on a sample"}
           picture={
             <div className="relative h-full w-full">
-              <IndustryArt index={artIndex} highlight="labelled" />
+              <DefectPhoto name={industry.photo} />
               <Tag Icon={Sparkles}>Labelled by GSN</Tag>
             </div>
           }
@@ -532,7 +531,7 @@ const Challenges: React.FC<{
           title="Your own inspection"
           picture={
             <div className="relative h-full w-full">
-              <IndustryArt index={artIndex} />
+              <DefectPhoto name={industry.photo} />
               <Tag Icon={Sparkles}>Your photos</Tag>
             </div>
           }

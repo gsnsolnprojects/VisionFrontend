@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { IndustryPhoto } from "@/components/landing/IndustryPhoto";
+import { DefectPhotoStack, type DefectPhotoName } from "@/components/landing/DefectPhoto";
 import { IsoBadge } from "@/components/landing/IsoBadge";
 import { VM2_CSS } from "@/components/landing/vm2Styles";
 import { BlogSection } from "@/components/blog/BlogSection";
@@ -64,6 +64,9 @@ const INDUSTRIES: { tab: string; kicker: string; title: string[]; copy: string; 
     checks: ["Visible fabric irregularities", "Pattern and surface inconsistencies", "Texture, movement and lighting conditions"],
   },
 ];
+
+/** In the order of INDUSTRIES */
+const INDUSTRY_PHOTOS: DefectPhotoName[] = ["automotive", "electronics", "pharma", "food", "plastics", "textiles"];
 
 const FAQS: { q: string; a: string }[] = [
   {
@@ -219,7 +222,7 @@ const LandingV2 = () => {
               <div className="photo">
                 <img src="/landing/bearing.webp" alt="Steel ball bearing with a deep scratch on its inner ring" width={1536} height={1024} />
                 <div className="box" style={{ opacity: showOverlay ? 1 : 0 }}>
-                  <span>SURFACE ANOMALY ↙</span>
+                  <span>DEEP SCRATCH ↙</span>
                 </div>
               </div>
               <div className="scan"></div>
@@ -336,7 +339,10 @@ const LandingV2 = () => {
               ))}
             </div>
             <div className="industry-panel">
-              <IndustryPhoto index={industryIndex} />
+              <div className="industry-photo pg-brand">
+                <DefectPhotoStack names={INDUSTRY_PHOTOS} index={industryIndex} />
+                <span className="art-label">ILLUSTRATIVE IMAGE</span>
+              </div>
               <div>
                 <span className="num" style={{ color: "#a4b797" }}>
                   {industry.kicker}
