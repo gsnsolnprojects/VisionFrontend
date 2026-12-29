@@ -3,8 +3,9 @@ import { motion, useReducedMotion } from "framer-motion";
 import { BrainCircuit, Footprints, Glasses, Layers, Repeat, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePhoto } from "@/components/playground/tourVisualHelpers";
-import { BatchAnimation, ModelSizeCompare, ResizedCrop } from "@/components/playground/TrainingTourVisuals";
+import { ModelSizeCompare, ResizedCrop } from "@/components/playground/TrainingTourVisuals";
 import { cn } from "@/lib/utils";
+import { BatchLab } from "./BatchLab";
 import { EpochsLab } from "./EpochsLab";
 import type { LessonPhotos } from "./lessonPhotos";
 import { Board, Pills, Remember, Slide, TryIt, viewAround, WithPhotos } from "./lessonKit";
@@ -18,25 +19,6 @@ const Fact: React.FC<{ value: string; text: string }> = ({ value, text }) => (
     <span className="text-sm text-pg-muted">{text}</span>
   </p>
 );
-
-const BatchLab: React.FC<{ photos: number }> = ({ photos }) => {
-  const SIZES = [1, 2, 4, 8, 16, 32];
-  const [i, setI] = useState(3);
-  const batch = SIZES[i];
-  return (
-    <>
-      <Slide label="Photos in a batch" min={0} max={SIZES.length - 1} value={i} shown={String(batch)} onChange={setI} />
-      <Fact value={Math.ceil(photos / batch).toLocaleString("en-IN")} text={`corrections in one pass over ${photos} training photos`} />
-      <p role="status" className="text-sm">
-        {batch <= 2
-          ? "Very small: many jumpy corrections, because each one follows only a photo or two."
-          : batch <= 16
-            ? "Steady corrections, and the computer can hold it in memory."
-            : "Very steady, but all these photos must fit in the computer's memory at once."}
-      </p>
-    </>
-  );
-};
 
 const ImageSizeLab: React.FC<{ photos: LessonPhotos }> = ({ photos }) => {
   const [size, setSize] = useState(640);
@@ -211,12 +193,7 @@ export const SettingsStep: React.FC<TellingProps & { photos: LessonPhotos | null
       show: (
         <Board className="space-y-4">
           <TryIt>Try a very small batch, then a very large one.</TryIt>
-          <div className="grid gap-5 md:grid-cols-2 md:items-center">
-            <BatchAnimation />
-            <div className="space-y-3">
-              <BatchLab photos={trainPhotos} />
-            </div>
-          </div>
+          <BatchLab photos={trainPhotos} />
         </Board>
       ),
       next: "How well can it see the photo?",

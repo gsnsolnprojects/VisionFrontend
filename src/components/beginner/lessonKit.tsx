@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Lightbulb, X } from "lucide-react";
+import { ArrowRight, Check, Lightbulb, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { Box } from "@/components/playground/LabelledThumbnail";
 import type { LessonPhotos } from "./lessonPhotos";
 import { usePhoto } from "@/components/playground/tourVisualHelpers";
@@ -182,12 +183,15 @@ export interface Question {
 }
 
 /** A question at the end of a lesson. A wrong pick explains itself and can be tried again. */
-export const QuickQuestion: React.FC<{ question: Question; number?: string; visual?: React.ReactNode; onSolved: () => void }> = ({
-  question,
-  number,
-  visual,
-  onSolved,
-}) => {
+export const QuickQuestion: React.FC<{
+  question: Question;
+  number?: string;
+  visual?: React.ReactNode;
+  /** `firstTry`: without a wrong pick before */
+  onSolved: (firstTry: boolean) => void;
+  /** Shown under the answer once it's right */
+  children?: React.ReactNode;
+}> = ({ question, number, visual, onSolved, children }) => {
   const [tried, setTried] = useState<number[]>([]);
   const feedback = useRef<HTMLDivElement>(null);
   const last = tried[tried.length - 1];
@@ -199,7 +203,7 @@ export const QuickQuestion: React.FC<{ question: Question; number?: string; visu
 
   const pick = (i: number) => {
     setTried((prev) => [...prev, i]);
-    if (question.options[i].right) onSolved();
+    if (question.options[i].right) onSolved(!tried.length);
   };
 
   return (
@@ -245,7 +249,57 @@ export const QuickQuestion: React.FC<{ question: Question; number?: string; visu
             <span className="font-semibold">{solved ? "That's right." : "Not quite."}</span> {question.options[last].why} {!solved && "Try again."}
           </p>
         )}
+        {solved && children}
       </div>
     </section>
+  );
+};
+
+/** Several questions, one after the other. The lesson is solved with the last one. */
+export const QuickQuestions: React.FC<{ questions: Question[]; onSolved: () => void }> = ({ questions, onSolved }) => {
+  const [at, setAt] = useState(0);
+  const [firstTries, setFirstTries] = useState(0);
+  const top = useRef<HTMLDivElement>(null);
+  const isLast = at === questions.length - 1;
+
+  const next = (i: number) => {
+    setAt(i);
+    if (i === 0) setFirstTries(0);
+    top.current?.focus({ preventScroll: true });
+    top.current?.scrollIntoView({ block: "nearest" });
+  };
+
+  return (
+    <div ref={top} tabIndex={-1} className="scroll-mt-20 space-y-3 focus:outline-none">
+      <div className="flex gap-1.5" aria-hidden="true">
+        {questions.map((q, i) => (
+          <span key={q.ask} className={cn("h-1.5 flex-1 rounded-full", i < at ? "bg-success" : i === at ? "bg-pg-ink" : "bg-muted")} />
+        ))}
+      </div>
+      <QuickQuestion
+        key={at}
+        question={questions[at]}
+        number={`${at + 1} of ${questions.length}`}
+        onSolved={(firstTry) => {
+          if (firstTry) setFirstTries((n) => n + 1);
+          if (isLast) onSolved();
+        }}
+      >
+        {isLast ? (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-semibold text-foreground">
+              {firstTries === questions.length ? "All" : firstTries} of {questions.length} right on the first try.
+            </p>
+            <Button variant="outline" onClick={() => next(0)}>
+              Go through them again
+            </Button>
+          </div>
+        ) : (
+          <Button className="mt-3 gap-1.5" onClick={() => next(at + 1)}>
+            Next question <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        )}
+      </QuickQuestion>
+    </div>
   );
 };

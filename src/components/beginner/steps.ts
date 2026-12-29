@@ -39,7 +39,7 @@ export const BEGINNER_STEPS: { id: StepId; label: string; title: string; intro: 
   { id: "variations", label: "More photos", title: "Turn one photo into many", intro: "Changed copies of your photos give the model more to learn from.", Icon: Boxes },
   { id: "training", label: "Training", title: "How a model learns", intro: "It guesses, checks the label, corrects itself, and does it all again.", Icon: GraduationCap },
   { id: "settings", label: "Settings", title: "The parameters", intro: "Five settings decide how your model learns.", Icon: SlidersHorizontal },
-  { id: "results", label: "Results", title: "The metrics", intro: "The scores that tell you how good your model is, and when not to trust them.", Icon: Percent },
+  { id: "results", label: "Results", title: "Training is done. How good is the model?", intro: "Meet your trained model, then check it with scores called metrics.", Icon: Percent },
   { id: "confidence", label: "Confidence", title: "How sure is sure enough?", intro: "You decide how sure the model must be before you believe it.", Icon: Gauge },
   { id: "factory", label: "In the factory", title: "From a model to a factory line", intro: "See a finished model at work.", Icon: Factory },
   { id: "assessment", label: "Final test", title: "Final test", intro: "Ten questions on everything you've learned. Seven right answers pass it.", Icon: Award },

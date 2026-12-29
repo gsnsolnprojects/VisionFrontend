@@ -6,7 +6,17 @@ import { cn } from "@/lib/utils";
 const FOLDER = "/playground/beginner/";
 
 /** Names on the video itself, each pointing at its machine. Places are in % of the picture. */
-const LABELS: Record<string, { Icon: typeof Camera; text: string; at: React.CSSProperties; arrow: string }[]> = {
+type Label = { Icon: typeof Camera; text: string; at: React.CSSProperties; arrow: string };
+/** The camera above the belt, for products that lie flat */
+const FROM_ABOVE: Label[] = [
+  { Icon: Camera, text: "The eye", at: { left: "45%", top: "16%", transform: "translateY(-50%)" }, arrow: "-left-1 top-1/2 -translate-y-1/2" },
+  { Icon: Cpu, text: "The brain", at: { left: "16%", bottom: "min(87%, calc(100% - 23px))", transform: "translateX(-50%)" }, arrow: "-bottom-1 left-1/2 -translate-x-1/2" },
+  { Icon: Hand, text: "The hand", at: { right: "28%", top: "91%", transform: "translateY(-50%)" }, arrow: "-right-1 top-1/2 -translate-y-1/2" },
+];
+const LABELS: Record<string, Label[]> = {
+  "line-pcb": FROM_ABOVE,
+  "line-blister": FROM_ABOVE,
+  "line-nails": FROM_ABOVE,
   "line-caps": [
     { Icon: Camera, text: "The eye", at: { right: "48.5%", top: "86%", transform: "translateY(-50%)" }, arrow: "-right-1 top-1/2 -translate-y-1/2" },
     { Icon: Cpu, text: "The brain", at: { left: "19%", bottom: "min(87%, calc(100% - 23px))", transform: "translateX(-50%)" }, arrow: "-bottom-1 left-1/2 -translate-x-1/2" },

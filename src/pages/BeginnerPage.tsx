@@ -12,7 +12,7 @@ import { ExamplesStep } from "@/components/beginner/ExamplesStep";
 import { FactoryStep } from "@/components/beginner/FactoryStep";
 import { FinalTest } from "@/components/beginner/FinalTest";
 import { LabellingStep, WhichBox } from "@/components/beginner/LabellingStep";
-import { QuickQuestion } from "@/components/beginner/lessonKit";
+import { QuickQuestion, QuickQuestions } from "@/components/beginner/lessonKit";
 import { useLessonPhotos, type SampleFile } from "@/components/beginner/lessonPhotos";
 import { MachineStep } from "@/components/beginner/MachineStep";
 import { ProductProblem } from "@/components/beginner/ProductProblem";
@@ -173,13 +173,13 @@ const BeginnerPage: React.FC = () => {
     results: <EightOfTen />,
   };
   const product = productFor(sample.project);
-  const question = lesson && (
-    <QuickQuestion
-      question={lesson === "problem" && product ? factoryQuestion(product.one, product.many) : QUICK_QUESTIONS[lesson]}
-      visual={questionVisual[lesson]}
-      onSolved={() => finishStep(lesson)}
-    />
-  );
+  const asks = lesson && (lesson === "problem" && product ? factoryQuestion(product.one, product.many) : QUICK_QUESTIONS[lesson]);
+  const question =
+    lesson && asks && (Array.isArray(asks) ? (
+      <QuickQuestions questions={asks} onSolved={() => finishStep(lesson)} />
+    ) : (
+      <QuickQuestion question={asks} visual={questionVisual[lesson]} onSolved={() => finishStep(lesson)} />
+    ));
   /** Where this lesson belongs in the journey the second one shows */
   const part = JOURNEY.findIndex((j) => lesson && j.lessons.includes(lesson));
 
@@ -194,7 +194,7 @@ const BeginnerPage: React.FC = () => {
     variations: () => <VariationsStep {...telling} photos={photos} />,
     training: () => <TrainingStep {...telling} photos={photos} project={sample.project} />,
     settings: () => <SettingsStep {...telling} photos={photos} trainPhotos={trainPhotos} />,
-    results: () => <ResultsStep {...telling} photos={photos} model={model} />,
+    results: () => <ResultsStep {...telling} photos={photos} model={model} project={sample.project} story={story} product={product} />,
     confidence: () => <ConfidenceStep {...telling} />,
     factory: () => <FactoryStep {...telling} story={story} product={product} />,
   };

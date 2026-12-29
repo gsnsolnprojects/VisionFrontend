@@ -11,8 +11,8 @@ export const factoryQuestion = (one: string, many: string): Question => ({
   ],
 });
 
-/** One question at the end of each lesson */
-export const QUICK_QUESTIONS: Record<LessonId, Question> = {
+/** What is asked at the end of each lesson: one question, or several where there's more to check */
+export const QUICK_QUESTIONS: Record<LessonId, Question | Question[]> = {
   problem: {
     ask: "A factory wants to use AI inspection. What should it decide first?",
     options: [
@@ -69,14 +69,64 @@ export const QUICK_QUESTIONS: Record<LessonId, Question> = {
       { text: "The model is now perfect", why: "Flat only means it isn't improving any more. It may still miss defects." },
     ],
   },
-  settings: {
-    ask: "Your model keeps missing very small defects. Which setting would you try first?",
-    options: [
-      { text: "A larger image size", right: true, why: "The defects take up more pixels, so the model has more to see." },
-      { text: "Fewer epochs", why: "Then it learns less, not more." },
-      { text: "A smaller batch", why: "That changes how often it corrects itself. The defect is still just as small." },
-    ],
-  },
+  settings: [
+    {
+      ask: "Every part on your line must be checked in a split second. Which model do you try first?",
+      options: [
+        { text: "The biggest one, because it learns the finest details", why: "It does, but it also needs more time for every photo. On a fast line that can be too slow." },
+        { text: "A small one, because it decides faster", right: true, why: "If it turns out to miss fine details, you can still try a bigger one." },
+        { text: "Any of them, because size only changes the training time", why: "Size also decides how long the model needs for each part on the line." },
+      ],
+    },
+    {
+      ask: "The model gets better and better on the photos it studied, but worse on new photos. What happened?",
+      options: [
+        { text: "Too many epochs: it is memorising its own photos", right: true, why: "That's overfitting. In a factory every photo is new, so the score on new photos is the one that counts." },
+        { text: "Too few epochs: it needs more time", why: "With too few epochs it does badly on both. Here it does very well on the photos it studied." },
+        { text: "Nothing is wrong, because one score is still rising", why: "The rising one is only for photos it already knows. New photos are what the factory will show it." },
+      ],
+    },
+    {
+      ask: "What does a batch size of 8 mean?",
+      options: [
+        { text: "The model studies every photo 8 times", why: "That would be 8 epochs." },
+        { text: "Only 8 photos are used for the training", why: "All the training photos are used, in groups of 8." },
+        { text: "The model looks at 8 photos, then corrects itself once", right: true, why: "Then it takes the next 8, until it has seen every photo. That is one epoch." },
+      ],
+    },
+    {
+      ask: "The training stops because the computer ran out of memory. What do you make smaller?",
+      options: [
+        { text: "The number of epochs", why: "That makes the training shorter. Each group of photos still needs just as much memory." },
+        { text: "The batch size", right: true, why: "Fewer photos have to fit in the memory at the same time." },
+        { text: "The learning rate", why: "That changes how big each correction is, not how much memory it needs." },
+      ],
+    },
+    {
+      ask: "Your model keeps missing very small defects. Which setting would you try first?",
+      options: [
+        { text: "A larger image size", right: true, why: "The defects take up more pixels, so the model has more to see." },
+        { text: "Fewer epochs", why: "Then it learns less, not more." },
+        { text: "A smaller batch", why: "That changes how often it corrects itself. The defect is still just as small." },
+      ],
+    },
+    {
+      ask: "The learning rate is far too small. What happens?",
+      options: [
+        { text: "The model jumps over the best answer again and again", why: "That's what happens when it's too big." },
+        { text: "The photos become blurry", why: "That's the image size. The learning rate doesn't touch the photos." },
+        { text: "The model learns so slowly that it may never get there", right: true, why: "Each correction is tiny, like walking down into the valley with baby steps." },
+      ],
+    },
+    {
+      ask: "You change three settings at once, and the model gets better. What is the problem?",
+      options: [
+        { text: "There is none, because it got better", why: "It did, but you've learned nothing for next time. One of the three may even have made it worse." },
+        { text: "You can't tell which change helped", right: true, why: "Change one setting at a time, and you know exactly what each one does." },
+        { text: "The model has to forget everything first", why: "Every training starts fresh anyway. The problem is what you can learn from the result." },
+      ],
+    },
+  ],
   results: {
     ask: "A model raised 10 alarms. Eight were real defects and two were good parts. What is its precision?",
     options: [
