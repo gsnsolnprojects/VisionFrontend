@@ -151,6 +151,7 @@ export const ConfidenceStep: React.FC<TellingProps> = (telling) => {
   const scenes: Scene[] = [
     {
       title: "Every answer comes with a number",
+      more: ["confidence"],
       say: [
         "Ask a friend a question, and you hear how sure they are: “definitely”, “I think so”, “maybe”. A model tells you with a number, called its confidence.",
         "These are real answers from GSN's circuit board model. Would you stop the line for all three?",
@@ -160,12 +161,14 @@ export const ConfidenceStep: React.FC<TellingProps> = (telling) => {
     },
     {
       title: "You set the limit",
+      more: ["confidence"],
       say: ["You decide how sure the model has to be. Anything below your limit is ignored. It sounds simple, but see what happens when you move it."],
       show: <Spots />,
       next: "So where should I put it?",
     },
     {
       title: "Which mistake costs you more?",
+      more: ["confidence", "errors"],
       say: ["No setting is perfect, so choose the mistake you can live with. Vision-M starts at 25%, and you can change it when you test your model."],
       show: (
         <div className="space-y-4">

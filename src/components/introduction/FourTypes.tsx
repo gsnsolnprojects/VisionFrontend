@@ -1,5 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { ChevronDown, ScanSearch } from "lucide-react";
+import { KnowMore } from "@/components/learning/KnowMore";
+import { useKept } from "@/components/learning/learnState";
+import type { TopicId } from "@/components/learning/topics";
 import { cn } from "@/lib/utils";
 import { APPLE_HEAT, ApplePhoto } from "./ApplePhoto";
 import { MODEL_TYPES, type ModelType, type ModelTypeId } from "./modelTypes";
@@ -7,12 +10,22 @@ import { StatusTag } from "./StatusTag";
 
 /** The four main types of AI model side by side. Tapping one checks the same apple with it and shows how it works. */
 
+const TOPIC: Record<ModelTypeId, TopicId> = {
+  classification: "classification",
+  detection: "object-detection",
+  segmentation: "segmentation",
+  anomaly: "anomaly-detection",
+};
+
 const HowItWorks: React.FC<{ type: ModelType }> = ({ type }) => (
   <div className="rounded-2xl border border-ring bg-card p-4 sm:p-6">
     <div className="grid items-start gap-5 md:grid-cols-[1fr_1.35fr] md:gap-7">
       <ApplePhoto type={type.id} checked className="rounded-xl border" />
       <div className="min-w-0">
-        <h2 className="text-lg font-semibold text-foreground md:text-xl">How {type.name.toLowerCase()} works</h2>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h2 className="text-lg font-semibold text-foreground md:text-xl">How {type.name.toLowerCase()} works</h2>
+          <KnowMore topics={[TOPIC[type.id]]} />
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">
           It answers the question: <span className="font-semibold text-foreground">{type.question}</span>
         </p>
@@ -49,8 +62,8 @@ const HowItWorks: React.FC<{ type: ModelType }> = ({ type }) => (
 );
 
 export const FourTypes: React.FC = () => {
-  const [open, setOpen] = useState<ModelTypeId | null>(null);
-  const [seen, setSeen] = useState<Set<ModelTypeId>>(new Set());
+  const [open, setOpen] = useKept<ModelTypeId | null>("intro-type", null);
+  const [seen, setSeen] = useKept<Set<ModelTypeId>>("intro-types-seen", new Set());
   const panel = useRef<HTMLLIElement>(null);
 
   // Ready before it is asked for, so the answer appears as soon as the scan ends

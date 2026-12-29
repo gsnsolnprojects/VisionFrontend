@@ -196,7 +196,7 @@ export const PlaygroundSidebar: React.FC<{ onNavigate?: () => void; preview?: bo
     {
       label: "Learning centre",
       Icon: BookOpen,
-      active: location.pathname === "/learn",
+      active: location.pathname === "/learn" || location.pathname.startsWith("/learn/"),
       onClick: () => go("/learn"),
     },
     {

@@ -85,6 +85,7 @@ export const ResultsStep: React.FC<TellingProps & { photos: LessonPhotos | null;
   const scenes: Scene[] = [
     {
       title: "The training is done",
+      more: ["neural-networks"],
       say: [
         "You collected the photos, labelled them and chose the settings. The computer did the rest: it studied the photos again and again, until the last epoch was over.",
         "Nothing more is taught from here on. You now have a trained model.",
@@ -94,24 +95,28 @@ export const ResultsStep: React.FC<TellingProps & { photos: LessonPhotos | null;
     },
     {
       title: "Now we check the model",
+      more: ["data-split"],
       say: ["A student who has finished studying isn't an expert yet. First comes the exam. Our model takes one too, before anyone trusts it in a factory."],
       show: <ExamPlan part={story.part} />,
       next: "What can it get wrong?",
     },
     {
       title: "Two ways to be wrong",
+      more: ["errors", "precision-recall"],
       say: ["The model can make two kinds of mistakes in its exam, and they are not the same. Each one has its own score. These scores are called metrics."],
       show: <TwoMistakes />,
       next: "How do we count that?",
     },
     {
       title: "You mark the exam",
+      more: ["precision-recall"],
       say: [examQuestion(product)],
       show: <ExamTray product={product} />,
       next: "Does the box have to fit exactly?",
     },
     {
       title: "Did it point at the right place?",
+      more: ["iou", "map"],
       say: [
         "Saying “there's a defect somewhere” isn't enough. The model also has to put its box on it.",
         "If its box and your label overlap by at least half, it counts as found. The one score that combines all of this is called mAP50.",
@@ -130,17 +135,19 @@ export const ResultsStep: React.FC<TellingProps & { photos: LessonPhotos | null;
       next: model ? "Show me a real result" : "Can a high score be wrong?",
     },
     ...(model
-      ? [
+      ? ([
           {
             title: "A real report card",
+            more: ["map", "precision-recall"],
             say: ["These are the scores of the model GSN trained on this dataset. You know enough now to read them yourself: how often is it right, and how much does it miss?"],
             show: <RealScores model={model} />,
             next: "Can a high score be wrong?",
           },
-        ]
+        ] as Scene[])
       : []),
     {
       title: "When a high score isn't true",
+      more: ["data-split", "overfitting"],
       say: ["Yes, it can. A student with 100% may simply have seen the exam before. A score is only as honest as the photos it was measured on, so watch out for these three."],
       show: (
         <div className="space-y-4">

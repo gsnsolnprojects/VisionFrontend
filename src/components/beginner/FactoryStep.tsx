@@ -172,9 +172,10 @@ const WholeJourney: React.FC = () => (
 export const FactoryStep: React.FC<TellingProps & { story: SampleStory; product: Product | null }> = ({ story, product, ...telling }) => {
   const scenes: Scene[] = [
     ...(product
-      ? [
+      ? ([
           {
             title: "Back to our factory",
+            more: ["inspection-line"],
             say: [
               "Remember this line from the first lesson? Back then we asked how the machine knows what a defect is. Now you know: somebody collected images, marked them, trained a model and checked its scores.",
               "That trained model is now the brain of the line.",
@@ -182,16 +183,18 @@ export const FactoryStep: React.FC<TellingProps & { story: SampleStory; product:
             show: <LineVideo name={`line-${product.line}`} alt={product.caught.alt} speed={0.8} />,
             next: "What happens to each part, step by step?",
           },
-        ]
+        ] as Scene[])
       : []),
     {
       title: "A model at work",
+      more: ["inspection-line"],
       say: ["A camera takes the photo, the model decides, and a machine or a person acts on it. Watch closely for the part it isn't sure about."],
       show: <Conveyor story={story} />,
       next: "So is the work done now?",
     },
     {
       title: "A model is never finished",
+      more: ["model-drift"],
       say: ["Not quite. Even a good student has to learn something new when the world changes. A model knows only what its photos showed it, so when the factory changes, it has to learn again."],
       show: <NeverDone />,
       next: "What have I learned?",

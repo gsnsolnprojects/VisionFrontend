@@ -164,6 +164,7 @@ export const VariationsStep: React.FC<TellingProps & { photos: LessonPhotos | nu
   const scenes: Scene[] = [
     {
       title: "One photo can teach more than once",
+      more: ["augmentation"],
       say: [
         "Good machines make few bad parts, so photos of defects are rare. What can we do with only a few?",
         "Turn your book upside down: it's still the same book. A defect is also still a defect when it's flipped, turned or in weaker light. So we make changed copies, and the machine learns from all of them. This is called data augmentation.",
@@ -173,12 +174,14 @@ export const VariationsStep: React.FC<TellingProps & { photos: LessonPhotos | nu
     },
     {
       title: "Not every change helps",
+      more: ["augmentation"],
       say: ["Before you keep a copy, ask yourself one thing: could the camera on my line ever take this photo?"],
       show: <WithPhotos photos={photos}>{(p) => <HelpsOrNot photos={p} />}</WithPhotos>,
       next: "Then why take new photos at all?",
     },
     {
       title: "Copies help, new photos help more",
+      more: ["augmentation", "dataset"],
       say: [
         "Reading the same page twice helps a little. Reading a new page helps more. So take more real photos when you can, and make the copies after that.",
         "In Moderate, Vision-M makes the copies for you and moves the labels to match.",

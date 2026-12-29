@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { ArrowRight, Check, Pointer, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useKept } from "@/components/learning/learnState";
 import { cn } from "@/lib/utils";
 import { CheckedPhoto } from "./CheckedPhoto";
 import { BOARD_HEAT, JOBS, RUST_MARKS, type Job } from "./jobs";
@@ -79,10 +80,10 @@ const Result: React.FC<{ tries: number[]; onAgain: () => void }> = ({ tries, onA
 };
 
 export const WhichOne: React.FC = () => {
-  const [index, setIndex] = useState(0);
-  const [tried, setTried] = useState<ModelTypeId[]>([]);
+  const [index, setIndex] = useKept("jobs-at", 0);
+  const [tried, setTried] = useKept<ModelTypeId[]>("jobs-tried", []);
   /** How many tries each finished job took */
-  const [tries, setTries] = useState<number[]>([]);
+  const [tries, setTries] = useKept<number[]>("jobs-tries", []);
   const jobName = useRef<HTMLHeadingElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
   const moved = useRef(false);

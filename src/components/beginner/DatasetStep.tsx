@@ -268,6 +268,7 @@ export const DatasetStep: React.FC<TellingProps & { sampleId: string; files: Sam
   const scenes: Scene[] = [
     {
       title: "A good teacher uses a good book",
+      more: ["dataset", "good-photos"],
       say: [
         "Imagine learning from a book with blurred pages and missing halves. You wouldn't get far, and neither does a machine. It learns only from what it can see in the photo.",
         "So every photo should show the defect clearly, the way the camera on the line will show it. Five things make the difference.",
@@ -277,6 +278,7 @@ export const DatasetStep: React.FC<TellingProps & { sampleId: string; files: Sam
     },
     {
       title: "Now you choose",
+      more: ["good-photos"],
       say: ["Six photos have just come in from the factory. Which ones go into the dataset? Use the five things you just saw."],
       show: <WithPhotos photos={photos}>{(p) => <KeepOrDrop photos={p} />}</WithPhotos>,
       next: "What does a real dataset look like?",
@@ -289,6 +291,7 @@ export const DatasetStep: React.FC<TellingProps & { sampleId: string; files: Sam
     },
     {
       title: "Keep some photos secret",
+      more: ["data-split"],
       say: [
         "A teacher never puts the exam questions in the homework. Otherwise a student could simply memorise the answers.",
         "We do the same. The dataset is split into three groups, and the last one stays hidden until the very end.",

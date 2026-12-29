@@ -270,9 +270,10 @@ const HowMany: React.FC<{ photos: LessonPhotos }> = ({ photos }) => {
 export const ExamplesStep: React.FC<TellingProps & { photos: LessonPhotos | null; story: SampleStory; product: Product | null; total: number }> = ({ photos, story, product, total, ...telling }) => {
   const scenes: Scene[] = [
     ...(product
-      ? [
+      ? ([
           {
             title: "Teaching means showing",
+            more: ["supervised-learning"],
             say: [
               `Our machine has never seen a ${product.one}. So we take an image, show it to the machine and tell it what is in it: this one is good, this one has a defect.`,
               "Try it. Four images are waiting, and the machine believes everything you say.",
@@ -280,10 +281,11 @@ export const ExamplesStep: React.FC<TellingProps & { photos: LessonPhotos | null
             show: <TellTheMachine product={product} />,
             next: "Couldn't we just write it a rule?",
           },
-        ]
+        ] as Scene[])
       : []),
     {
       title: "Couldn't we just write a rule?",
+      more: ["digital-images"],
       say: [
         "It's a fair question. A rule is quicker to write than hundreds of images are to collect.",
         "So let's try. You see a defect at once, but a computer sees only a grid of coloured dots. Your rule has to work for every photo below.",
@@ -293,6 +295,7 @@ export const ExamplesStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "Examples work better than rules",
+      more: ["supervised-learning", "neural-networks"],
       say: [
         "Nobody teaches a child what a dog is by listing rules. The child sees many dogs, and soon knows one it has never met.",
         "A machine learns the same way. The part of it that learns is called the model, and the learning is called training.",
@@ -302,6 +305,7 @@ export const ExamplesStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "All the images together: the dataset",
+      more: ["dataset"],
       say: [
         "We collect the images in one set, with a note on each one that says what is in it. That set is called a dataset. It holds good parts and parts with defects.",
         "The model knows only what is in there. Anything you leave out is new to it. Fill one yourself and see.",
@@ -311,6 +315,7 @@ export const ExamplesStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "How many is enough?",
+      more: ["dataset"],
       say: [
         `There is no fixed number. What counts is that they are different, and harder defects need more of them. The dataset you'll look at next has ${total.toLocaleString("en-IN")} images.`,
       ],

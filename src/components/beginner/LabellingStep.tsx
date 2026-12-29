@@ -202,6 +202,7 @@ export const LabellingStep: React.FC<TellingProps & { photos: LessonPhotos | nul
   const scenes: Scene[] = [
     {
       title: "Point at it and name it",
+      more: ["labelling"],
       say: [
         "How do you teach a small child the word “cat”? You point at the cat and say “cat”. Pointing shows where, the word says what.",
         "With a machine we do the same on the photo. We draw a box around the defect and give it a name. That is called a label, and making them is called labelling.",
@@ -211,18 +212,21 @@ export const LabellingStep: React.FC<TellingProps & { photos: LessonPhotos | nul
     },
     {
       title: "Four habits of a good labeller",
+      more: ["labelling"],
       say: ["The machine copies you exactly, mistakes included. If you point carelessly, it learns carelessly. These four habits keep the mistakes out."],
       show: <Habits />,
       next: "What if I get it wrong?",
     },
     {
       title: "One good box, five poor ones",
+      more: ["labelling", "iou"],
       say: ["Here is a real photo. Start with the good box, then open the others and see what each of them would teach the machine."],
       show: <WithPhotos photos={photos}>{(p) => <BoxLab photos={p} />}</WithPhotos>,
       next: "What about photos with no defect?",
     },
     {
       title: "Show it what good looks like, too",
+      more: ["labelling", "errors"],
       say: [
         "A student who has only ever seen mistakes starts to see mistakes everywhere. A machine does too, and raises false alarms on good parts.",
         "So good parts belong in the lesson as well. In Moderate, when you label photos yourself, you can mark a photo without a defect as good.",

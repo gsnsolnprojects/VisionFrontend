@@ -10,6 +10,7 @@ import Auth from "@/pages/Auth";
 import Dashboard from "@/pages/Dashboard";
 import DatasetManager from "@/pages/DatasetManager";
 import LearningCentrePage from "@/pages/LearningCentrePage";
+import StudyPage from "@/pages/StudyPage";
 import AchievementsPage from "@/pages/AchievementsPage";
 import PlaygroundReportsPage from "@/pages/PlaygroundReportsPage";
 import IntroductionPage from "@/pages/IntroductionPage";
@@ -71,6 +72,7 @@ const APP_PATHS = [
   "/account/preferences",
   "/admin",
   "/learn",
+  "/learn/:topicId",
   "/introduction",
   "/achievements",
   "/reports",
@@ -190,6 +192,7 @@ const ProtectedRoutes = () => {
         {/* Superadmin panel (GSN platform admin only) */}
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/learn" element={<LearningCentrePage />} />
+        <Route path="/learn/:topicId" element={<StudyPage />} />
         <Route path="/introduction" element={<IntroductionPage />} />
         <Route path="/achievements" element={<AchievementsPage />} />
         <Route path="/reports" element={<PlaygroundReportsPage />} />

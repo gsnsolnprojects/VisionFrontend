@@ -1,12 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { KnowMore } from "@/components/learning/KnowMore";
+import type { TopicId } from "@/components/learning/topics";
 import { cn } from "@/lib/utils";
 
 /** One idea of a lesson: what the teacher says, and what they show while saying it */
 export interface Scene {
   title: string;
+  /** The concepts on this slide that have a page in the Learning centre */
+  more?: TopicId[];
   /** Said in order, a short paragraph each */
   say: React.ReactNode[];
   show: React.ReactNode;
@@ -26,11 +31,16 @@ export interface TellingProps {
 /**
  * A lesson told like a teacher would: one idea at a time, each with one big picture. `children` (the
  * lesson's question) comes with the last scene, and `onLast` says whether that is the one on screen.
+ * The scene is kept in the address (?part=3), so a student who leaves to read more comes back to it.
  */
 export const Talk: React.FC<TellingProps & { scenes: Scene[] }> = ({ scenes, seenAll, onLast, children }) => {
   const still = !!useReducedMotion();
-  const [at, setAt] = useState(0);
-  const [reached, setReached] = useState(seenAll ? scenes.length - 1 : 0);
+  const [params, setParams] = useSearchParams();
+  const [at, setAt] = useState(() => {
+    const part = Number(params.get("part"));
+    return Number.isInteger(part) ? Math.min(Math.max(part, 1), scenes.length) - 1 : 0;
+  });
+  const [reached, setReached] = useState(seenAll ? scenes.length - 1 : at);
   const top = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -52,6 +62,13 @@ export const Talk: React.FC<TellingProps & { scenes: Scene[] }> = ({ scenes, see
     moved.current = true;
     setAt(i);
     setReached((r) => Math.max(r, i));
+    setParams(
+      (prev) => {
+        prev.set("part", String(i + 1));
+        return prev;
+      },
+      { replace: true }
+    );
   };
 
   return (
@@ -74,9 +91,12 @@ export const Talk: React.FC<TellingProps & { scenes: Scene[] }> = ({ scenes, see
         </div>
         <motion.div key={at} initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="space-y-5">
           <div className="max-w-3xl">
-            <h3 ref={heading} tabIndex={-1} className="text-xl font-semibold text-foreground outline-none md:text-2xl">
-              {scene.title}
-            </h3>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <h3 ref={heading} tabIndex={-1} className="text-xl font-semibold text-foreground outline-none md:text-2xl">
+                {scene.title}
+              </h3>
+              {scene.more && <KnowMore topics={scene.more} />}
+            </div>
             <div className="mt-2 space-y-2 leading-relaxed text-muted-foreground md:text-lg md:leading-relaxed">
               {scene.say.map((p, i) => (
                 <p key={i}>{p}</p>

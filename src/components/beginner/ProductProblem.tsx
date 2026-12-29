@@ -236,6 +236,7 @@ export const ProductProblem: React.FC<TellingProps & { product: Product; photos:
     },
     {
       title: "Even good machines make mistakes",
+      more: ["machine-vision"],
       say: [
         "They do. Not often, but no machine is perfect every single time.",
         `Let's say only one ${product.one} in ${product.oneIn === 1000 ? "a thousand" : "two hundred"} goes wrong. That sounds like very little. Now look at what it means when you make this many.`,
@@ -245,6 +246,7 @@ export const ProductProblem: React.FC<TellingProps & { product: Product; photos:
     },
     {
       title: "Meet the defects",
+      more: ["machine-vision"],
       say: [`Here is one good ${product.one} and three bad ones. We call a fault like this a defect. Look at each ${product.one} first and find the defect yourself, then tap it.`],
       show: <WhatGoesWrong product={product} />,
       next: "Can't someone just stand there and check?",
@@ -257,6 +259,7 @@ export const ProductProblem: React.FC<TellingProps & { product: Product; photos:
     },
     {
       title: "A machine that can see",
+      more: ["machine-vision", "inspection-line"],
       say: [
         "They give the job to a machine that never blinks. It's called an automated vision system, and it has three parts: an eye, a brain and a hand.",
         `${product.caught.say} The camera sees it, the computer decides, and the arm takes it out. On a real line, all of that takes less than a second.`,
@@ -266,6 +269,7 @@ export const ProductProblem: React.FC<TellingProps & { product: Product; photos:
     },
     {
       title: "Somebody has to teach it",
+      more: ["supervised-learning"],
       say: [`A new computer has no idea what a ${product.one} is. Someone has to teach it, and by the end of this journey that someone is you.`, product.ours],
       show: <OurJob product={product} photos={photos} story={story} />,
     },

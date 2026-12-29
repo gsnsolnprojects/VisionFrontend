@@ -3,6 +3,7 @@ import { ArrowRight, Check, Lightbulb, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Box } from "@/components/playground/LabelledThumbnail";
 import type { LessonPhotos } from "./lessonPhotos";
+import { useKept } from "@/components/learning/learnState";
 import { usePhoto } from "@/components/playground/tourVisualHelpers";
 import { cn } from "@/lib/utils";
 
@@ -257,8 +258,8 @@ export const QuickQuestion: React.FC<{
 
 /** Several questions, one after the other. The lesson is solved with the last one. */
 export const QuickQuestions: React.FC<{ questions: Question[]; onSolved: () => void }> = ({ questions, onSolved }) => {
-  const [at, setAt] = useState(0);
-  const [firstTries, setFirstTries] = useState(0);
+  const [at, setAt] = useKept(`${questions[0].ask} at`, 0);
+  const [firstTries, setFirstTries] = useKept(`${questions[0].ask} first tries`, 0);
   const top = useRef<HTMLDivElement>(null);
   const isLast = at === questions.length - 1;
 

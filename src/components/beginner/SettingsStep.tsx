@@ -156,6 +156,7 @@ export const SettingsStep: React.FC<TellingProps & { photos: LessonPhotos | null
   const scenes: Scene[] = [
     {
       title: "Every student needs a study plan",
+      more: ["training-settings"],
       say: [
         "How long should it study? How many pages at a time? Somebody has to decide that before the training starts, and that somebody is you. These choices are called parameters.",
         "There are five that matter. Don't learn them by heart: Vision-M starts you with good values. Knowing what each one does helps you when a result isn't good enough.",
@@ -165,6 +166,7 @@ export const SettingsStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "Model size: how big is its brain?",
+      more: ["model-size"],
       say: ["A bigger model can learn finer details. It also needs more time, in training and later on the line, where every part has to be checked in a moment."],
       show: (
         <Board>
@@ -178,6 +180,7 @@ export const SettingsStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "Epochs: how often does it read the book?",
+      more: ["epochs", "overfitting"],
       say: ["Read a book once and you forget most of it. Read it two hundred times and you know the sentences by heart, without understanding them. For a model that is called overfitting. The right number lies in between."],
       show: (
         <Board className="space-y-4">
@@ -189,6 +192,7 @@ export const SettingsStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "Batch size: how many before it corrects itself?",
+      more: ["batch-size"],
       say: ["Would you check your answers after every sum, or after a full page? The model looks at a small group of photos, a batch, and then corrects itself once."],
       show: (
         <Board className="space-y-4">
@@ -200,6 +204,7 @@ export const SettingsStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "Image size: how sharp are its glasses?",
+      more: ["image-size"],
       say: ["Every photo is resized before the model sees it. Make it too small, and a tiny defect simply disappears, as if the student had forgotten the glasses at home."],
       show: (
         <Board className="space-y-4">
@@ -211,6 +216,7 @@ export const SettingsStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "Learning rate: how big is each correction?",
+      more: ["learning-rate"],
       say: ["Think of walking down into a valley in the fog. With tiny steps you never arrive. With huge jumps you leap over the bottom again and again. The model has the same problem on its way to the best answer."],
       show: (
         <div className="space-y-4">

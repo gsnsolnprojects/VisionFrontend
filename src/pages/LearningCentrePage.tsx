@@ -1,41 +1,25 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Check, CheckCircle2, Clock, CupSoda, Cpu, Lightbulb, Pill, Hammer, Search, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, CupSoda, Cpu, Hammer, Pill, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { useProfile } from "@/hooks/useProfile";
 import { useBreadcrumbs } from "@/components/app-shell/breadcrumb-context";
+import { GLOSSARY, WALKTHROUGH, type WalkthroughTarget } from "@/components/learning/learningContent";
+import { readLearned } from "@/components/learning/learnState";
+import { CHAPTERS, TOPICS, topicPath, type TopicInfo } from "@/components/learning/topics";
+import { useProfile } from "@/hooks/useProfile";
 import { cn } from "@/lib/utils";
-import {
-  ALL_LESSONS,
-  GLOSSARY,
-  MODULES,
-  WALKTHROUGH,
-  type CheckQuestion,
-  type Lesson,
-  type WalkthroughTarget,
-} from "@/components/learning/learningContent";
 
 /**
- * Playground Learning centre (/learn): a five-step walkthrough linked to the app, twelve short
- * lessons in four modules with a two-question check each, progress saved per student in this
- * browser, a glossary, and links to practise on GSN's real datasets.
+ * Playground Learning centre (/learn): every concept of the course as a full page, in six chapters
+ * with a search, progress saved per student in this browser, a five-step walkthrough linked to the
+ * app, links to practise on GSN's real datasets, and a glossary.
  */
 
-const doneKey = (userId?: string) => `visionm_learning_done_${userId ?? "anon"}`;
 // Same keys as the Playground sidebar and overview, to open the right project or industry
 const lastProjectKey = (userId?: string) => `visionm_playground_last_project_${userId ?? "anon"}`;
 const industryKey = (userId?: string) => `visionm_playground_industry_${userId ?? "anon"}`;
-
-const readDone = (userId?: string): Set<string> => {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(doneKey(userId)) || "[]") as string[]);
-  } catch {
-    return new Set();
-  }
-};
 
 const PRACTICE = [
   { industry: "steel", title: "Nail Inspection", text: "Nails with a good head, a bad head or no head.", Icon: Hammer },
@@ -44,97 +28,54 @@ const PRACTICE = [
   { industry: "food", title: "Bottle Cap Inspection", text: "Water bottles with and without their caps.", Icon: CupSoda },
 ];
 
-/** The two-question check at the end of a lesson */
-const LessonCheck: React.FC<{ questions: CheckQuestion[]; onAllAnswered: () => void }> = ({ questions, onAllAnswered }) => {
-  const [picked, setPicked] = useState<(number | null)[]>(questions.map(() => null));
+/** A topic in the list: what it is about, and whether it's done */
+const TopicCard: React.FC<{ topic: TopicInfo; done: boolean }> = ({ topic, done }) => (
+  <Link
+    to={topicPath(topic.id)}
+    className={cn(
+      "flex h-full flex-col rounded-xl border bg-card p-4 transition-colors hover:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      done && "border-success/40"
+    )}
+  >
+    <span className="flex items-start justify-between gap-2 font-semibold text-foreground">
+      {topic.title}
+      {done && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-label="Done" />}
+    </span>
+    <span className="mt-1 text-sm text-muted-foreground">{topic.about}</span>
+  </Link>
+);
 
-  useEffect(() => {
-    if (picked.every((p) => p !== null)) onAllAnswered();
-  }, [picked, onAllAnswered]);
-
-  return (
-    <div className="space-y-5">
-      {questions.map((q, qi) => {
-        const choice = picked[qi];
-        return (
-          <div key={q.question}>
-            <p className="text-sm font-medium text-foreground">
-              {qi + 1}. {q.question}
-            </p>
-            <div className="mt-2 space-y-1.5">
-              {q.options.map((opt, oi) => {
-                const answered = choice !== null;
-                const isRight = oi === q.answer;
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    disabled={answered}
-                    onClick={() => setPicked((prev) => prev.map((p, i) => (i === qi ? oi : p)))}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-left text-sm transition-colors",
-                      !answered && "hover:border-ring/60",
-                      answered && isRight && "border-success bg-success/10",
-                      answered && choice === oi && !isRight && "border-destructive bg-destructive/10",
-                      answered && !isRight && choice !== oi && "opacity-60"
-                    )}
-                  >
-                    {opt}
-                    {answered && isRight && <Check className="h-4 w-4 shrink-0 text-success" />}
-                    {answered && choice === oi && !isRight && <X className="h-4 w-4 shrink-0 text-destructive" />}
-                  </button>
-                );
-              })}
-            </div>
-            {choice !== null && (
-              <p className="mt-2 text-xs text-muted-foreground">
-                <span className={cn("font-semibold", choice === q.answer ? "text-success" : "text-destructive")}>
-                  {choice === q.answer ? "Right. " : "Not quite. "}
-                </span>
-                {q.why}
-              </p>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+const Words: React.FC<{ words: typeof GLOSSARY }> = ({ words }) => (
+  <dl className="grid gap-x-8 rounded-2xl border bg-card px-5 py-2 md:grid-cols-2">
+    {words.map((g) => (
+      <div key={g.term} className="border-b py-3 last:border-b-0">
+        <dt className="text-sm font-semibold text-foreground">{g.term}</dt>
+        <dd className="mt-0.5 text-sm text-muted-foreground">
+          {g.meaning}{" "}
+          <Link to={topicPath(g.topic)} className="whitespace-nowrap font-medium text-foreground underline underline-offset-4" aria-label={`Know more: ${g.term}`}>
+            Know more
+          </Link>
+        </dd>
+      </div>
+    ))}
+  </dl>
+);
 
 const LearningCentrePage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useProfile();
   const { setItems: setBreadcrumbs } = useBreadcrumbs();
   const [done, setDone] = useState<Set<string>>(new Set());
-  const [open, setOpen] = useState<Lesson | null>(null);
-  const [checked, setChecked] = useState(false);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    setDone(readDone(user?.id));
+    setDone(readLearned(user?.id));
   }, [user?.id]);
 
   useEffect(() => {
     setBreadcrumbs([{ label: "Overview", href: "/dashboard" }, { label: "Learning centre" }]);
     return () => setBreadcrumbs(null);
   }, [setBreadcrumbs]);
-
-  const markDone = (id: string) => {
-    setDone((prev) => {
-      const next = new Set(prev).add(id);
-      try {
-        localStorage.setItem(doneKey(user?.id), JSON.stringify([...next]));
-      } catch {
-        // progress is a convenience only
-      }
-      return next;
-    });
-  };
-
-  const openLesson = (lesson: Lesson) => {
-    setChecked(false);
-    setOpen(lesson);
-  };
 
   const goTo = (target: WalkthroughTarget) => {
     let projectId: string | null = null;
@@ -159,14 +100,13 @@ const LearningCentrePage: React.FC = () => {
     navigate("/dashboard");
   };
 
-  const glossary = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? GLOSSARY.filter((g) => `${g.term} ${g.meaning}`.toLowerCase().includes(q)) : GLOSSARY;
-  }, [query]);
+  const wanted = query.trim().toLowerCase();
+  const foundTopics = TOPICS.filter((t) => `${t.name} ${t.title} ${t.about} ${t.words}`.toLowerCase().includes(wanted));
+  const foundWords = GLOSSARY.filter((g) => `${g.term} ${g.meaning}`.toLowerCase().includes(wanted));
 
-  const total = ALL_LESSONS.length;
-  const doneCount = ALL_LESSONS.filter((l) => done.has(l.id)).length;
-  const nextLesson = ALL_LESSONS.find((l) => !done.has(l.id));
+  const total = TOPICS.length;
+  const doneCount = TOPICS.filter((t) => done.has(t.id)).length;
+  const nextTopic = TOPICS.find((t) => !done.has(t.id));
 
   return (
     <motion.div className="mx-auto max-w-6xl space-y-10 p-4 md:p-6" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
@@ -176,36 +116,97 @@ const LearningCentrePage: React.FC = () => {
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pg-muted">Learning centre</p>
             <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
-              Build understanding,
+              Understand the ideas
               <br />
-              <span className="text-pg-accent">one step at a time.</span>
+              <span className="text-pg-accent">behind every step.</span>
             </h1>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-pg-muted">
-              Short lessons on how AI learns to spot defects, written for first-timers. Read one, answer two quick
-              questions, then try it on real factory photos.
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-pg-muted md:text-base">
+              Every concept from your lessons has its own page here: the theory, a diagram to try, the formula with a worked
+              example, and practice questions.
             </p>
           </div>
           <div className="rounded-xl border border-pg-line p-5">
             <p className="text-sm text-pg-muted">Your progress</p>
             <p className="mt-1 text-2xl font-bold">
-              {doneCount} <span className="text-base font-normal text-pg-muted">of {total} lessons done</span>
+              {doneCount} <span className="text-base font-normal text-pg-muted">of {total} topics done</span>
             </p>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-pg-track">
               <div className="h-full rounded-full bg-pg-accent transition-all" style={{ width: `${(doneCount / total) * 100}%` }} />
             </div>
-            {nextLesson ? (
-              <Button
-                size="sm"
-                className="mt-4 w-full gap-1.5 bg-pg-accent text-pg-ink hover:bg-pg-accent/90"
-                onClick={() => openLesson(nextLesson)}
-              >
-                {doneCount === 0 ? "Start with" : "Next:"} {nextLesson.title} <ArrowRight className="h-3.5 w-3.5" />
+            {nextTopic ? (
+              <Button asChild size="sm" className="mt-4 h-auto min-h-9 w-full gap-1.5 whitespace-normal bg-pg-accent py-2 text-pg-ink hover:bg-pg-accent/90">
+                <Link to={topicPath(nextTopic.id)}>
+                  {doneCount === 0 ? "Start with" : "Next:"} {nextTopic.name} <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </Link>
               </Button>
             ) : (
-              <p className="mt-4 text-sm font-medium text-pg-accent">All lessons done. Nice work!</p>
+              <p className="mt-4 text-sm font-medium text-pg-accent">All topics done. Nice work!</p>
             )}
           </div>
         </div>
+      </section>
+
+      {/* Topics */}
+      <section aria-labelledby="topics-heading" className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="topics-heading" className="text-2xl font-bold tracking-tight text-foreground">
+            All topics
+          </h2>
+          <div className="relative w-full sm:w-80">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search, for example “epoch”"
+              className="pl-9"
+              aria-label="Search the Learning centre"
+            />
+          </div>
+        </div>
+        {wanted ? (
+          <div className="space-y-6">
+            <p role="status" className="text-sm text-muted-foreground">
+              {foundTopics.length + foundWords.length === 0
+                ? `Nothing found for “${query.trim()}”. Try another word.`
+                : `${foundTopics.length} ${foundTopics.length === 1 ? "topic" : "topics"} and ${foundWords.length} ${foundWords.length === 1 ? "word" : "words"} for “${query.trim()}”`}
+            </p>
+            {foundTopics.length > 0 && (
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {foundTopics.map((t) => (
+                  <li key={t.id}>
+                    <TopicCard topic={t} done={done.has(t.id)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {foundWords.length > 0 && <Words words={foundWords} />}
+          </div>
+        ) : (
+          CHAPTERS.map((chapter, i) => {
+            const topics = TOPICS.filter((t) => t.chapter === chapter.id);
+            return (
+              <div key={chapter.id}>
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-lg font-semibold text-foreground">
+                    {i + 1}. {chapter.title}
+                    <span className="mt-0.5 block text-sm font-normal text-muted-foreground">{chapter.blurb}</span>
+                  </h3>
+                  <span className="text-sm text-muted-foreground">
+                    {topics.filter((t) => done.has(t.id)).length} of {topics.length} done
+                  </span>
+                </div>
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {topics.map((t) => (
+                    <li key={t.id}>
+                      <TopicCard topic={t} done={done.has(t.id)} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })
+        )}
       </section>
 
       {/* Introduction */}
@@ -225,8 +226,7 @@ const LearningCentrePage: React.FC = () => {
 
       {/* Walkthrough */}
       <section aria-labelledby="walkthrough-heading">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Start here</p>
-        <h2 id="walkthrough-heading" className="mt-1 text-xl font-semibold text-foreground">
+        <h2 id="walkthrough-heading" className="text-xl font-semibold text-foreground">
           Your first project in 5 steps
         </h2>
         <ol className="mt-4 grid gap-3 md:grid-cols-5">
@@ -249,71 +249,13 @@ const LearningCentrePage: React.FC = () => {
         </ol>
       </section>
 
-      {/* Lessons */}
-      <section aria-labelledby="lessons-heading" className="space-y-6">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Lessons</p>
-          <h2 id="lessons-heading" className="mt-1 text-xl font-semibold text-foreground">
-            Learn the ideas behind every step
-          </h2>
-        </div>
-        {MODULES.map((m, mi) => {
-          const moduleDone = m.lessons.filter((l) => done.has(l.id)).length;
-          return (
-            <div key={m.id}>
-              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-semibold text-foreground">
-                  <span className="mr-2 font-mono text-xs text-muted-foreground">0{mi + 1}</span>
-                  {m.title}
-                  <span className="ml-2 text-sm font-normal text-muted-foreground">{m.blurb}</span>
-                </h3>
-                <span className="text-xs text-muted-foreground">
-                  {moduleDone} of {m.lessons.length} done
-                </span>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {m.lessons.map((l) => {
-                  const isDone = done.has(l.id);
-                  return (
-                    <button
-                      key={l.id}
-                      type="button"
-                      onClick={() => openLesson(l)}
-                      className={cn(
-                        "group flex flex-col rounded-xl border bg-card p-4 text-left transition-colors hover:border-ring/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        isDone && "border-success/40"
-                      )}
-                    >
-                      <span className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" /> {l.minutes} min read
-                        </span>
-                        {isDone ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-success">
-                            <CheckCircle2 className="h-3.5 w-3.5" /> Done
-                          </span>
-                        ) : (
-                          <BookOpen className="h-3.5 w-3.5" />
-                        )}
-                      </span>
-                      <span className="mt-2 font-medium text-foreground">{l.title}</span>
-                      <span className="mt-1 text-sm text-muted-foreground">{l.summary}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
       {/* Practice */}
       <section aria-labelledby="practice-heading">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Practise</p>
         <h2 id="practice-heading" className="mt-1 text-xl font-semibold text-foreground">
           Try it on real factory photos
         </h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PRACTICE.map(({ industry, title, text, Icon }) => (
             <div key={industry} className="flex items-start gap-3 rounded-xl border bg-card p-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">
@@ -337,100 +279,13 @@ const LearningCentrePage: React.FC = () => {
 
       {/* Glossary */}
       <section aria-labelledby="glossary-heading">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Glossary</p>
-            <h2 id="glossary-heading" className="mt-1 text-xl font-semibold text-foreground">
-              Words you&apos;ll meet, in plain English
-            </h2>
-          </div>
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search a word"
-              className="pl-9"
-              aria-label="Search the glossary"
-            />
-          </div>
+        <h2 id="glossary-heading" className="text-xl font-semibold text-foreground">
+          Words you&apos;ll meet, in plain English
+        </h2>
+        <div className="mt-4">
+          <Words words={GLOSSARY} />
         </div>
-        <dl className="mt-4 grid gap-x-8 gap-y-3 rounded-2xl border bg-card p-5 md:grid-cols-2">
-          {glossary.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No matching words.</p>
-          ) : (
-            glossary.map((g) => (
-              <div key={g.term} className="border-b pb-3 last:border-b-0 md:[&:nth-last-child(2)]:border-b-0">
-                <dt className="text-sm font-semibold text-foreground">{g.term}</dt>
-                <dd className="mt-0.5 text-sm text-muted-foreground">{g.meaning}</dd>
-              </div>
-            ))
-          )}
-        </dl>
       </section>
-
-      {/* Lesson reader */}
-      <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-          {open && (
-            <>
-              <SheetHeader>
-                <SheetTitle className="text-2xl">{open.title}</SheetTitle>
-                <SheetDescription>
-                  {open.summary} · {open.minutes} min read
-                </SheetDescription>
-              </SheetHeader>
-              <div className="mt-6 space-y-5">
-                {open.sections.map((s) => (
-                  <div key={s.heading}>
-                    <h4 className="mb-1 font-semibold text-foreground">{s.heading}</h4>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-                  </div>
-                ))}
-                {open.image && (
-                  <figure className="overflow-hidden rounded-xl border">
-                    <img src={open.image.src} alt={open.image.caption} className="w-full" loading="lazy" />
-                    <figcaption className="bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">{open.image.caption}</figcaption>
-                  </figure>
-                )}
-                <div className="flex gap-3 rounded-xl bg-pg-ink p-4 text-pg-text">
-                  <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-pg-accent" />
-                  <p className="text-sm">
-                    <span className="font-semibold text-pg-accent">Key idea: </span>
-                    {open.keyIdea}
-                  </p>
-                </div>
-                <div className="rounded-xl border p-4">
-                  <p className="mb-3 text-sm font-semibold text-foreground">Quick check</p>
-                  <LessonCheck key={open.id} questions={open.check} onAllAnswered={() => setChecked(true)} />
-                </div>
-                {done.has(open.id) ? (
-                  <p className="flex items-center gap-2 text-sm font-medium text-success">
-                    <CheckCircle2 className="h-4 w-4" /> You&apos;ve finished this lesson.
-                  </p>
-                ) : (
-                  <Button className="w-full gap-1.5" disabled={!checked} onClick={() => markDone(open.id)}>
-                    <Check className="h-4 w-4" /> {checked ? "Mark as done" : "Answer both questions to finish"}
-                  </Button>
-                )}
-                {(() => {
-                  const i = ALL_LESSONS.findIndex((l) => l.id === open.id);
-                  const next = ALL_LESSONS[i + 1];
-                  return next ? (
-                    <button
-                      type="button"
-                      onClick={() => openLesson(next)}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                    >
-                      Next lesson: {next.title} <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  ) : null;
-                })()}
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
     </motion.div>
   );
 };

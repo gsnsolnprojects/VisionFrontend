@@ -150,6 +150,7 @@ export const MachineStep: React.FC<TellingProps & { story: SampleStory }> = ({ s
   const scenes: Scene[] = [
     {
       title: "How would you teach a new worker?",
+      more: ["supervised-learning"],
       say: [
         `Imagine someone starts at the factory today and has never checked ${story.parts} before. What would you do? You'd show them, correct them and test them.`,
         "Teaching a machine works almost the same way. When a machine learns to understand what a camera sees, we call it machine vision.",
@@ -159,12 +160,14 @@ export const MachineStep: React.FC<TellingProps & { story: SampleStory }> = ({ s
     },
     {
       title: "Four things we need",
+      more: ["dataset", "neural-networks", "training-settings", "precision-recall"],
       say: ["To teach the machine we need four things. The names may sound new, but you know every one of them from school. Open them one by one."],
       show: <FourThings story={story} />,
       next: "Why does the model come pre-trained?",
     },
     {
       title: "Why start with a pre-trained model?",
+      more: ["pre-trained-models"],
       say: [
         "Think of a student who can already read. You don't have to teach them the alphabet again. You can go straight to your subject.",
         `A pre-trained model is like that. It can already see. We only teach it our subject, which is ${story.parts}.`,
@@ -174,6 +177,7 @@ export const MachineStep: React.FC<TellingProps & { story: SampleStory }> = ({ s
     },
     {
       title: "The whole journey",
+      more: ["training", "inspection-line"],
       say: ["So this is how a machine is taught, from the first photo to the factory line. Each of the next lessons explains one part of this picture.", "It all begins with images, so that's where we go next."],
       show: <Journey />,
     },

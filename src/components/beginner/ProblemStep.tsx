@@ -162,12 +162,14 @@ export const ProblemStep: React.FC<TellingProps & { photos: LessonPhotos | null;
     },
     {
       title: "What one missed defect does",
+      more: ["errors"],
       say: ["A defect is cheap to fix inside the factory. Once it has left, it costs far more."],
       show: <Chain story={story} />,
       next: "Can't someone just stand there and check?",
     },
     {
       title: "Why not just look?",
+      more: ["machine-vision"],
       say: [
         "People are good at spotting defects, but nobody can look closely at every part, all day, without getting tired. A camera and a trained machine check the last part just as carefully as the first.",
         "Someone has to teach that machine, and by the end of this journey that someone is you.",

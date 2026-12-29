@@ -259,6 +259,7 @@ export const TrainingStep: React.FC<TellingProps & { photos: LessonPhotos | null
   const scenes: Scene[] = [
     {
       title: "Guess, check, correct",
+      more: ["training"],
       say: [
         "The images are ready and marked. Now the student sits down to study. Our student is the pre-trained model: it can already see, but it doesn't know our defects yet.",
         "It learns the way you learned to throw a ball. Try, see how far off you were, adjust, and try again.",
@@ -268,6 +269,7 @@ export const TrainingStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "Four stages, all by itself",
+      more: ["training"],
       say: ["When you press Start, the computer goes through four stages. You don't have to do anything, but it's good to know what it's busy with."],
       show: (
         <Board>
@@ -280,6 +282,7 @@ export const TrainingStep: React.FC<TellingProps & { photos: LessonPhotos | null
     },
     {
       title: "Watch a real training",
+      more: ["epochs", "loss"],
       say: [
         "Reading the whole book once is called an epoch: one pass over all the training photos. After every epoch the model takes a practice test on the validation photos.",
         "Watch two things. The mistakes should go down, and the score should go up.",

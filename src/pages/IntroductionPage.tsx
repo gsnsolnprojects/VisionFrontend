@@ -12,6 +12,8 @@ import { WelcomeScreen } from "@/components/introduction/WelcomeScreen";
 import { WhereUsed } from "@/components/introduction/WhereUsed";
 import { WhichOne } from "@/components/introduction/WhichOne";
 import { markIntroDone } from "@/components/introduction/introProgress";
+import { KnowMore } from "@/components/learning/KnowMore";
+import type { TopicId } from "@/components/learning/topics";
 import { BILLING_ROUTE } from "@/contexts/plan-access-context";
 import { useToast } from "@/hooks/use-toast";
 import { useProfile } from "@/hooks/useProfile";
@@ -26,36 +28,41 @@ import { cn } from "@/lib/utils";
  */
 
 /** The welcome has its own title and way on, so it has no Body */
-const SCREENS: { name: string; title: string; text: string; Body?: React.FC }[] = [
+const SCREENS: { name: string; title: string; text: string; more?: TopicId[]; Body?: React.FC }[] = [
   { name: "Welcome", title: "", text: "" },
   {
     name: "The problem",
     title: "First, try the job yourself",
     text: "Imagine you work in a medicine factory. Strips of tablets come past you, and some have a tablet missing. If you miss one, it reaches a patient. Can you catch them all?",
+    more: ["machine-vision", "errors"],
     Body: InspectorGame,
   },
   {
     name: "Where it's used",
     title: "One idea, many industries",
     text: "You've checked tablet strips. Now see what other factories need to check, and what a camera with AI finds there.",
+    more: ["inspection-line"],
     Body: WhereUsed,
   },
   {
     name: "Types of AI",
     title: "Meet the four main types of AI",
     text: "In each of those places, an AI model did the checking. AI models that look at photos come in four main types, and each one gives a different kind of answer.",
+    more: ["model-types"],
     Body: FourTypes,
   },
   {
     name: "Your turn",
     title: "Which one would you use?",
     text: "You've met the four types. Here are four real jobs. Read each one, then pick the AI that fits it best.",
+    more: ["model-types"],
     Body: WhichOne,
   },
   {
     name: "Start",
     title: "Let's start with object detection",
     text: "You know the four types now. This is the one we begin with: you'll learn it in Beginner, practise it in Moderate and build your own in Advanced.",
+    more: ["object-detection"],
     Body: StartWithDetection,
   },
 ];
@@ -73,7 +80,7 @@ const IntroductionPage: React.FC = () => {
   const asked = Number(params.get("screen") ?? 1);
   const index = Number.isInteger(asked) ? Math.min(Math.max(asked, 1), SCREENS.length) - 1 : 0;
   const isLast = index === SCREENS.length - 1;
-  const { title, text, Body } = SCREENS[index];
+  const { title, text, more, Body } = SCREENS[index];
 
   const { setItems: setBreadcrumbs } = useBreadcrumbs();
   useEffect(() => {
@@ -154,9 +161,12 @@ const IntroductionPage: React.FC = () => {
           <WelcomeScreen headingRef={heading} onNext={() => goTo(index + 1)} />
         ) : (
           <>
-            <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight text-foreground outline-none md:text-3xl">
-              {title}
-            </h1>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight text-foreground outline-none md:text-3xl">
+                {title}
+              </h1>
+              {more && <KnowMore topics={more} />}
+            </div>
             <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground md:text-base">{text}</p>
             <div className="mt-5">
               <Body />
