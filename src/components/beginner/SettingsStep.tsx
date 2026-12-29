@@ -3,8 +3,9 @@ import { motion, useReducedMotion } from "framer-motion";
 import { BrainCircuit, Footprints, Glasses, Layers, Repeat, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePhoto } from "@/components/playground/tourVisualHelpers";
-import { BatchAnimation, EpochsChart, ModelSizeCompare, ResizedCrop } from "@/components/playground/TrainingTourVisuals";
+import { BatchAnimation, ModelSizeCompare, ResizedCrop } from "@/components/playground/TrainingTourVisuals";
 import { cn } from "@/lib/utils";
+import { EpochsLab } from "./EpochsLab";
 import type { LessonPhotos } from "./lessonPhotos";
 import { Board, Pills, Remember, Slide, TryIt, viewAround, WithPhotos } from "./lessonKit";
 import { Talk, type Scene, type TellingProps } from "./Talk";
@@ -17,18 +18,6 @@ const Fact: React.FC<{ value: string; text: string }> = ({ value, text }) => (
     <span className="text-sm text-pg-muted">{text}</span>
   </p>
 );
-
-const EpochsLab: React.FC<{ photos: number }> = ({ photos }) => {
-  const [epochs, setEpochs] = useState(50);
-  const verdict = epochs < 25 ? "Probably too few: it may stop before it has learned enough." : epochs <= 120 ? "A sensible place to start." : "More time, and little extra. With few photos, it may begin to memorise them.";
-  return (
-    <>
-      <Slide label="Epochs" min={5} max={200} step={5} value={epochs} shown={String(epochs)} onChange={setEpochs} />
-      <Fact value={(epochs * photos).toLocaleString("en-IN")} text={`looks at a photo: ${epochs} passes over ${photos} training photos`} />
-      <p role="status" className="text-sm">{verdict}</p>
-    </>
-  );
-};
 
 const BatchLab: React.FC<{ photos: number }> = ({ photos }) => {
   const SIZES = [1, 2, 4, 8, 16, 32];
@@ -210,13 +199,8 @@ export const SettingsStep: React.FC<TellingProps & { photos: LessonPhotos | null
       say: ["Read a book once and you forget most of it. Read it two hundred times and you know the sentences by heart, without understanding them. For a model that is called overfitting. The right number lies in between."],
       show: (
         <Board className="space-y-4">
-          <TryIt>Move the slider and see what you ask of the model.</TryIt>
-          <div className="grid gap-5 md:grid-cols-2 md:items-center">
-            <EpochsChart />
-            <div className="space-y-3">
-              <EpochsLab photos={trainPhotos} />
-            </div>
-          </div>
+          <TryIt>Move the slider from left to right and watch the two lines.</TryIt>
+          <EpochsLab photos={trainPhotos} />
         </Board>
       ),
       next: "How many photos at a time?",

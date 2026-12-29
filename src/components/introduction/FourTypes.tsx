@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, ScanSearch } from "lucide-react";
+import { ChevronDown, ScanSearch } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { APPLE_HEAT, ApplePhoto } from "./ApplePhoto";
 import { MODEL_TYPES, type ModelType, type ModelTypeId } from "./modelTypes";
@@ -67,9 +67,6 @@ export const FourTypes: React.FC = () => {
     setSeen((prev) => new Set(prev).add(id));
   };
 
-  // The path through the types: the one to start with, then the rest
-  const path = [...MODEL_TYPES].sort((a, b) => Number(b.status === "start") - Number(a.status === "start"));
-
   return (
     <div>
       {/* The open panel follows its card on a phone, and goes below the cards when they sit side by side */}
@@ -132,32 +129,6 @@ export const FourTypes: React.FC = () => {
             ? "Same apple, four different answers. Next, see if you can pick the right one for a job."
             : `${seen.size} of ${MODEL_TYPES.length} types opened`}
       </p>
-
-      <section className="mt-5 rounded-2xl border border-pg-line bg-pg-ink p-5 text-pg-text" aria-labelledby="types-path">
-        <h2 id="types-path" className="font-semibold">
-          You&apos;ll explore these types here in the Playground
-        </h2>
-        <ol className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          {path.map(({ id, name, status, Icon }, i) => (
-            <li key={id} className="flex items-center gap-2 text-sm">
-              {i > 0 && <ArrowRight className="hidden h-4 w-4 shrink-0 text-pg-muted sm:block" aria-hidden="true" />}
-              <span
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-lg border border-pg-line px-3 py-2 font-medium",
-                  status === "start" && "border-pg-accent bg-pg-accent text-pg-ink"
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {name}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-3 text-sm text-pg-muted">
-          You&apos;ll start with object detection, the type you&apos;ll use to build your first AI model.
-          {path.some((t) => t.status === "soon") && " The other types are coming soon."}
-        </p>
-      </section>
     </div>
   );
 };

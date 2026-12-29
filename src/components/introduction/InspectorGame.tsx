@@ -140,6 +140,8 @@ export const InspectorGame: React.FC = () => {
 
   if (phase === "done") {
     const caught = BAD.filter((i) => flagged.has(i)).length;
+    // Every bad strip and every good one flagged by mistake, in the order they went past
+    const shown = PACKS.map((_, i) => i).filter((i) => PACKS[i].empty.length > 0 || flagged.has(i));
     return (
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3" role="status">
@@ -150,17 +152,17 @@ export const InspectorGame: React.FC = () => {
           </Button>
         </div>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-          {BAD.map((i) => {
-            const got = flagged.has(i);
+          {shown.map((i) => {
             const count = PACKS[i].empty.length;
+            const got = count > 0 && flagged.has(i);
             return (
               <li key={i} className="overflow-hidden rounded-xl border bg-card">
-                <StripPhoto image={PACKS[i].image} alt="Tablet strip with its empty pockets marked" empty={PACKS[i].empty} />
+                <StripPhoto image={PACKS[i].image} alt={count ? "Tablet strip with its empty pockets marked" : "Good tablet strip, every pocket full"} empty={PACKS[i].empty} />
                 <p className="flex items-center gap-1.5 px-3 py-2 text-sm">
                   {got ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : <X className="h-4 w-4 text-destructive" aria-hidden="true" />}
-                  <span className="font-medium text-foreground">{got ? "Caught" : "Missed"}</span>
+                  <span className="font-medium text-foreground">{got ? "Caught" : count ? "Missed" : "Flagged by mistake"}</span>
                   <span className="text-muted-foreground">
-                    · {count} empty {count === 1 ? "pocket" : "pockets"}
+                    · {count ? `${count} empty ${count === 1 ? "pocket" : "pockets"}` : "every pocket is full"}
                   </span>
                 </p>
               </li>

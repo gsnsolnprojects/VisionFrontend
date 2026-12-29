@@ -40,7 +40,7 @@ const STORIES: Record<string, SampleStory> = {
     },
     chain: ["An open bottle is packed with the others", "It leaks over the whole box", "The shop sends the box back"],
     reject: "A push of air or a small arm takes the open bottle off the line.",
-    camera: "A camera beside the line looks at the top of each bottle.",
+    camera: "A camera beside the line looks at each bottle from the side, so it can see the cap.",
   },
   nails: {
     part: "nail",

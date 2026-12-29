@@ -47,7 +47,7 @@ const PRODUCTS: Record<string, Product> = {
       { id: "low", name: "Too little water", how: "The filling nozzle closed too early, or it is partly blocked.", then: "The customer paid for a full bottle and got half of one." },
       { id: "dirty", name: "Dirty water", how: "Something got into the water, or the bottle wasn't clean.", then: "Someone could fall ill. This is the worst one of all." },
     ],
-    caught: { say: "Watch the bottle without a cap.", alt: "Bottles pass under a camera. The one without a cap gets a red frame and is pushed into a bin." },
+    caught: { say: "Watch the bottle without a cap.", alt: "Bottles pass in front of a camera that sees them from the side. A computer behind the line shows good or bad for each one. The one without a cap gets a red frame and is pushed into a bin." },
     ours: "A real factory checks for every defect you just saw. We'll learn with one of them, the missing cap. Once you can teach a machine one defect, you teach it the others in the same way.",
   },
   pcb: {

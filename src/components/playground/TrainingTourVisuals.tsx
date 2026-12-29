@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, GraduationCap, Sparkles, Star, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PhotoFrame, Replayable } from "./DatasetTourVisuals";
-import { LIME, MUTED, biggest, cropAround, usePhoto, useStages, type TourExample } from "./tourVisualHelpers";
+import { LIME, biggest, cropAround, usePhoto, useStages, type TourExample } from "./tourVisualHelpers";
 
 /**
  * Short animations for Beginner's lessons on training, settings and results. The charts are examples and
@@ -11,18 +11,11 @@ import { LIME, MUTED, biggest, cropAround, usePhoto, useStages, type TourExample
  */
 
 const GREEN = "#22c55e";
-const RED = "#ef4444";
 const BLUE = "var(--pg-second-c)";
 
 const Frame: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   // Room at the top for the Replay button
   <div className={cn("relative overflow-hidden rounded-lg border border-pg-line bg-black/30 p-2 pt-10", className)}>{children}</div>
-);
-
-const ExampleTag: React.FC = () => (
-  <span className="absolute left-2 top-2 z-10 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-pg-muted">
-    Example
-  </span>
 );
 
 const t = (reduced: boolean, s: number) => (reduced ? 0 : s);
@@ -276,102 +269,6 @@ export const ModelSizeCompare: React.FC = () => {
         </Frame>
       )}
     </Replayable>
-  );
-};
-
-// ---------------------------------------------------------------------------------------------
-// Epochs
-
-const TRAIN_CURVE = [30, 47, 59, 68, 75, 81, 86, 90, 93, 95];
-const VAL_CURVE = [28, 44, 55, 63, 68, 71, 72, 70, 66, 62];
-
-export const EpochsChart: React.FC = () => {
-  const reduced = !!useReducedMotion();
-  return (
-    <Replayable label="An example of scores over ten epochs: training keeps rising while validation dips when the model memorises">
-      {() => <EpochsChartRun reduced={reduced} />}
-    </Replayable>
-  );
-};
-
-const EpochsChartRun: React.FC<{ reduced: boolean }> = ({ reduced }) => {
-  const n = TRAIN_CURVE.length;
-  const stage = useStages([...TRAIN_CURVE.map((_, i) => 0.3 + i * 0.45), 0.3 + n * 0.45 + 0.2], reduced);
-  const shown = Math.min(stage, n);
-  const done = stage > n;
-  const X0 = 34;
-  const X1 = 388;
-  const Y0 = 156;
-  const Y1 = 26;
-  const x = (i: number) => X0 + (i * (X1 - X0)) / (n - 1);
-  const y = (v: number) => Y0 - ((v - 20) / 80) * (Y0 - Y1);
-  const path = (curve: number[]) =>
-    curve
-      .slice(0, Math.max(shown, 1))
-      .map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`)
-      .join(" ");
-  const best = VAL_CURVE.indexOf(Math.max(...VAL_CURVE));
-  return (
-    <Frame>
-      <ExampleTag />
-      <span className="absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded bg-black/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-pg-text">
-        Epoch {Math.max(shown, 1)} of {n}
-      </span>
-      <svg viewBox="0 0 400 190" className="h-auto w-full" aria-hidden>
-        {/* Too many epochs: past the best */}
-        <motion.rect
-          x={x(best) + 8}
-          y={Y1 - 6}
-          width={X1 - x(best) - 2}
-          height={Y0 - Y1 + 6}
-          fill={RED}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: done ? 0.12 : 0 }}
-          transition={{ duration: t(reduced, 0.4) }}
-        />
-        <motion.text
-          x={(x(best) + 8 + X1) / 2}
-          y={Y0 - 12}
-          textAnchor="middle"
-          fontSize={10.5}
-          fontWeight={700}
-          fill="#fca5a5"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: done ? 1 : 0 }}
-          transition={{ duration: t(reduced, 0.4) }}
-        >
-          <tspan x={(x(best) + 8 + X1) / 2}>Too many:</tspan>
-          <tspan x={(x(best) + 8 + X1) / 2} dy={12}>memorising</tspan>
-        </motion.text>
-        <line x1={X0} x2={X1} y1={Y0} y2={Y0} stroke="rgba(255,255,255,0.2)" />
-        {Array.from({ length: n }, (_, i) => (
-          <text key={i} x={x(i)} y={Y0 + 14} textAnchor="middle" fontSize={10} fill={MUTED}>
-            {i + 1}
-          </text>
-        ))}
-        <text x={X1} y={Y0 + 28} textAnchor="end" fontSize={10} fill={MUTED}>
-          epochs
-        </text>
-        <path d={path(TRAIN_CURVE)} fill="none" stroke={LIME} strokeWidth={2.5} strokeLinejoin="round" />
-        <path d={path(VAL_CURVE)} fill="none" stroke={BLUE} strokeWidth={2.5} strokeLinejoin="round" strokeDasharray="6 4" />
-        {shown > 0 && <circle cx={x(shown - 1)} cy={y(TRAIN_CURVE[shown - 1])} r={3.5} fill={LIME} />}
-        {shown > 0 && <circle cx={x(shown - 1)} cy={y(VAL_CURVE[shown - 1])} r={3.5} fill={BLUE} />}
-        <motion.g initial={{ opacity: 0 }} animate={{ opacity: done ? 1 : 0 }} transition={{ duration: t(reduced, 0.4) }}>
-          <circle cx={x(best)} cy={y(VAL_CURVE[best])} r={6} fill="none" stroke={LIME} strokeWidth={2} />
-          <text x={x(best)} y={y(VAL_CURVE[best]) + 20} textAnchor="middle" fontSize={10} fontWeight={700} fill={LIME}>
-            ★ best kept
-          </text>
-        </motion.g>
-      </svg>
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-pg-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4" style={{ background: LIME }} /> Score on training photos
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 border-t-2 border-dashed" style={{ borderColor: BLUE }} /> Score on validation photos
-        </span>
-      </div>
-    </Frame>
   );
 };
 

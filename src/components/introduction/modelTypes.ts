@@ -39,7 +39,7 @@ export const MODEL_TYPES: ModelType[] = [
     give: "Photos sorted into groups: good apples and bad apples.",
     learns: "What makes one group look different from the other.",
     answer: "“Bad.” One answer for the whole photo. It doesn't say where the problem is.",
-    goodFor: "Sorting fruit into fresh and rotten.",
+    goodFor: "Sorting apples into good and bad at a fruit store, or passing and rejecting parts in a factory.",
     models: "ResNet, EfficientNet",
   },
   {
@@ -52,7 +52,7 @@ export const MODEL_TYPES: ModelType[] = [
     give: "Photos with a box drawn around each bad spot.",
     learns: "What a bad spot looks like, wherever it is in the photo.",
     answer: "“Two bad spots, here and here.” A box around each one, so you can count them too.",
-    goodFor: "Finding missing tablets, or bottles without a cap.",
+    goodFor: "Finding the bad spots on apples before they reach the stores, missing tablets in a strip, or bottles without a cap.",
     models: "YOLO, RT-DETR",
   },
   {
@@ -65,7 +65,7 @@ export const MODEL_TYPES: ModelType[] = [
     give: "Photos with each bad spot carefully traced along its edge.",
     learns: "Exactly which parts of the photo belong to a bad spot.",
     answer: "“These exact areas.” Now you can measure: here, the bad spots cover about 7% of the side you see.",
-    goodFor: "Measuring how much of a steel plate is rusted.",
+    goodFor: "Measuring how much of an apple has gone bad, or how much of a steel plate is rusted.",
     models: "Mask R-CNN, U-Net",
   },
   {
@@ -78,7 +78,7 @@ export const MODEL_TYPES: ModelType[] = [
     give: "Mostly photos of good apples.",
     learns: "What a normal apple looks like.",
     answer: "“These parts look unusual.” They glow red. It can't tell you what the problem is called.",
-    goodFor: "Catching rare or new defects that you have no photos of.",
+    goodFor: "Noticing an apple that doesn't look normal, or a new factory defect that you have no photos of.",
     models: "PatchCore, PaDiM",
   },
 ];
