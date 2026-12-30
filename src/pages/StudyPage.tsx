@@ -11,6 +11,7 @@ import type { Study } from "@/components/learning/study/types";
 import { alsoIn, stageName, stageOf, stagePath } from "@/components/learning/syllabus";
 import { TOPICS, topicInfo, topicPath, type TopicInfo } from "@/components/learning/topics";
 import { useProfile } from "@/hooks/useProfile";
+import { cn } from "@/lib/utils";
 
 /**
  * One topic of the Learning centre (/learn/:topicId), taught in full: the idea, the theory with a
@@ -30,11 +31,14 @@ const minutesFor = (study: Study) =>
 
 /** The topic before or after this one, with its lesson when that's another one */
 const Neighbour: React.FC<{ topic: TopicInfo; here: TopicInfo; state?: LearnState; forward?: boolean }> = ({ topic, here, state, forward = false }) => (
-  <Button asChild variant="outline" className="h-auto min-h-10 gap-2 whitespace-normal py-2">
+  <Button asChild variant={forward ? "default" : "outline"} className={cn("h-auto min-h-10 gap-3 whitespace-normal py-2", forward && "bg-pg-accent text-pg-ink hover:bg-pg-accent/90")}>
     <Link to={topicPath(topic.id)} state={state}>
       {!forward && <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />}
       <span className={forward ? "text-right" : "text-left"}>
-        {topic.stage !== here.stage && <span className="block text-xs font-normal text-muted-foreground">{stageName(stageOf(topic.stage))}</span>}
+        <span className={cn("block text-xs font-normal", !forward && "text-muted-foreground")}>
+          {forward ? "Next topic" : "Previous topic"}
+          {topic.stage !== here.stage && ` · ${stageName(stageOf(topic.stage))}`}
+        </span>
         {topic.name}
       </span>
       {forward && <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
@@ -183,7 +187,7 @@ const Topic: React.FC<{ topic: TopicInfo }> = ({ topic }) => {
 
           <footer className="space-y-5 border-t pt-6">
             <div>
-              <p className="font-semibold text-foreground">Goes well with this</p>
+              <p className="font-semibold text-foreground">Related topics (optional)</p>
               <ul className="mt-2 grid gap-2 sm:grid-cols-3">
                 {study.related.map((id) => (
                   <li key={id}>
