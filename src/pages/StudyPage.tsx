@@ -8,7 +8,8 @@ import { readLearned, saveLearned, type LearnState } from "@/components/learning
 import { studyOf } from "@/components/learning/study";
 import { Rich, StudyBlock } from "@/components/learning/study/blocks";
 import type { Study } from "@/components/learning/study/types";
-import { CHAPTERS, TOPICS, topicInfo, topicPath, type TopicInfo } from "@/components/learning/topics";
+import { alsoIn, stageName, stageOf, stagePath } from "@/components/learning/syllabus";
+import { TOPICS, topicInfo, topicPath, type TopicInfo } from "@/components/learning/topics";
 import { useProfile } from "@/hooks/useProfile";
 
 /**
@@ -27,12 +28,26 @@ const wordsIn = (value: unknown): number =>
 const minutesFor = (study: Study) =>
   Math.round(wordsIn(study.sections) / 170 + study.sections.flatMap((s) => s.blocks).filter((b) => b.kind === "visual").length + study.questions.length / 2);
 
+/** The topic before or after this one, with its lesson when that's another one */
+const Neighbour: React.FC<{ topic: TopicInfo; here: TopicInfo; state?: LearnState; forward?: boolean }> = ({ topic, here, state, forward = false }) => (
+  <Button asChild variant="outline" className="h-auto min-h-10 gap-2 whitespace-normal py-2">
+    <Link to={topicPath(topic.id)} state={state}>
+      {!forward && <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />}
+      <span className={forward ? "text-right" : "text-left"}>
+        {topic.stage !== here.stage && <span className="block text-xs font-normal text-muted-foreground">{stageName(stageOf(topic.stage))}</span>}
+        {topic.name}
+      </span>
+      {forward && <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
+    </Link>
+  </Button>
+);
+
 const Topic: React.FC<{ topic: TopicInfo }> = ({ topic }) => {
   const { user } = useProfile();
   const state = (useLocation().state as LearnState | null) ?? undefined;
   const from = state?.from;
   const study = studyOf(topic.id);
-  const chapter = CHAPTERS.find((c) => c.id === topic.chapter)!;
+  const stage = stageOf(topic.stage);
   const at = TOPICS.indexOf(topic);
   const previous = TOPICS[at - 1];
   const next = TOPICS[at + 1];
@@ -77,14 +92,14 @@ const Topic: React.FC<{ topic: TopicInfo }> = ({ topic }) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {back ?? (
           <Button asChild variant="ghost" className="gap-1.5">
-            <Link to="/learn">
+            <Link to={stagePath(stage.id)}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All topics
             </Link>
           </Button>
         )}
         {from && (
           <Button asChild variant="ghost">
-            <Link to="/learn">All topics</Link>
+            <Link to={stagePath(stage.id)}>All topics</Link>
           </Button>
         )}
       </div>
@@ -93,7 +108,10 @@ const Topic: React.FC<{ topic: TopicInfo }> = ({ topic }) => {
         <article className="min-w-0 space-y-10 rounded-2xl border bg-card p-4 md:p-8">
           <header>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{chapter.title}</span>
+              <Link to={stagePath(stage.id)} className="font-semibold text-foreground underline-offset-4 hover:underline">
+                {stage.number > 0 && "Beginner · "}
+                {stageName(stage)}
+              </Link>
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" /> About {minutes} minutes
               </span>
@@ -103,6 +121,7 @@ const Topic: React.FC<{ topic: TopicInfo }> = ({ topic }) => {
                 </span>
               )}
             </p>
+            {topic.also.length > 0 && <p className="mt-1 text-sm text-muted-foreground">Also comes up in {alsoIn(topic)}</p>}
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{topic.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-foreground md:text-xl md:leading-relaxed">{study.definition}</p>
             <div className="mt-6 rounded-xl border bg-secondary/40 p-4">
@@ -180,22 +199,8 @@ const Topic: React.FC<{ topic: TopicInfo }> = ({ topic }) => {
               </ul>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              {previous ? (
-                <Button asChild variant="outline" className="h-auto min-h-10 gap-1.5 whitespace-normal">
-                  <Link to={topicPath(previous.id)} state={state}>
-                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" /> {previous.name}
-                  </Link>
-                </Button>
-              ) : (
-                <span />
-              )}
-              {next && (
-                <Button asChild variant="outline" className="h-auto min-h-10 gap-1.5 whitespace-normal">
-                  <Link to={topicPath(next.id)} state={state}>
-                    {next.name} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </Link>
-                </Button>
-              )}
+              {previous ? <Neighbour topic={previous} here={topic} state={state} /> : <span />}
+              {next && <Neighbour topic={next} here={topic} state={state} forward />}
             </div>
             {back}
           </footer>

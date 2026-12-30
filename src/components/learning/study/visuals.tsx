@@ -10,32 +10,10 @@ import {
   updatesPerEpoch, valLoss, walk,
 } from "./sums";
 
+import { ACCENT, BAD, count, Figure, GOOD, MUTED, pct, PHOTO, Say, SECOND, Small, Two } from "./visualKit";
+import { BoxQuality, Delay, Drift, Duplicates, Lighting, Rare, Rule, Sampling, WindowFilter } from "./moreVisuals";
+
 /** The study pages' diagrams. Everything in them is worked out live from what the student sets. */
-
-const ACCENT = "var(--pg-accent-c)";
-const SECOND = "var(--pg-second-c)";
-const MUTED = "var(--pg-muted-c)";
-const GOOD = "#22c55e";
-const BAD = "#f87171";
-const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 100)}%`);
-const count = (n: number) => n.toLocaleString("en-IN");
-
-const Two: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="grid gap-5 sm:grid-cols-2 sm:items-center md:grid-cols-[1.25fr_1fr]">{children}</div>;
-const Say: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p role="status" className="text-sm md:text-base">
-    {children}
-  </p>
-);
-const Small: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="text-xs text-pg-muted">{children}</p>;
-const Figure: React.FC<{ value: string; label: string; note?: string }> = ({ value, label, note }) => (
-  <div className="rounded-xl border border-pg-line bg-pg-ink2 p-3">
-    <p className="text-2xl font-bold tabular-nums text-pg-accent">{value}</p>
-    <p className="text-sm">{label}</p>
-    {note && <p className="text-xs text-pg-muted">{note}</p>}
-  </div>
-);
-
-const PHOTO = "/playground/exam/nails-2.jpg";
 
 /** The photo as the numbers a computer gets, on a grid the student makes finer */
 const Pixels: React.FC = () => {
@@ -259,7 +237,7 @@ const Split: React.FC = () => {
         ))}
       </ul>
       <Say>
-        With {count(test)} test photos, one photo more right or wrong moves the share of right answers by <strong>{(100 / test).toFixed(1)}%</strong>.{" "}
+        With {count(test)} test photos, one photo more right or wrong moves the share of right answers by <strong>{(100 / test).toFixed(1)} points</strong>.{" "}
         {test < 20 ? "That's a lot, so don't read too much into the score." : test < 60 ? "Good enough to compare models that differ clearly." : "A steady score."}
       </Say>
     </>
@@ -370,7 +348,7 @@ const Descent: React.FC = () => {
   const X = (w: number) => 200 + w * 40;
   const Y = (w: number) => 172 - w * w * 9;
   const shown = path.filter((w) => Math.abs(w) <= 4.2);
-  const zone = rate > 1.001 ? 3 : rate > 0.8 ? 2 : rate < 0.08 ? 0 : 1;
+  const zone = rate > 1.001 ? 3 : rate > 0.8 ? 2 : rate < 0.12 ? 0 : 1;
   return (
     <>
       <TryIt>Set the learning rate, then follow eight corrections.</TryIt>
@@ -394,7 +372,7 @@ const Descent: React.FC = () => {
               [
                 `After eight steps the weight is still ${path[8].toFixed(1)}. It gets there, but very slowly.`,
                 `After eight steps it's ${end < 0.05 ? "practically at" : "close to"} the best answer.`,
-                "It jumps from one side to the other, and settles only slowly.",
+                rate > 0.999 ? "It jumps from one side to the other for ever, and never gets any closer." : "It jumps from one side to the other, and settles only slowly.",
                 "Every step lands further away. The training breaks down, and the loss grows instead of falling.",
               ][zone]
             }
@@ -413,7 +391,8 @@ const LossCurves: React.FC = () => {
   const X = (e: number) => 34 + (e / MAX) * 356;
   const Y = (l: number) => 176 - (l / 3) * 160;
   const line = (f: (e: number) => number) => Array.from({ length: MAX / 2 + 1 }, (_, i) => `${i ? "L" : "M"}${X(i * 2)},${Y(f(i * 2))}`).join("");
-  const zone = epoch < 40 ? "few" : epoch <= BEST_EPOCH + 25 ? "right" : "many";
+  const near = valLoss(epoch) - valLoss(BEST_EPOCH) < 0.08;
+  const zone = near ? "right" : epoch < BEST_EPOCH ? "few" : "many";
   return (
     <>
       <TryIt>Move through the training and watch the gap between the two lines.</TryIt>
@@ -451,7 +430,7 @@ const LossCurves: React.FC = () => {
             <span className={cn("mr-1.5 rounded-md px-2 py-0.5 text-xs font-semibold", TONES[zone].tab)}>{{ few: "Underfitting", right: "Good", many: "Overfitting" }[zone]}</span>
             {
               {
-                few: "Both lines are still falling. The model hasn't learned enough yet.",
+                few: "Both lines are still falling. If training stopped here, the model wouldn't have learned enough.",
                 right: "The validation loss is about as low as it gets. This is the version to keep.",
                 many: "Training loss still falls, but validation loss rises: the model is learning these photos by heart.",
               }[zone]
@@ -952,6 +931,15 @@ const ALL = {
   "head-start": HeadStart,
   balance: Balance,
   "motion-blur": MotionBlur,
+  sampling: Sampling,
+  rule: Rule,
+  window: WindowFilter,
+  "box-quality": BoxQuality,
+  duplicates: Duplicates,
+  lighting: Lighting,
+  rare: Rare,
+  delay: Delay,
+  drift: Drift,
 };
 export type VisualId = keyof typeof ALL;
 

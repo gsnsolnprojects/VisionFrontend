@@ -120,6 +120,7 @@ export const TYPES: Study[] = [
         blocks: [
           t("Places next to each other often see the same defect, and each gives its own box. Many models clean this up with **non-maximum suppression**, NMS for short:"),
           steps("Take the box with the highest confidence and keep it.", "Remove all other boxes of the same class that overlap it a lot.", "Go on with the next box that is left, until none remain."),
+          visual("duplicates"),
           t("How much two boxes overlap is measured with IoU, which has its own page. Some newer models are trained to give only one box for each object, and don't need this step."),
         ],
       },
@@ -174,7 +175,7 @@ export const TYPES: Study[] = [
       {
         title: "How good is a mask?",
         blocks: [
-          t("We compare the model's mask with one drawn by a person. A common score is **Dice**. It is 1 when both are the same and 0 when they don't touch."),
+          t("We compare the model's mask with one drawn by a person. A common score is **Dice**. It is 1 when both are the same and 0 when they share no pixel."),
           { kind: "formula", name: "Dice", top: "2 × shared pixels", bottom: "pixels in mask A + pixels in mask B" },
           { kind: "example", title: "Comparing two masks", steps: ["Your mask has 1,000 pixels and the model's has 1,200.", "They share 900 pixels.", "2 × 900 ÷ (1,000 + 1,200) = 1,800 ÷ 2,200"], answer: "Dice = 0.82, a good match." },
         ],
@@ -201,7 +202,7 @@ export const TYPES: Study[] = [
   },
   {
     id: "anomaly-detection",
-    definition: "An anomaly model learns only what normal parts look like. Anything that differs too much from normal is marked as unusual, even a fault nobody has ever seen.",
+    definition: "An anomaly model learns only what normal parts look like. Anything that differs too much from normal is marked as unusual, so it can catch faults nobody has ever seen.",
     goals: ["Explain how a model can learn without defect photos", "Work out a simple limit for “too different”", "Know what this type can't tell you"],
     sections: [
       {
@@ -216,7 +217,7 @@ export const TYPES: Study[] = [
         title: "How it works",
         blocks: [
           { kind: "flow", steps: [["Learn", "Cut good photos into small patches and describe each with numbers"], ["Remember", "Keep a memory of these normal patches"], ["Compare", "For each new patch, find the most similar normal one"], ["Score", "The bigger the difference, the more unusual it is"]] },
-          t("PatchCore and PaDiM work along these lines. The describing is done by a pre-trained model. Because each patch gets its own score, the result can be shown as a **heat map**: red where the part looks most unusual."),
+          t("This is how **PatchCore** works. **PaDiM** is similar, but instead of keeping the patches it stores the average and the spread for each place in the photo. In both, the describing is done by a pre-trained model. Because each patch gets its own score, the result can be shown as a **heat map**: red where the part looks most unusual."),
         ],
       },
       {
@@ -225,13 +226,13 @@ export const TYPES: Study[] = [
           t("No two good parts are exactly alike, so good ones also get small scores. We need a limit above them. A simple start uses the average and the spread (the **standard deviation**) of the good parts' scores."),
           { kind: "formula", name: "Limit", plain: "average + 3 × standard deviation" },
           { kind: "example", title: "Setting the limit", steps: ["Scores of good parts: average 2.0, standard deviation 0.4.", "2.0 + 3 × 0.4 = 3.2", "A new part scores 4.1, which is above 3.2."], answer: "It's marked as unusual." },
-          t("This is only a starting point. Check it with real good and bad parts, and move the limit until the mistakes are acceptable."),
+          t("Why three? If the scores spread evenly around their average, like the heights of people, only about 1 good part in 700 lies above this limit. Real scores aren't always so tidy, so this is only a starting point. Check it with real good and bad parts, and move the limit until the mistakes are acceptable."),
         ],
       },
       {
         title: "What it can't do",
         blocks: [
-          list("It can't **name** the defect. It says “unusual here”, not “scratch”.", "It also marks **harmless** things: dust, a drop of water, a new lamp.", "It needs a **steady** setup. Same camera, same light, same position, or everything looks unusual."),
+          list("It can't **name** the defect. It says “unusual here”, not “scratch”.", "It can **miss** a fault that looks almost normal, such as a hair-thin crack.", "It also marks **harmless** things: dust, a drop of water, a new lamp.", "It needs a **steady** setup. Same camera, same light, same position, or everything looks unusual."),
           t("Often the two are combined. Detection finds the known defects by name, and anomaly detection watches for anything new."),
           vision("Anomaly detection isn't part of the Playground yet. The Introduction shows what it looks like."),
         ],

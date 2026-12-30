@@ -4,12 +4,12 @@ export const TRAINING: Study[] = [
   {
     id: "training",
     definition: "Training is a loop: the model guesses, its mistake is measured, and its weights are changed a little so that the next guess is better. This happens thousands of times.",
-    goals: ["Describe the four steps of the training loop", "Work out one correction by hand", "Explain what the model does at the end of an epoch"],
+    goals: ["Describe the four steps of the training loop", "Work out one correction by hand", "Explain what happens at the end of an epoch"],
     sections: [
       {
         title: "The loop",
         blocks: [
-          t("You learned to throw a ball into a basket like this: throw, see how far off you were, adjust, throw again. Nobody gave you a formula for your arm. A model learns the same way, only that its “arm” has millions of small screws, the weights."),
+          t("You learned to throw a ball into a basket like this: throw, see how far off you were, adjust, throw again. Nobody gave you a formula for your arm. A model learns the same way. What it adjusts are its weights, millions of them."),
           { kind: "flow", steps: [["Guess", "The photos pass through the layers, and boxes come out"], ["Measure", "The boxes are compared with your labels. The size of the mistake is the loss"], ["Trace back", "For each weight, work out which way it should change"], ["Correct", "Change every weight a tiny bit"]], loop: "Repeat with the next photos" },
           t("In textbooks, these steps are called the **forward pass**, the **loss**, the **backward pass** (or backpropagation) and the **update**."),
         ],
@@ -34,7 +34,7 @@ export const TRAINING: Study[] = [
         title: "After every epoch",
         blocks: [
           steps("All training photos have been used once. That's one epoch.", "The model takes a practice test on the validation photos. It doesn't learn from them.", "If the score is the best so far, this version is saved.", "The next epoch begins."),
-          vision("Vision-M shows both lines while it trains: the loss, which should fall, and the score, which should rise. At the end you get the best version, even if a later one was weaker."),
+          vision("While it trains, Vision-M shows you the epoch it's in and the model's current score on the validation photos. At the end you get the version that did best on them, even if a later one was weaker."),
         ],
       },
     ],
@@ -74,7 +74,7 @@ export const TRAINING: Study[] = [
       {
         title: "Three parts for detection",
         blocks: [
-          t("A detection has to get several things right, so its loss is a sum of several parts. In many YOLO models, there are three:"),
+          t("A detection has to get several things right, so its loss is a sum of several parts. In many YOLO models, there are three (some newer ones leave out the last):"),
           terms(["Class loss", "Was the name right?"], ["Box loss", "How well does the box cover the label?"], ["Edge loss (DFL)", "How precisely are the four edges of the box placed?"]),
           { kind: "formula", name: "Loss", plain: "class loss + box loss + edge loss" },
           t("Each part is given a weight, so that none of them drowns the others."),
@@ -85,7 +85,7 @@ export const TRAINING: Study[] = [
         blocks: [
           t("Drawn over the epochs, the loss becomes a curve. There are two: one for the training photos and one for the validation photos. Together they tell you how the training is going."),
           visual("loss-curves"),
-          { kind: "table", head: ["What you see", "What it means", "What to do"], rows: [["Both fall", "It's still learning", "Let it go on"], ["Both flat", "It has learned what it can from these photos", "Add better photos"], ["Training falls, validation rises", "It's learning by heart", "Use the best version, add variety"], ["Both jump or grow", "The steps are too big", "Lower the learning rate"]] },
+          { kind: "table", head: ["What you see", "What it means", "What to do"], rows: [["Both fall", "It's still learning", "Let it go on"], ["Both flat", "It has learned what it can from these photos", "Look at the score. If it isn't good enough, add better photos"], ["Training falls, validation rises", "It's learning by heart", "Use the best version, add variety"], ["Both jump or grow", "The steps are too big", "Lower the learning rate"]] },
         ],
       },
     ],
@@ -248,7 +248,7 @@ export const TRAINING: Study[] = [
     questions: [
       ask("60% on training photos, 58% on validation photos. What is it?", ["Underfitting", "It's weak on both, so it hasn't learned enough yet."], ["Overfitting", "Then it would be much better on the training photos."], ["A good fit", "The gap is small, but 60% on known photos is poor."]),
       ask("Which remedy fits overfitting best?", ["More varied photos", "They give the model more to understand and less to learn by heart."], ["More epochs", "It would learn the same photos even more by heart."], ["A larger model", "It has even more room to store details."]),
-      ask("Why is a small dataset risky?", ["The model can easily learn it by heart", "A few photos don't fill millions of weights."], ["The training takes too long", "It's shorter with fewer photos."], ["The photos become blurred", "The number of photos doesn't change their quality."]),
+      ask("Why is a small dataset risky?", ["The model can easily learn it by heart", "Millions of weights have more than enough room for the details of a few photos."], ["The training takes too long", "It's shorter with fewer photos."], ["The photos become blurred", "The number of photos doesn't change their quality."]),
     ],
     related: ["epochs", "augmentation", "data-split"],
   },
@@ -318,7 +318,7 @@ export const TRAINING: Study[] = [
       {
         title: "How large is my defect for the model?",
         blocks: [
-          { kind: "formula", name: "Defect in pixels", plain: "width of the defect ÷ width the camera sees × image size" },
+          { kind: "formula", name: "Defect in pixels", plain: "width of the defect ÷ width the camera sees × image size", where: [["", "“Width” is the longer side of the photo, because the image size belongs to that side."]] },
           { kind: "example", title: "A 3 mm chip on a 200 mm part", steps: ["The camera sees 200 mm across. The chip is 3 mm wide.", "3 ÷ 200 = 0.015, so 1.5% of the photo.", "At image size 640: 0.015 × 640 = 9.6 pixels. Too few.", "At image size 1280: 0.015 × 1280 = 19.2 pixels."], answer: "At 640 the chip nearly disappears. At 1280 the model can see it." },
           visual("defect-size"),
           t("As a rule of thumb, aim for **16 pixels or more**. Below about 12 it becomes risky."),
@@ -335,7 +335,7 @@ export const TRAINING: Study[] = [
       {
         title: "Two other ways",
         blocks: [
-          t("In the example above, you could also bring the camera closer, so that it sees only 100 mm. The chip then has 3 ÷ 100 × 640 = 19.2 pixels at the normal size, and nothing gets slower. Or you use two cameras, each for half of the part."),
+          t("In the example above, you could also bring the camera closer, so that it sees only 100 mm. The chip then has 3 ÷ 100 × 640 = 19.2 pixels at the normal size, and nothing gets slower. Or you use two cameras, each for half of the part, or cut one large photo into tiles and check each tile."),
           t("One thing doesn't work: an image size larger than the camera's own photo. Enlarging adds pixels, but no detail."),
           vision("Vision-M measures your labelled boxes and tells you how many pixels your smallest defects keep. It starts at 640, and you can choose from 320 to 1280."),
         ],
@@ -418,7 +418,7 @@ export const TRAINING: Study[] = [
         title: "What changes with the size",
         blocks: [
           { kind: "table", head: ["", "Nano", "Small"], rows: [["Weights, roughly", "2 to 3 million", "9 to 11 million"], ["Training", "Faster", "Slower"], ["One photo on the line", "Faster", "Slower"], ["Difficult defects", "Good", "Usually a little better"], ["Photos needed", "Fewer", "More"]] },
-          t("Models come in families: the plan is the same, but there are more layers, and each is wider. YOLO models also come as Medium and Large, which need strong computers."),
+          t("Models come in families that share the same plan. In the YOLO family, Small has as many layers as Nano, but each one is about twice as wide, so it can look for more patterns at once. There are also Medium and Large versions, which need stronger computers."),
           t("Four times the weights doesn't give four times the result. Often the score rises by only a few points."),
         ],
       },

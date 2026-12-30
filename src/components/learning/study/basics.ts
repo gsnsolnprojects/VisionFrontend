@@ -4,7 +4,7 @@ export const BASICS: Study[] = [
   {
     id: "machine-vision",
     definition: "Machine vision is a camera and a computer doing a job that needs eyes. In a factory, that job is usually inspection: looking at every part and deciding whether it's good.",
-    goals: ["Name the three parts of an automated inspection system", "Explain why factories check every part, and why people find that hard", "Work out what a small defect rate means over a day"],
+    goals: ["Name the three parts of an automated inspection system", "Explain why a sample misses rare defects", "Work out what a small defect rate means over a day"],
     sections: [
       {
         title: "What inspection means",
@@ -12,6 +12,7 @@ export const BASICS: Study[] = [
           t("Every machine makes a bad part now and then. **Inspection** is checking parts before they go on to the next step or to the customer. A part that doesn't meet its requirements has a **defect**: a missing cap, a bent nail head, an empty tablet pocket."),
           t("There are two ways to do it. In **sampling**, someone checks a few parts from every box and assumes the rest are similar. In **100% inspection**, every single part is checked. Sampling is cheap and catches problems that affect many parts, but it misses the rare single bad one."),
           { kind: "table", head: ["", "Sampling", "Checking every part"], rows: [["Parts looked at", "A few from each batch", "All of them"], ["Finds a machine that has gone wrong", "Yes, after a while", "Yes, quickly"], ["Finds one rare bad part", "Only by luck", "Very likely"], ["Can be done by hand", "Yes", "Hardly, on a fast line"]] },
+          visual("sampling"),
         ],
       },
       {
@@ -27,14 +28,20 @@ export const BASICS: Study[] = [
         blocks: [
           t("An automated inspection system copies what a person at the line would do. It has three parts."),
           { kind: "flow", steps: [["Eye", "The camera and its light take a clear photo of each part."], ["Brain", "The computer runs the model on the photo and decides: good or bad."], ["Hand", "An arm, a flap or a puff of air takes the bad part off the line."]] },
-          t("The light is as important as the camera. A scratch that can't be seen in the photo can't be found by any computer, however clever it is."),
+          terms(
+            ["Inspecting", "Is anything wrong with this part? This is what the course is about."],
+            ["Measuring", "How long, wide or round is it?"],
+            ["Reading", "What does the barcode, the date or the serial number say?"],
+            ["Guiding", "Where exactly does the part lie, so that a robot can pick it up?"]
+          ),
+          t("These are the four big jobs of machine vision, and all of them use the same eye and brain. The light is as important as the camera. A scratch that can't be seen in the photo can't be found by any computer, however clever it is."),
         ],
       },
       {
         title: "People and machines",
         blocks: [
           t("People are excellent inspectors for a short time. They understand things they have never seen before and can explain what went wrong. But looking for rare faults is tiring, and attention drops during a long shift."),
-          t("A machine checks the last part of the day exactly like the first. It is only as good as what it was taught, though, and it can't use common sense. So most factories use both: the machine checks everything, and people teach it, look at the doubtful cases and fix the cause."),
+          t("A machine doesn't get tired: it checks the last part of the day exactly like the first. It is only as good as what it was taught, though, and it can't use common sense. So most factories use both: the machine checks everything, and people teach it, look at the doubtful cases and fix the cause."),
         ],
       },
     ],
@@ -106,7 +113,9 @@ export const BASICS: Study[] = [
       {
         title: "Two ways to tell a computer what to do",
         blocks: [
-          t("Normally, a programmer writes rules: “if the amount is above the balance, refuse the payment”. That works when the rule is clear. Now try it for a missing bottle cap: “if the top of the bottle isn't yellow, it's bad”. The rule breaks on the first white cap, and again when a yellow lamp is switched on."),
+          t("Normally, a programmer writes rules: “if the amount is above the balance, refuse the payment”. That works when the rule is clear. Now try it for a missing bottle cap: “if there's blue at the top, the bottle is good”. Try that rule on four bottles:"),
+          visual("rule"),
+          t("You could add more rules for the ring, the other colours and the lamp, but there's always another case nobody thought of."),
           t("**Machine learning** turns the work around. You don't write the rule. You give examples and answers, and the computer finds a rule that fits them."),
           { kind: "table", head: ["", "You give", "The computer gives"], rows: [["Writing rules", "Photos and rules", "Answers"], ["Learning from examples", "Photos and answers", "A model, which holds the rules it found"]] },
         ],
@@ -158,7 +167,7 @@ export const BASICS: Study[] = [
         title: "One neuron",
         blocks: [
           t("A **neuron** takes a few numbers, multiplies each by a **weight**, adds them up and adds one more number, the **bias**. A large weight means “this matters a lot”. A negative one means “this speaks against it”. The result is then passed through an **activation function**, which decides how strongly the neuron reacts."),
-          { kind: "formula", name: "Output", plain: "activation(input₁ × weight₁ + input₂ × weight₂ + … + bias)", where: [["activation", "here the sigmoid function, which turns any number into one between 0 and 1"], ["bias", "how easily the neuron reacts"]] },
+          { kind: "formula", name: "Output", plain: "activation(input₁ × weight₁ + input₂ × weight₂ + … + bias)", where: [["activation", "here the sigmoid, which turns any number into one between 0 and 1. Inside modern models it's often a simpler function, such as ReLU"], ["bias", "how easily the neuron reacts"]] },
           { kind: "example", title: "Does this look like the edge of a defect?", steps: ["The inputs are 0.9 (it's dark here) and 0.7 (there's a sharp edge).", "The weights are 2 and 1, and the bias is −1.", "0.9 × 2 + 0.7 × 1 − 1 = 1.5", "The sigmoid of 1.5 is 0.82."], answer: "The neuron is 82% active: probably yes." },
           visual("neuron"),
         ],
@@ -174,7 +183,8 @@ export const BASICS: Study[] = [
       {
         title: "Looking with a small window",
         blocks: [
-          t("For photos we use **convolution**. A small window of weights, often 3 × 3, slides over the photo and asks the same question at every place: “is there an edge here?”. This has two advantages. The window has only a few weights, and it finds a defect wherever it is in the photo."),
+          t("For photos we use **convolution**. A small window of weights, often 3 × 3, slides over the photo and asks the same question at every place: “is there an edge here?”. This has two advantages. The window has only a few weights, and it finds the same pattern wherever it is in the photo."),
+          visual("window"),
           { kind: "example", title: "Weights in one small layer", steps: ["A 3 × 3 window looks at 3 colour channels: 3 × 3 × 3 = 27 weights.", "One bias is added: 28.", "The layer has 16 different windows: 16 × 28 = 448"], answer: "Only 448 numbers to learn, however large the photo is." },
         ],
       },
@@ -188,7 +198,7 @@ export const BASICS: Study[] = [
       },
     ],
     mistakes: [
-      ["Thinking the model works like a human brain.", "The name comes from nerve cells, but a neuron here is only a multiplication and a sum."],
+      ["Thinking the model works like a human brain.", "The name comes from nerve cells, but a neuron here is only a few multiplications, a sum and an activation function."],
       ["Confusing the weights with the settings you choose.", "The model finds its weights during training. You choose settings such as epochs and batch size before it starts."],
     ],
     summary: ["A neuron multiplies its inputs by weights, adds a bias and reacts more or less strongly.", "Early layers see edges, later layers see whole parts.", "Training changes the weights, and the finished model is mostly those weights."],
@@ -201,7 +211,7 @@ export const BASICS: Study[] = [
   },
   {
     id: "pre-trained-models",
-    definition: "A pre-trained model has already learned to see from a very large collection of everyday photos. Teaching it your defects on top of that is called transfer learning, or fine-tuning.",
+    definition: "A pre-trained model has already learned to see from a very large collection of everyday photos. Using that knowledge for a new job is called transfer learning. Training the model further on your own photos is called fine-tuning.",
     goals: ["Explain which knowledge can be carried over and which can't", "Say why this needs far fewer photos", "Know when a pre-trained start helps less"],
     sections: [
       {

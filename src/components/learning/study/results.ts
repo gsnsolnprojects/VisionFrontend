@@ -12,6 +12,7 @@ export const RESULTS: Study[] = [
           t("Think of a smoke detector. It can ring when there's a fire, and stay quiet when there isn't. Those are the two right answers. It can also ring because of burnt toast, or stay quiet during a real fire. Both are mistakes, but nobody would call them equally bad."),
           { kind: "table", head: ["", "The part is bad", "The part is good"], rows: [["The model says “defect”", "Found (true positive, TP)", "False alarm (false positive, FP)"], ["The model says nothing", "Missed (false negative, FN)", "Rightly passed (true negative, TN)"]] },
           t("This table is called a **confusion matrix**. The textbook names are easy to read once you know the trick. The second word is what the model said: “positive” means it said “defect”. The first word tells you whether that was right."),
+          t("You can count whole parts or single boxes. When you count boxes, the last field stays empty: nobody can say in how many places the model was right to draw nothing."),
         ],
       },
       {
@@ -19,7 +20,7 @@ export const RESULTS: Study[] = [
         blocks: [
           { kind: "formula", name: "Accuracy", top: "right answers", bottom: "all answers" },
           { kind: "example", title: "The laziest model in the world", steps: ["1,000 parts, and 5 of them are bad.", "A “model” says “good” every single time.", "It's right 995 times: 995 ÷ 1,000 = 99.5%"], answer: "99.5% accuracy, and not one defect found." },
-          t("When defects are rare, the many good parts hide the mistakes. That's why we use precision and recall, which look at the defects only."),
+          t("When defects are rare, the many good parts hide the mistakes. That's why we use precision and recall, which leave the easy good parts out of the sum."),
         ],
       },
       {
@@ -54,7 +55,7 @@ export const RESULTS: Study[] = [
   {
     id: "precision-recall",
     definition: "Precision tells you how far you can trust an alarm. Recall tells you how many of the real defects were found. You need both to judge a model.",
-    goals: ["Work out precision, recall and F1", "Explain why one often falls when the other rises", "Decide which one matters more for a product"],
+    goals: ["Work out precision, recall and F1", "Explain why one often falls when the other rises", "Predict what happens to precision when defects are rare"],
     sections: [
       {
         title: "Two questions",
@@ -71,6 +72,15 @@ export const RESULTS: Study[] = [
         blocks: [
           { kind: "example", title: "20 defects in the test photos", steps: ["The model marks 24 places. 18 of them are real defects, 6 are false alarms.", "20 − 18 = 2 defects were missed.", "Precision: 18 ÷ (18 + 6) = 18 ÷ 24 = 75%", "Recall: 18 ÷ (18 + 2) = 18 ÷ 20 = 90%"], answer: "It finds 9 of 10 defects, and 1 alarm in 4 is false." },
           visual("outcomes"),
+        ],
+      },
+      {
+        title: "Why the line looks different from the test",
+        blocks: [
+          t("In a test, perhaps half of the photos show a defect. On the line it may be one part in a thousand. Recall doesn't care, because it only looks at the bad parts. But precision can fall sharply, because now there are far more good parts that could raise a false alarm."),
+          { kind: "example", title: "The same model, in two places", steps: ["It finds 90% of the bad parts, and raises a false alarm on 1% of the good ones.", "Test, 100 bad and 100 good parts: 90 found, 1 false alarm. Precision 90 ÷ 91 = 99%.", "Line, 10 bad and 9,990 good parts: 9 found, about 100 false alarms. Precision 9 ÷ 109 = 8%."], answer: "The model is the same. Only the share of bad parts has changed." },
+          visual("rare"),
+          t("So before you promise a customer anything, find out how rare the defect really is. For rare defects, the false alarms on good parts must be **extremely** few, or people stop believing the system."),
         ],
       },
       {
@@ -92,7 +102,7 @@ export const RESULTS: Study[] = [
         title: "Which one matters more?",
         blocks: [
           { kind: "table", head: ["Product", "Worse mistake", "Watch"], rows: [["Medicine, brakes, food", "A bad part reaches someone", "Recall"], ["Cheap parts, a person checks again", "A miss, as a second look costs little", "Recall"], ["Costly parts that are scrapped at once", "Throwing away good ones", "Precision"]] },
-          vision("When a training ends, Vision-M gives you precision, recall and mAP50, worked out on photos the model didn't learn from."),
+          vision("When you test a model on GSN's sample photos, Vision-M counts the boxes it found, missed and added. With these three numbers you can work out precision and recall yourself."),
         ],
       },
     ],
@@ -110,7 +120,7 @@ export const RESULTS: Study[] = [
   },
   {
     id: "iou",
-    definition: "IoU stands for Intersection over Union. It measures how well two boxes cover each other, from 0 (not touching) to 1 (exactly the same).",
+    definition: "IoU stands for Intersection over Union. It measures how well two boxes cover each other, from 0 (nothing in common) to 1 (exactly the same).",
     goals: ["Work out the IoU of two boxes", "Explain what the limit of 0.5 is for", "See why small defects are judged more strictly"],
     sections: [
       {
@@ -148,7 +158,7 @@ export const RESULTS: Study[] = [
         title: "Also used inside the model",
         blocks: [
           t("IoU does two more jobs. During training, a version of it is used in the loss, to pull the boxes into place. And when a model gives several boxes for one defect, IoU tells which ones are duplicates."),
-          vision("On the test photos, Vision-M compares the model's boxes with the ones you drew in this way."),
+          vision("Vision-M uses the same limit when it compares the model's boxes with the right answers of GSN's sample photos: from an IoU of 0.5, with the right name, a box counts as found."),
         ],
       },
     ],
@@ -198,7 +208,7 @@ export const RESULTS: Study[] = [
         blocks: [
           t("Before an answer counts as right, its box must overlap the label well enough. The number behind mAP is this IoU limit."),
           { kind: "table", head: ["Score", "The box must overlap by", "Good for"], rows: [["mAP50", "At least 0.50", "Does it find the defect?"], ["mAP50-95", "0.50, 0.55 … up to 0.95, averaged", "Is the box also very exact?"]] },
-          t("mAP50-95 is always the lower one, often by a lot. That's no reason to worry. For rejecting bad parts, finding them matters more than the last pixel."),
+          t("mAP50-95 is practically always the lower one, often by a lot. That's no reason to worry. For rejecting bad parts, finding them matters more than the last pixel."),
         ],
       },
       {
@@ -206,7 +216,7 @@ export const RESULTS: Study[] = [
         blocks: [
           { kind: "table", head: ["mAP50", "What it means"], rows: [["Above 0.80", "Strong"], ["0.50 to 0.80", "A good start. Look at the mistakes"], ["Below 0.50", "Something basic is missing: photos, labels or visible defects"]] },
           t("Always look at the AP of each class as well. A good average can hide a class that the model hardly ever finds."),
-          vision("The score Vision-M shows for each model is its mAP50. During training, you can watch it change after every epoch."),
+          vision("The score Vision-M shows for each model is its mAP50 on the validation photos. While it trains, you can watch the score change."),
         ],
       },
     ],
@@ -255,7 +265,7 @@ export const RESULTS: Study[] = [
         blocks: [
           steps("Ask what is worse for your product: a miss or a false alarm.", "Try several limits on photos with known answers.", "Take the one where the mistakes cost the least.", "Check it again after every new training. Another model needs another limit."),
           { kind: "table", head: ["Situation", "Limit"], rows: [["A miss is dangerous, such as medicine", "Lower, and let people check the alarms"], ["Good parts are expensive to lose", "Higher"], ["You don't know yet", "Start at 25% and look at the mistakes"]] },
-          vision("Vision-M starts at 25%. Boxes below the limit aren't shown. You can move it when you test your model."),
+          vision("Vision-M uses a limit of 25% when you test a model. Boxes below it aren't shown, and every box that is shown carries its confidence, so you can judge for yourself."),
         ],
       },
     ],

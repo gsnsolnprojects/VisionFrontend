@@ -60,3 +60,14 @@ export const softmax = (scores: number[]) => {
 export const trainLoss = (e: number) => 0.15 + 2.6 * Math.exp(-e / 22);
 export const valLoss = (e: number) => 0.5 + 2.4 * Math.exp(-e / 20) + 0.00005 * Math.max(0, e - 60) ** 2;
 export const BEST_EPOCH = Array.from({ length: 201 }, (_, e) => e).reduce((best, e) => (valLoss(e) < valLoss(best) ? e : best), 0);
+
+/** The chance that at least one of `taken` parts is bad, when one part in `oneIn` is */
+export const chanceToSeeOne = (oneIn: number, taken: number) => 1 - (1 - 1 / oneIn) ** taken;
+
+/** What a model does with 10,000 parts, from how it did in its test */
+export const onTheLine = (oneIn: number, recall: number, falseAlarmRate: number, parts = 10000) => {
+  const bad = parts / oneIn;
+  const found = bad * recall;
+  const alarms = (parts - bad) * falseAlarmRate;
+  return { bad, found, alarms, precision: found / (found + alarms) };
+};

@@ -169,7 +169,7 @@ export const ConfidenceStep: React.FC<TellingProps> = (telling) => {
     {
       title: "Which mistake costs you more?",
       more: ["confidence", "errors"],
-      say: ["No setting is perfect, so choose the mistake you can live with. Vision-M starts at 25%, and you can change it when you test your model."],
+      say: ["No setting is perfect, so choose the mistake you can live with. Vision-M uses 25% when you test your model."],
       show: (
         <div className="space-y-4">
           <WhichMistake />

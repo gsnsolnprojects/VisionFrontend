@@ -55,7 +55,7 @@ export const DATA: Study[] = [
   {
     id: "good-photos",
     definition: "A model can only learn what is visible in the photo. Light, focus, exposure and framing decide how clearly a defect shows up in the pixels.",
-    goals: ["Name what makes a photo useful for training", "Explain which faults of a photo can't be repaired", "Work out how much a moving part blurs"],
+    goals: ["Choose the right light for a defect", "Explain which faults of a photo can't be repaired", "Work out how short the exposure must be for a moving part"],
     sections: [
       {
         title: "Four ways to spoil a photo",
@@ -66,6 +66,7 @@ export const DATA: Study[] = [
         blocks: [
           t("A defect becomes visible through **contrast**, the difference between it and what surrounds it. The direction of the light decides how much contrast there is."),
           { kind: "table", head: ["Light", "How it works", "Good for"], rows: [["From the front, soft", "Even light, few shadows", "Colours, prints, missing parts"], ["From a low angle", "Every bump and dent throws a shadow", "Scratches, dents, raised edges"], ["From behind", "The part becomes a dark shape", "Outlines, holes, length"]] },
+          visual("lighting"),
           t("Keep out daylight if you can. The sun moves and clouds pass, and the photos change with them. A simple cover over the camera often does more than a more expensive camera."),
         ],
       },
@@ -81,7 +82,18 @@ export const DATA: Study[] = [
               "Now make the photo 20 times quicker: 0.1 milliseconds (0.0001 seconds). The part moves only 500 × 0.0001 = 0.05 mm, which is half a pixel.",
             ], answer: "At 2 milliseconds the photo is blurred. At 0.1 milliseconds it's sharp." },
           visual("motion-blur"),
-          t("A shorter exposure collects less light, so the photo gets darker. That's why fast lines need strong lamps."),
+          t("A good rule is to keep the smear below one pixel. That tells you the longest exposure you can use:"),
+          { kind: "formula", name: "Longest exposure time", top: "width of one pixel on the part", bottom: "speed of the belt" },
+          { kind: "example", title: "For the belt above", steps: ["One pixel shows 0.1 mm, and the belt moves 500 mm a second.", "0.1 ÷ 500 = 0.0002 seconds"], answer: "At most 0.2 milliseconds." },
+          t("A shorter exposure collects less light, so the photo gets darker. That's why fast lines need strong lamps, often ones that flash together with the camera."),
+          t("The type of camera matters too. Many simple cameras read the photo line by line (**rolling shutter**), so a fast part comes out slanted, however short the exposure is. For moving parts, choose a camera that takes the whole photo at once (**global shutter**)."),
+        ],
+      },
+      {
+        title: "Focus",
+        blocks: [
+          t("A lens is sharp at one distance, and nearly sharp a little before and behind it. This range is called the **depth of field**. If your parts have different heights, or lie on top of each other, some of them may fall outside it."),
+          t("A smaller opening in the lens (a higher **f-number**) makes the range deeper, but lets in less light. So here, too, a strong lamp helps. Set the focus on a real part, on the line, and then lock it. A camera that focuses by itself may suddenly focus on the belt."),
         ],
       },
       {
@@ -134,6 +146,7 @@ export const DATA: Study[] = [
         title: "What mistakes teach",
         blocks: [
           { kind: "table", head: ["Mistake", "What the model learns"], rows: [["Box too large", "The background belongs to the defect"], ["Box too small", "Only a piece of it matters"], ["A defect without a box", "This is what a good part looks like"], ["Wrong class name", "Two kinds of defects are the same"]] },
+          visual("box-quality"),
           t("The missing box is the worst one. While training, the model may find that defect, and is then told it was wrong. It's punished for the right answer."),
         ],
       },
@@ -178,7 +191,7 @@ export const DATA: Study[] = [
       {
         title: "Why not just two groups?",
         blocks: [
-          t("The validation photos aren't completely neutral. We pick the version, and often the settings, that do best on **them**. A little luck gets picked as well, so that score tends to be slightly too good. The test photos had no part in any decision, and that makes their score honest."),
+          t("The validation photos aren't completely neutral. We pick the version of the model, and often the settings, that do best on **them**. A little luck gets picked as well, so that score tends to be slightly too good. The test photos had no part in any decision, and that makes their score honest."),
         ],
       },
       {
@@ -186,10 +199,10 @@ export const DATA: Study[] = [
         blocks: [
           t("Most photos go into training, because that's where the learning happens. The other two must still be large enough to give a steady score."),
           { kind: "formula", name: "Photos in a group", plain: "all photos × share of the group" },
-          { kind: "example", title: "300 photos, shared 70 / 20 / 10", steps: ["Training: 300 × 0.70 = 210", "Validation: 300 × 0.20 = 60", "Test: 300 × 0.10 = 30"], answer: "With 30 test photos, each one is worth 3.3% of the exam." },
+          { kind: "example", title: "300 photos, shared 70 / 20 / 10", steps: ["Training: 300 × 0.70 = 210", "Validation: 300 × 0.20 = 60", "Test: 300 × 0.10 = 30"], answer: "With 30 test photos, each one is worth 3.3% of the exam. One lucky guess already changes the result." },
           visual("split"),
-          t("The photos are divided by chance, but each kind of defect should be in all three groups. Otherwise the exam might not contain a single “no head”."),
-          vision("The split is made for you. Of your labelled photos, roughly 7 in 10 are used for training, 2 in 10 for validation and 1 in 10 for the test, and each kind of defect is shared out fairly."),
+          t("The photos are divided by chance. Check afterwards that each kind of defect is in all three groups. With a rare defect, chance alone may leave the exam without a single “no head”."),
+          vision("The split is made for you, by chance: roughly 7 in 10 of your photos are for training, 2 in 10 for validation and 1 in 10 for the test. The score you see after a training comes from the validation photos. The test photos are for you to check the finished model."),
         ],
       },
       {
@@ -231,6 +244,7 @@ export const DATA: Study[] = [
           t("If the photo is flipped and the box isn't, the box points at the wrong place. For a left-right flip, the sum is short:"),
           { kind: "formula", name: "New centre across", plain: "1 − old centre across" },
           { kind: "example", title: "Flipping a label", steps: ["The box has its centre at 0.30 across and 0.40 down.", "It is flipped left to right: 1 − 0.30 = 0.70", "The position down stays at 0.40, and the box keeps its width and height."], answer: "The new centre is at 0.70 across and 0.40 down." },
+          t("Turning is less tidy. The box must stay upright, so a new one is drawn around the turned defect, and it's a little larger than needed. After a small turn this hardly matters. After a large one, the box can hold a lot of background."),
         ],
       },
       {
@@ -246,7 +260,8 @@ export const DATA: Study[] = [
         blocks: [
           { kind: "example", title: "Counting the photos", steps: ["You have 100 training photos and make 3 copies of each.", "100 + 100 × 3 = 400"], answer: "400 training photos, but still only 100 different parts." },
           t("That last point is the limit. Copies add new **views**, not new **defects**. If no photo shows a deep crack, no copy will show one either. New real photos are always worth more."),
-          vision("Vision-M can make the copies for you after labelling, and moves the boxes along. Each copy stays in the same group as its original, so the model is never tested on a photo it learned from."),
+          t("There are two ways to do it. Copies can be made once, before training, or the photos can be changed a little differently in every epoch while the model trains. Many tools do both."),
+          vision("Vision-M can make the copies for you after labelling, and moves the boxes along. Each copy stays in the same group as its original, so the model is never tested on a copy of a photo it learned from."),
         ],
       },
     ],

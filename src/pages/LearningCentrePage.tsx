@@ -1,19 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, CupSoda, Cpu, Hammer, Pill, Search } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, CupSoda, Cpu, Hammer, Lock, MapPin, Pill, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useBreadcrumbs } from "@/components/app-shell/breadcrumb-context";
 import { GLOSSARY, WALKTHROUGH, type WalkthroughTarget } from "@/components/learning/learningContent";
 import { readLearned } from "@/components/learning/learnState";
-import { CHAPTERS, TOPICS, topicPath, type TopicInfo } from "@/components/learning/topics";
+import { alsoIn, INTRODUCTION_STAGE, LESSON_STAGES, stageName, stageOf, useBeginnerPlace, type Stage } from "@/components/learning/syllabus";
+import { TOPICS, topicPath, type TopicInfo } from "@/components/learning/topics";
+import { BEGINNER_STEPS, stepIndexOf } from "@/components/beginner/steps";
+import { useIntroDone } from "@/components/introduction/introProgress";
 import { useProfile } from "@/hooks/useProfile";
 import { cn } from "@/lib/utils";
 
 /**
- * Playground Learning centre (/learn): every concept of the course as a full page, in six chapters
- * with a search, progress saved per student in this browser, a five-step walkthrough linked to the
+ * Playground Learning centre (/learn): every concept of the course as a full page, laid out as
+ * a syllabus under the Introduction and Beginner's lessons, with a search, progress saved per student in this browser, a five-step walkthrough linked to the
  * app, links to practise on GSN's real datasets, and a glossary.
  */
 
@@ -29,7 +32,7 @@ const PRACTICE = [
 ];
 
 /** A topic in the list: what it is about, and whether it's done */
-const TopicCard: React.FC<{ topic: TopicInfo; done: boolean }> = ({ topic, done }) => (
+const TopicCard: React.FC<{ topic: TopicInfo; done: boolean; inSearch?: boolean }> = ({ topic, done, inSearch = false }) => (
   <Link
     to={topicPath(topic.id)}
     className={cn(
@@ -42,8 +45,81 @@ const TopicCard: React.FC<{ topic: TopicInfo; done: boolean }> = ({ topic, done 
       {done && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-label="Done" />}
     </span>
     <span className="mt-1 text-sm text-muted-foreground">{topic.about}</span>
+    {inSearch && <span className="mt-auto pt-3 text-xs font-medium text-foreground">{stageName(stageOf(topic.stage))}</span>}
+    {!inSearch && topic.also.length > 0 && <span className="mt-auto pt-3 text-xs text-muted-foreground">Also in {alsoIn(topic)}</span>}
   </Link>
 );
+
+type StageState = "done" | "now" | "open" | "locked" | null;
+
+/** One part of the course: the lesson on the left, the topics that belong to it on the right */
+const StageBlock: React.FC<{ stage: Stage; state: StageState; done: Set<string>; action?: { label: string; to: string } }> = ({ stage, state, done, action }) => {
+  const doneCount = stage.topics.filter((t) => done.has(t.id)).length;
+  return (
+    <section
+      id={stage.id}
+      aria-labelledby={`${stage.id}-heading`}
+      className={cn("scroll-mt-24 rounded-2xl border bg-card/40 p-4 md:p-6", state === "now" && "border-2 border-foreground bg-card")}
+    >
+      <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8">
+        <div className="min-w-0">
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pg-ink text-pg-accent">
+              <stage.Icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{stage.kicker}</p>
+              <h4 id={`${stage.id}-heading`} className="text-xl font-bold tracking-tight text-foreground">
+                {stage.label}
+              </h4>
+            </div>
+          </div>
+          <p className="mt-3 font-medium text-foreground">{stage.title}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{stage.intro}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            {state === "now" && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-pg-ink px-2.5 py-1 text-xs font-semibold text-pg-accent">
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> You are here
+              </span>
+            )}
+            {state === "done" && (
+              <span className="inline-flex items-center gap-1 font-medium text-success">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {stage.number ? "Lesson done" : "Done"}
+              </span>
+            )}
+            {state === "locked" && (
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Lesson not reached yet
+              </span>
+            )}
+            {action && (
+              <Button asChild size="sm" variant={state === "now" ? "default" : "outline"} className="gap-1.5">
+                <Link to={action.to}>
+                  {action.label} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </Button>
+            )}
+          </div>
+        </div>
+        <div className="min-w-0">
+          <p className="mb-2 flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-semibold text-foreground">{stage.topics.length === 1 ? "Topic" : "Topics"} in this part</span>
+            <span className="text-muted-foreground">
+              {doneCount} of {stage.topics.length} done
+            </span>
+          </p>
+          <ul className={cn("grid gap-3", stage.topics.length > 1 && "sm:grid-cols-2")}>
+            {stage.topics.map((t) => (
+              <li key={t.id}>
+                <TopicCard topic={t} done={done.has(t.id)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const Words: React.FC<{ words: typeof GLOSSARY }> = ({ words }) => (
   <dl className="grid gap-x-8 rounded-2xl border bg-card px-5 py-2 md:grid-cols-2">
@@ -67,6 +143,15 @@ const LearningCentrePage: React.FC = () => {
   const { setItems: setBreadcrumbs } = useBreadcrumbs();
   const [done, setDone] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
+  const { hash } = useLocation();
+  const introDone = useIntroDone();
+  const place = useBeginnerPlace(user?.id);
+
+  // "/learn#settings" opens the page at that lesson, and stays at it once the lessons' buttons have come in
+  const placeKnown = place !== undefined;
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [hash, placeKnown]);
 
   useEffect(() => {
     setDone(readLearned(user?.id));
@@ -107,6 +192,23 @@ const LearningCentrePage: React.FC = () => {
   const total = TOPICS.length;
   const doneCount = TOPICS.filter((t) => done.has(t.id)).length;
   const nextTopic = TOPICS.find((t) => !done.has(t.id));
+
+  /** Whether the student has done a step of Beginner, is at it, or can't open it yet; null while that isn't known */
+  const stateOf = (id: string): StageState => {
+    if (!place) return null;
+    const at = stepIndexOf(id);
+    if (place.finished || place.completed.includes(id)) return "done";
+    return at === place.furthest ? "now" : at < place.furthest ? "open" : "locked";
+  };
+  const lessonPath = (id: string) => (place && stateOf(id) !== "locked" ? `/beginner/${place.sampleId}?step=${id}` : null);
+  const lessonAction = (id: string) => {
+    const to = lessonPath(id);
+    return to ? { label: stateOf(id) === "now" ? "Continue this lesson" : "Open lesson", to } : undefined;
+  };
+  const lessonsDone = place ? (place.finished ? LESSON_STAGES.length : LESSON_STAGES.filter((s) => place.completed.includes(s.id)).length) : 0;
+  const testState = stateOf("assessment");
+  const testPath = lessonPath("assessment");
+  const finalTest = BEGINNER_STEPS[BEGINNER_STEPS.length - 1];
 
   return (
     <motion.div className="mx-auto max-w-6xl space-y-10 p-4 md:p-6" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
@@ -150,7 +252,10 @@ const LearningCentrePage: React.FC = () => {
       <section aria-labelledby="topics-heading" className="space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="topics-heading" className="text-2xl font-bold tracking-tight text-foreground">
-            All topics
+            Syllabus
+            <span className="mt-1 block text-sm font-normal tracking-normal text-muted-foreground">
+              The same order as your lessons. You can read any topic, whichever lesson you&apos;re at.
+            </span>
           </h2>
           <div className="relative w-full sm:w-80">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -175,7 +280,7 @@ const LearningCentrePage: React.FC = () => {
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {foundTopics.map((t) => (
                   <li key={t.id}>
-                    <TopicCard topic={t} done={done.has(t.id)} />
+                    <TopicCard topic={t} done={done.has(t.id)} inSearch />
                   </li>
                 ))}
               </ul>
@@ -183,45 +288,61 @@ const LearningCentrePage: React.FC = () => {
             {foundWords.length > 0 && <Words words={foundWords} />}
           </div>
         ) : (
-          CHAPTERS.map((chapter, i) => {
-            const topics = TOPICS.filter((t) => t.chapter === chapter.id);
-            return (
-              <div key={chapter.id}>
-                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="text-lg font-semibold text-foreground">
-                    {i + 1}. {chapter.title}
-                    <span className="mt-0.5 block text-sm font-normal text-muted-foreground">{chapter.blurb}</span>
-                  </h3>
-                  <span className="text-sm text-muted-foreground">
-                    {topics.filter((t) => done.has(t.id)).length} of {topics.length} done
+          <>
+            <StageBlock
+              stage={INTRODUCTION_STAGE}
+              state={introDone ? "done" : null}
+              done={done}
+              action={{ label: "Open the Introduction", to: "/introduction" }}
+            />
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
+                <h3 className="text-xl font-bold tracking-tight text-foreground">
+                  Beginner
+                  <span className="mt-0.5 block text-sm font-normal tracking-normal text-muted-foreground">
+                    {place ? `Your lessons: ${place.mission}. ${lessonsDone} of ${LESSON_STAGES.length} done.` : `${LESSON_STAGES.length} lessons and a final test.`}
                   </span>
-                </div>
-                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {topics.map((t) => (
-                    <li key={t.id}>
-                      <TopicCard topic={t} done={done.has(t.id)} />
-                    </li>
-                  ))}
-                </ul>
+                </h3>
+                {place === null && (
+                  <Button asChild size="sm" className="gap-1.5">
+                    <Link to="/dashboard">
+                      Start Beginner <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                )}
               </div>
-            );
-          })
+              {LESSON_STAGES.map((stage) => (
+                <StageBlock key={stage.id} stage={stage} state={stateOf(stage.id)} done={done} action={lessonAction(stage.id)} />
+              ))}
+              <div className={cn("flex flex-wrap items-center gap-4 rounded-2xl border bg-card/40 p-4 md:p-6", testState === "now" && "border-2 border-foreground bg-card")}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pg-ink text-pg-accent">
+                  <Award className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1 basis-52">
+                  <h4 className="text-xl font-bold tracking-tight text-foreground">{finalTest.title}</h4>
+                  <p className="text-sm text-muted-foreground">{finalTest.intro}</p>
+                </div>
+                {testState === "locked" && (
+                  <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Opens after the lessons
+                  </span>
+                )}
+                {testState === "done" && (
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-success">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Passed
+                  </span>
+                )}
+                {testPath && (
+                  <Button asChild size="sm" variant={testState === "now" ? "default" : "outline"} className="gap-1.5">
+                    <Link to={testPath}>
+                      Open the test <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </div>
+          </>
         )}
-      </section>
-
-      {/* Introduction */}
-      <section aria-labelledby="introduction-heading" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-5">
-        <div className="min-w-0 flex-1 basis-72">
-          <h2 id="introduction-heading" className="font-semibold text-foreground">
-            Introduction: what can vision AI do?
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            A few short screens to try: be the inspector, see where it&apos;s used, and meet the four types of AI model.
-          </p>
-        </div>
-        <Button variant="outline" className="gap-1.5" onClick={() => navigate("/introduction")}>
-          Open the Introduction <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Button>
       </section>
 
       {/* Walkthrough */}
