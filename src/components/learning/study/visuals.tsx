@@ -883,6 +883,49 @@ const Balance: React.FC = () => {
   );
 };
 
+const MM_PER_PIXEL = 0.1;
+/** A part that moves while the camera takes its photo */
+const MotionBlur: React.FC = () => {
+  const [speed, setSpeed] = useState(500);
+  const [time, setTime] = useState(2);
+  const moved = (speed * time) / 1000;
+  const pixels = moved / MM_PER_PIXEL;
+  const mm = Number(moved.toFixed(3));
+  const px = Number(pixels.toFixed(1));
+  const tone = pixels <= 1 ? "right" : pixels <= 3 ? "few" : "many";
+  return (
+    <>
+      <TryIt>Change the belt speed and the exposure time, and watch the photo.</TryIt>
+      <Two>
+        <svg viewBox="0 0 300 300" className="mx-auto block w-full max-w-xs rounded-xl bg-black" role="img" aria-label={`A nail on a moving belt, smeared by ${px} pixels`}>
+          <defs>
+            {/* As wide as an even smear of this many pixels */}
+            <filter id="motion-blur" x="0" y="0" width="1" height="1">
+              <feGaussianBlur stdDeviation={`${pixels / Math.sqrt(12)} 0`} edgeMode="duplicate" />
+            </filter>
+          </defs>
+          <image href={PHOTO} width={300} height={300} filter={pixels > 1 ? "url(#motion-blur)" : undefined} />
+        </svg>
+        <div className="space-y-3">
+          <Slide label="Speed of the belt" min={50} max={1000} step={50} value={speed} shown={`${count(speed)} mm a second`} onChange={setSpeed} />
+          <Slide label="Exposure time" min={0.1} max={5} step={0.1} value={time} shown={`${time.toFixed(1)} milliseconds`} onChange={setTime} />
+          <Figure value={`${px} ${px === 1 ? "pixel" : "pixels"}`} label="of blur" note={`the part moves ${mm} mm, and each pixel shows ${MM_PER_PIXEL} mm`} />
+          <Say>
+            <span className={cn("mr-1.5 rounded-md px-2 py-0.5 text-xs font-semibold", TONES[tone].tab)}>{{ right: "Sharp", few: "Slightly blurred", many: "Blurred" }[tone]}</span>
+            {
+              {
+                right: "The part hardly moves while the photo is taken.",
+                few: "Large defects can still be seen, but fine scratches start to fade.",
+                many: "Small defects get lost in the smear. Use a shorter exposure time and a stronger lamp.",
+              }[tone]
+            }
+          </Say>
+        </div>
+      </Two>
+    </>
+  );
+};
+
 const ALL = {
   pixels: Pixels,
   neuron: Neuron,
@@ -908,6 +951,7 @@ const ALL = {
   memory: Memory,
   "head-start": HeadStart,
   balance: Balance,
+  "motion-blur": MotionBlur,
 };
 export type VisualId = keyof typeof ALL;
 

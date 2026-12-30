@@ -72,9 +72,15 @@ export const DATA: Study[] = [
       {
         title: "Exposure and movement",
         blocks: [
-          t("**Exposure time** is how long the camera collects light for one photo. If the part moves during that time, its picture is smeared."),
-          { kind: "formula", name: "Blur", plain: "speed of the belt × exposure time" },
-          { kind: "example", title: "Is this photo sharp?", steps: ["The belt moves 500 mm a second. The exposure time is 2 milliseconds, or 0.002 seconds.", "500 × 0.002 = 1 mm of blur.", "One pixel covers 0.1 mm, so that's 10 pixels."], answer: "Far too much. With 0.1 milliseconds it would be half a pixel." },
+          t("A camera needs a short moment to take a photo. This moment is called the **exposure time**. If the part moves during it, its picture is smeared, like a photo of a passing car. The smear is called **motion blur**."),
+          { kind: "formula", name: "Blur", plain: "speed of the belt × exposure time", where: [["", "This is how far the part moves while the photo is being taken."]] },
+          { kind: "example", title: "Is this photo sharp?", steps: [
+              "The belt moves 500 mm every second. The camera takes 2 milliseconds (0.002 seconds) to take one photo.",
+              "In that time the part moves 500 × 0.002 = 1 mm. So everything in the photo is smeared by 1 mm.",
+              "In this photo, each pixel shows 0.1 mm of the part. A 1 mm smear covers 1 ÷ 0.1 = 10 pixels, so a thin scratch gets lost in it.",
+              "Now make the photo 20 times quicker: 0.1 milliseconds (0.0001 seconds). The part moves only 500 × 0.0001 = 0.05 mm, which is half a pixel.",
+            ], answer: "At 2 milliseconds the photo is blurred. At 0.1 milliseconds it's sharp." },
+          visual("motion-blur"),
           t("A shorter exposure collects less light, so the photo gets darker. That's why fast lines need strong lamps."),
         ],
       },
